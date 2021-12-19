@@ -26,8 +26,22 @@ Token = os.environ['Token']
 
 intent = discord.Intents.default()
 intent.members = True
-activity=discord.Game(name='!help | Đã hoạt động bth')
-bot = commands.Bot(command_prefix=commands.when_mentioned_or(pf),activity=activity,status=discord.Status.idle,intents=intent)
+
+
+def get_prefix(bot,message):
+	if not message.guild:
+		return commands.when_mentioned_or(pf)(bot,message)
+	with open('prefix.json','r') as f:
+		prefix = json.load(f)
+	if str(message.guild.id) not in prefix:
+		return commands.when_mentioned_or(pf)(bot,message)
+	server_prefix = prefix[str(message.guild.id)]
+	return commands.when_mentioned_or(server_prefix)(bot,message)
+	
+activity=discord.Game(name='t!help | Đã hoạt động bth')
+
+
+bot = commands.Bot(command_prefix=get_prefix,activity=activity,status=discord.Status.idle,intents=intent)
 bot.remove_command('help')
 
 
@@ -51,10 +65,12 @@ async def on_ready():
 
 
 
+
 #SELF BOT INFO COMMAND!!!!
 @bot.command(name='invite',aliases=['inv'])
 async def invite(ctx):
   invembed = discord.Embed(description='Link invite của bạn [đây](https://discord.com/api/oauth2/authorize?client_id=906191476113961071&permissions=8&scope=bot)',color=discord.Color.random())
+  invembed.add_field(name='Đây là em trai của tui',value='[Link](https://discord.com/api/oauth2/authorize?client_id=921997808175824966&permissions=8&scope=bot)',inline=False)
   await ctx.send(embed = invembed)
 @bot.command()
 async def infobot(ctx):
@@ -64,13 +80,7 @@ async def infobot(ctx):
   inbot.add_field(name='Bởi?', value='<@834446726445269090>', inline=False)
   await ctx.send(embed = inbot)
 
-@bot.command()
-async def newbot(ctx):
 
-	newb = discord.Embed(title='Bot mới của mình')
-	newb.add_field(name='Link bot', value='[Mời](https://discord.com/oauth2/authorize?client_id=913075646895390832&permissions=8&scope=bot) các bạn chuyển sang bot mới', inline=True)
-	newb.add_field(name='Fact nhỏ', value='Bot vẫn sẽ chạy nhưng sẽ không có lệnh mới nào nữa', inline=True)
-	await ctx.send(embed=newb)
 #MODERATOR COMMAND!!
 from discord import Member
 from discord.ext.commands import has_permissions, MissingPermissions   			
@@ -146,28 +156,29 @@ async def codebimat(ctx,code:str):
      await ctx.reply('** Chúc mừng!!!Bạn đã khám phá ra lệnh bí mật của tôi,xin mời bạn chụp màn hình và gửi cho chủ bot 🤖**')
     else:
       await ctx.reply('Nghịch bậy cái gì thế!!!😡')
+gp = str(get_prefix)
 #HELP COMMANDS!!!
 @bot.command(aliases=['h'])
 async def help(ctx):
   hlpembed = discord.Embed(title='Danh sách các lệnh bot hiện có',color=discord.Color.random())
-  hlpembed.add_field(name=pf+'help', value='Hiện bảng lệnh này', inline=False)  
-  hlpembed.add_field(name=pf+'invite', value='Hiện link mời bot vào server của bạn', inline=False)
+  hlpembed.add_field(name=gp+'help', value='Hiện bảng lệnh này', inline=False)  
+  hlpembed.add_field(name=gp+'invite', value='Hiện link mời bot vào server của bạn', inline=False)
   hlpembed.add_field(name='**Toán học**',value='==========================',inline=False)
-  hlpembed.add_field(name=pf+'cong <num1> <num2>', value='Cộng hai số đã cho', inline=False)
-  hlpembed.add_field(name=pf+'tru <num1> <num2>', value='Trừ hai số đã cho', inline=False) 
-  hlpembed.add_field(name=pf+'nhan <num1> <num2>', value='Nhân hai số đã cho', inline=False)  
-  hlpembed.add_field(name=pf+'chia <num1> <num2>', value='Chia hai số đã cho', inline=False)
+  hlpembed.add_field(name=gp+'cong <num1> <num2>', value='Cộng hai số đã cho', inline=False)
+  hlpembed.add_field(name=gp+'tru <num1> <num2>', value='Trừ hai số đã cho', inline=False) 
+  hlpembed.add_field(name=gp+'nhan <num1> <num2>', value='Nhân hai số đã cho', inline=False)  
+  hlpembed.add_field(name=gp+'chia <num1> <num2>', value='Chia hai số đã cho', inline=False)
   hlpembed.add_field(name='**Biểu cảm**',value='==========================',inline=False)
-  hlpembed.add_field(name=pf+'sad', value='Bot buồn thay bạn', inline=False)  
-  hlpembed.add_field(name=pf+'cuoi', value='Bot cười giùm bạn', inline=False)
+  hlpembed.add_field(name=gp+'sad', value='Bot buồn thay bạn', inline=False)  
+  hlpembed.add_field(name=gp+'cuoi', value='Bot cười giùm bạn', inline=False)
   hlpembed.add_field(name='**Vui vẻ**',value='==========================', inline=False)  
-  hlpembed.add_field(name=pf+'randomn <số bạn muốn>', value='Quay ngẫu nhiên số từ 1 đến số bạn đã cho', inline=False) 
-  hlpembed.add_field(name=pf+'avatar (tag người nào đó)', value='Xem avatar của bạn hoặc người khác', inline=False)  
-  hlpembed.add_field(name=pf+'serverinfo', value='Bot tiết lộ vài thông tin về server', inline=False)
+  hlpembed.add_field(name=gp+'randomn <số bạn muốn>', value='Quay ngẫu nhiên số từ 1 đến số bạn đã cho', inline=False) 
+  hlpembed.add_field(name=gp+'avatar (tag người nào đó)', value='Xem avatar của bạn hoặc người khác', inline=False)  
+  hlpembed.add_field(name=gp+'serverinfo', value='Bot tiết lộ vài thông tin về server', inline=False)
   hlpembed.add_field(name='**Lệnh dành cho mod/admin**',value='==========================',inline=False)
-  hlpembed.add_field(name=pf+'purge <số lượng> hoặc all', value='Xoá tin nhắn', inline=False)
-  hlpembed.add_field(name=pf+'spam <số lượng> <tin nhắn>',value='Spam tin nhắn',inline=True)
-  hlpembed.add_field(name=pf+'nuke <1 hoặc 2>',value='Nuke server bạn :>',inline=True)
+  hlpembed.add_field(name=gp+'purge <số lượng> hoặc all', value='Xoá tin nhắn', inline=False)
+  hlpembed.add_field(name=gp+'spam <số lượng> <tin nhắn>',value='Spam tin nhắn',inline=True)
+  hlpembed.add_field(name=gp+'nuke <1 hoặc 2>',value='Nuke server bạn :>',inline=True)
   hlpembed.add_field(name='Server hỗ trợ', value='Đang xây dựng...', inline=False)
   await ctx.send( embed = hlpembed)
 
@@ -363,7 +374,7 @@ async def spam_error(ctx,error):
 		await ctx.send('Trong tin nhắn của bạn có everyone hoặc here >:(')
 	elif isinstance(error,commands.CommandOnCooldown):
 		await ctx.send('Một ngày được dùng'+ rate +'lần thôi .-.')
-	elif isinstance(error,commands.error.BadArgument):
+	elif isinstance(error,commands.errors.BadArgument):
 		await ctx.send("Cú pháp: {}spam <số lượng> <nội dung>".format(pf))
 
 @bot.command()
@@ -670,6 +681,58 @@ async def beg(ctx):
 		await ctx.send('Bạn đã đi ăn xin và nhận được {} Ticoin'.format(ranbeg))
 		cashdata[id] += ranbeg
 		savecash()
+
+@bot.command()
+@has_permissions(kick_members=True)
+async def setprefix(ctx,*,newprefix):
+	id = str(ctx.guild.id)
+	with open('prefix.json','r') as f:
+		prefix = json.load(f)
+	if id not in prefix:
+		prefix[id] = newprefix
+	elif id in prefix:
+		prefix[id] = newprefix
+	server_prefix = prefix[id]
+	with open('prefix.json','w') as f:
+		json.dump(prefix,f)
+	await ctx.send('{} là prefix mới của server!'.format(server_prefix))
+
+@bot.command()
+async def bjtest(ctx,tiencuoc:int):
+	id = str(ctx.author.id)
+	if id not in cashdata:
+		await ctx.send('Bạn chưa có tài khoản!Hãy tạo một tài khoản bằng lệnh t!motaikhoan')
+	elif cashdata[id] < tiencuoc:
+		await ctx.send('Bạn không có đủ tiền để cược!')
+	else:
+		em = Embed(title='LOADING...',color=Color.darker_grey())
+		em.add_field(name='Đang phát bài...', value='- - - - - - - - - -', inline=False)
+		message = await ctx.send(embed=em)
+		await sleep(2)
+		em2 = Embed(description='Số tiền cược: {} Ticoin'.format(tiencuoc))
+		em2.set_author(name='Một ván bài xì dách đã bắt đầu!!!',icon_url=ctx.author.avatar_url)
+		dealer = []
+		you = []
+		while len(dealer) != 2:
+			dealer.append(randint(1,10))
+			if len(dealer) == 2:
+				em2.add_field(name='Đối thủ:', value=f'{dealer[0]},X \n Tổng cộng: ???', inline=False)
+		while len(you) != 2:
+			you.append(randint(1,10))
+			if len(you) == 2:
+				em2.add_field(name='Bạn:', value=f"{you} \n Tổng cộng: {sum(you)}", inline=False)
+			await message.edit(embed=em2)
+		em3= Embed(description='Số tiền cược: {} Ticoin'.format(tiencuoc))
+		em3.set_author(name='Một ván bài xì dách đã bắt đầu!!!',icon_url=ctx.author.avatar_url)
+		if sum(dealer) == 21:
+			em3.add_field(name='Đối thủ đã thắng!', value='{} \n Tổng cộng : 21'.format(dealer), inline=False)
+			em3.add_field(name='Bạn đã thua!', value='{} \n Tổng cộng: {}'.format(you,sum(you)), inline=False)
+		elif sum(dealer) > 21:
+			em3.add_field(name='Đối thủ đã thua!', value=, inline)
+
+			
+				
+
 
 import logging
 
