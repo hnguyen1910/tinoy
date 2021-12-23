@@ -1,10 +1,12 @@
 import os
 import json
+import logging
 import random
-import discord
 import asyncio
+import discord
 import datetime
-import pickle
+import youtube_dl
+import pafy
 from discord.ext import commands
 from discord.ext.commands import has_permissions,has_role,command,MissingPermissions,MissingRole,MissingRequiredArgument
 from discord import Member,Color
@@ -14,8 +16,8 @@ from random import choice
 from asyncio import TimeoutError, sleep
 from discord.ext import commands
 from discord import File
-
-
+from discord.ui import Button,View
+from music import Player
 from random import randint
 from asyncio import sleep
 import randomstuff
@@ -31,12 +33,12 @@ intent.members = True
 def get_prefix(bot,message):
 	if not message.guild:
 		return commands.when_mentioned_or(pf)(bot,message)
-	with open('prefix.json','r') as f:
+	with open('userdata/prefix.json','r') as f:
 		prefix = json.load(f)
 	if str(message.guild.id) not in prefix:
 		return commands.when_mentioned_or(pf)(bot,message)
 	server_prefix = prefix[str(message.guild.id)]
-	return commands.when_mentioned_or(server_prefix)(bot,message)
+	return commands.when_mentioned_or(server_prefix,pf)(bot,message)
 	
 activity=discord.Game(name='t!help | Đã hoạt động bth')
 
@@ -55,13 +57,17 @@ async def on_ready():
   print('Bot đang đăng nhập vào {0.user}'.format(bot))
   global cashdata
   try:
-    with open('cash.json') as f:
+    with open('userdata/cash.json') as f:
       cashdata = json.load(f)
   except FileNotFoundError:
     print('Không tìm thấy file cash.json')
     cashdata = {}
   print('===========================')
-
+logger = logging.getLogger('discord')
+logger.setLevel(logging.DEBUG)
+handler = logging.FileHandler(filename='discord.log', encoding='utf-8', mode='w')
+handler.setFormatter(logging.Formatter('%(asctime)s:%(levelname)s:%(name)s: %(message)s'))
+logger.addHandler(handler)
 
 
 
@@ -156,29 +162,29 @@ async def codebimat(ctx,code:str):
      await ctx.reply('** Chúc mừng!!!Bạn đã khám phá ra lệnh bí mật của tôi,xin mời bạn chụp màn hình và gửi cho chủ bot 🤖**')
     else:
       await ctx.reply('Nghịch bậy cái gì thế!!!😡')
-gp = str(get_prefix)
+
 #HELP COMMANDS!!!
 @bot.command(aliases=['h'])
 async def help(ctx):
   hlpembed = discord.Embed(title='Danh sách các lệnh bot hiện có',color=discord.Color.random())
-  hlpembed.add_field(name=gp+'help', value='Hiện bảng lệnh này', inline=False)  
-  hlpembed.add_field(name=gp+'invite', value='Hiện link mời bot vào server của bạn', inline=False)
+  hlpembed.add_field(name=pf+'help', value='Hiện bảng lệnh này', inline=False)  
+  hlpembed.add_field(name=pf+'invite', value='Hiện link mời bot vào server của bạn', inline=False)
   hlpembed.add_field(name='**Toán học**',value='==========================',inline=False)
-  hlpembed.add_field(name=gp+'cong <num1> <num2>', value='Cộng hai số đã cho', inline=False)
-  hlpembed.add_field(name=gp+'tru <num1> <num2>', value='Trừ hai số đã cho', inline=False) 
-  hlpembed.add_field(name=gp+'nhan <num1> <num2>', value='Nhân hai số đã cho', inline=False)  
-  hlpembed.add_field(name=gp+'chia <num1> <num2>', value='Chia hai số đã cho', inline=False)
+  hlpembed.add_field(name=pf+'cong <num1> <num2>', value='Cộng hai số đã cho', inline=False)
+  hlpembed.add_field(name=pf+'tru <num1> <num2>', value='Trừ hai số đã cho', inline=False) 
+  hlpembed.add_field(name=pf+'nhan <num1> <num2>', value='Nhân hai số đã cho', inline=False)  
+  hlpembed.add_field(name=pf+'chia <num1> <num2>', value='Chia hai số đã cho', inline=False)
   hlpembed.add_field(name='**Biểu cảm**',value='==========================',inline=False)
-  hlpembed.add_field(name=gp+'sad', value='Bot buồn thay bạn', inline=False)  
-  hlpembed.add_field(name=gp+'cuoi', value='Bot cười giùm bạn', inline=False)
+  hlpembed.add_field(name=pf+'sad', value='Bot buồn thay bạn', inline=False)  
+  hlpembed.add_field(name=pf+'cuoi', value='Bot cười giùm bạn', inline=False)
   hlpembed.add_field(name='**Vui vẻ**',value='==========================', inline=False)  
-  hlpembed.add_field(name=gp+'randomn <số bạn muốn>', value='Quay ngẫu nhiên số từ 1 đến số bạn đã cho', inline=False) 
-  hlpembed.add_field(name=gp+'avatar (tag người nào đó)', value='Xem avatar của bạn hoặc người khác', inline=False)  
-  hlpembed.add_field(name=gp+'serverinfo', value='Bot tiết lộ vài thông tin về server', inline=False)
+  hlpembed.add_field(name=pf+'randomn <số bạn muốn>', value='Quay ngẫu nhiên số từ 1 đến số bạn đã cho', inline=False) 
+  hlpembed.add_field(name=pf+'avatar (tag người nào đó)', value='Xem avatar của bạn hoặc người khác', inline=False)  
+  hlpembed.add_field(name=pf+'serverinfo', value='Bot tiết lộ vài thông tin về server', inline=False)
   hlpembed.add_field(name='**Lệnh dành cho mod/admin**',value='==========================',inline=False)
-  hlpembed.add_field(name=gp+'purge <số lượng> hoặc all', value='Xoá tin nhắn', inline=False)
-  hlpembed.add_field(name=gp+'spam <số lượng> <tin nhắn>',value='Spam tin nhắn',inline=True)
-  hlpembed.add_field(name=gp+'nuke <1 hoặc 2>',value='Nuke server bạn :>',inline=True)
+  hlpembed.add_field(name=pf+'purge <số lượng> hoặc all', value='Xoá tin nhắn', inline=False)
+  hlpembed.add_field(name=pf+'spam <số lượng> <tin nhắn>',value='Spam tin nhắn',inline=True)
+  hlpembed.add_field(name=pf+'nuke <1 hoặc 2>',value='Nuke server bạn :>',inline=True)
   hlpembed.add_field(name='Server hỗ trợ', value='Đang xây dựng...', inline=False)
   await ctx.send( embed = hlpembed)
 
@@ -205,8 +211,11 @@ async def purge(ctx,amount):
 		await ctx.send(f"Đã xoá {amount} tin nhắn",delete_after=5)
 		await ctx.channel.purge(limit=1)
 @purge.error
-async def purge_error(error,MissingPermissions):
-	await ctx.send('Nói đơn giản là bạn thiếu quyền đấy :D')
+async def purge_error(ctx,error):
+	if isinstance(error,MissingPermissions):
+		await ctx.send('Nói đơn giản là bạn thiếu quyền đấy :D')
+	else:
+		raise error
 
 	
 #MAIN COMMAND!!!
@@ -419,7 +428,7 @@ async def on_command_error(ctx,error):
 		await ctx.message.clear_reaction("⏰")
 		await message.delete()
 	else:
-		await ctx.send("Kêu thằng Tin sửa lỗi này cho t coi: \n {}".format(error))
+		channel = bot.get_channel(id)
 		print(error)
 		raise error
 
@@ -541,11 +550,11 @@ async def on_member_join(member):
 
 @bot.command(name='set_wel',aliases=['setwelchannel','wel'])
 async def set_welcome_channel(ctx, channel: discord.TextChannel):
-    with open('guilds.json', 'r', encoding='utf-8') as f:
+    with open('userdata/guilds.json', 'r', encoding='utf-8') as f:
         guilds_dict = json.load(f)
 
     guilds_dict[str(ctx.guild.id)] = str(channel.id)
-    with open('guilds.json', 'w', encoding='utf-8') as f:
+    with open('userdata/guilds.json', 'w') as f:
         json.dump(guilds_dict, f, indent=4, ensure_ascii=False)
     
     await ctx.send(f'Đã set kênh welcome thành {channel.mention} cho server {ctx.message.guild.name}')
@@ -625,7 +634,7 @@ async def transfer(ctx,other:discord.Member,amounts:int):
 		savecash()
 
 def savecash():
-	with open("cash.json","w+") as f:
+	with open("userdata/cash.json","w+") as f:
 		json.dump(cashdata,f)
 
 @bot.command()
@@ -686,63 +695,207 @@ async def beg(ctx):
 @has_permissions(kick_members=True)
 async def setprefix(ctx,*,newprefix):
 	id = str(ctx.guild.id)
-	with open('prefix.json','r') as f:
+	with open('userdata/prefix.json','r') as f:
 		prefix = json.load(f)
 	if id not in prefix:
 		prefix[id] = newprefix
 	elif id in prefix:
 		prefix[id] = newprefix
 	server_prefix = prefix[id]
-	with open('prefix.json','w') as f:
+	with open('userdata/prefix.json','w') as f:
 		json.dump(prefix,f)
 	await ctx.send('{} là prefix mới của server!'.format(server_prefix))
 
 @bot.command()
-async def bjtest(ctx,tiencuoc:int):
+async def daily(ctx):
 	id = str(ctx.author.id)
 	if id not in cashdata:
-		await ctx.send('Bạn chưa có tài khoản!Hãy tạo một tài khoản bằng lệnh t!motaikhoan')
-	elif cashdata[id] < tiencuoc:
-		await ctx.send('Bạn không có đủ tiền để cược!')
+		await ctx.send('Bạn chưa mở tài ')
+
+@bot.command(case_insensitive = True, aliases = ["remind", "remindme", "remind_me"])
+@commands.bot_has_permissions(attach_files = True, embed_links = True)
+async def reminder(ctx, time, *, reminder):
+    print(time)
+    print(reminder)
+    user = ctx.author
+    embed = discord.Embed(color=0x55a7f7, timestamp=datetime.datetime.utcnow())
+    embed.set_footer(text="Nếu có lỗi hay bug gì,hãy dùng lệnh {}report bug để báo cáo".format(pf), icon_url=ctx.author.avatar_url)
+    seconds = 0
+    if reminder is None:
+        embed.add_field(name='Lỗi lỗi!', value='Hãy nói thứ bạn đang cần nhắc nhở')
+    if time.lower().endswith("d"):
+        seconds += int(time[:-1]) * 60 * 60 * 24
+        counter = f"{seconds // 60 // 60 // 24} ngày"
+    if time.lower().endswith("h"):
+        seconds += int(time[:-1]) * 60 * 60
+        counter = f"{seconds // 60 // 60} tiếng/giờ"
+    elif time.lower().endswith("m"):
+        seconds += int(time[:-1]) * 60
+        counter = f"{seconds // 60} phút"
+    elif time.lower().endswith("s"):
+        seconds += int(time[:-1])
+        counter = f"{seconds} giây"
+    if seconds == 0:
+        embed.add_field(name='Lỗi,lỗi!',value='Hãy nhập thời gian tôi sẽ nhắc bạn\nLưu ý: Tối thiểu 1m(1 phút),tối đa 90d(90 ngày)')
+    elif seconds < 60:
+        embed.add_field(name='Lỗi Lỗi!',value='Thời gian bạn đã nhập quá ngắn\n Thời gian tối thiểu: 1m(1 phút)')
+    elif seconds > 7776000:
+        embed.add_field(name='Lỗi lỗi', value='Thời gian bạn đã nhập quá dài\n Thời gian tối đa: 90d (90 ngày)')
+    else:
+        await ctx.send(f"Hợp lệ! Ok tôi sẽ nhắc bạn **{reminder}** trong **{counter}** nữa")
+        await asyncio.sleep(seconds)
+        await ctx.author.send(f"UwU! Chào bạn,nếu ko nhớ thì bạn đã nói mình nhắc bạn **{reminder}** trong {counter} trước đó :D")
+        return
+    await ctx.send(embed=embed)
+
+@bot.command(aliases=['rp'])
+async def report(ctx,sort,*,text):
+	if sort == "bug" or sort == "loi":
+		channel = bot.get_channel(922682831396806707)
+		bugem = Embed(title='Có bug!!!',color=Color.red())
+		bugem.add_field(name='Nội dung:', value=f"{text}", inline=False)
+		bugem.add_field(name='Bug được gửi từ server: {}'.format(ctx.message.guild.name), value='- - - - - - - - - -', inline=False)
+		bugem.set_footer(text='✅ = đã xử lý,⏰ = đang xử lý,⛔️ = không hợp lệ')
+		bugem.set_author(name=ctx.author, icon_url=ctx.author.avatar_url)
+		await channel.send(embed=bugem,content='<@&922690425343602708> Có bug nè')
+		await ctx.send('Bug đã được gửi đến kênh bug')
+	elif sort == "suggest" or sort == "gopy":
+		channel = bot.get_channel(922682861671309363)
+		sugem = Embed(title='Có góp ý mới cho bot!',color=Color.random())
+		sugem.add_field(name='Nội dung:', value=f"{text}", inline=False)
+		sugem.add_field(name="Được gửi từ server: {}".format(ctx.message.guild.name), value='- - - - - - - - - -', inline=False)
+		sugem.set_author(name=ctx.author,icon_url=ctx.author.avatar_url)
+		sugem.set_footer(text='✅ = đã thêm vào,⛔️ = không hợp lệ')
+		await channel.send(embed=sugem,content='<@&922690425343602708> Có góp ý nè')
+		await ctx.send('Góp ý đã được gửi đến kênh suggest')
+
+async def lock_channel(channel):
+	overwrite = channel.overwrites_for(channel.guild.default_role)
+	overwrite.send_messages = False
+	await channel.set_permissions(channel.guild.default_role, overwrite=overwrite)
+
+async def unlock_channel(channel):
+	overwrite = channel.overwrites_for(channel.guild.default_role)
+	overwrite.send_messages = True
+	await channel.set_permissions(channel.guild.default_role, overwrite=overwrite)
+
+@bot.command(aliases=['doanso','ds','gtn'])
+@has_role("HOST")
+async def guessthenumber(ctx,limit:int,timeout:int):
+	await lock_channel(ctx.channel)
+	await ctx.send( 'Tôi đang nghĩ đến số từ 1 đến {},hãy đoán nó nhé!\nBạn có {} giây\n3'.format(limit,timeout))
+	await sleep(1)
+	await ctx.send('2')
+	await sleep(1)
+	await ctx.send('1')
+	await sleep(1)
+	await unlock_channel(ctx.channel)
+	await ctx.send('Bắt đầu!')
+	def is_num(m):
+		return m.content.isnumeric() and m.channel == ctx.channel
+	gtn = random.randint(1,limit)
+	while True:
+		response = await bot.wait_for('message',check=is_num,timeout=timeout)
+		guess = int(response.content)
+		if guess == gtn:
+			await response.reply('Đúng gòi')
+			await response.pin()
+			await lock_channel(ctx.channel)
+			await ctx.send('Người chiến thắng là {}!!!'.format(response.author.mention))
+			mes = await ctx.send('Bạn có muốn xoá tất cả tin nhắn không?\nGiới hạn xoá: 100 tin nhắn')
+			await mes.add_reaction("✅")
+			await mes.add_reaction("❌")
+			def check(user,reaction):
+				return user == ctx.author and str(reaction.emoji) in ['✅','❌']
+			try:
+				reaction,user = await bot.wait_for('reaction_add', check=check,timeout=60)
+			except asyncio.TimeoutError:
+				await ctx.send('Đã hết thời gian :/')
+			if str(reaction.emoji) == "✅":
+				await ctx.channel.purge
+			else:
+				await mes.clear_reactions()
+				await mes.edit(content='OK')
+			break 
+		elif guess < gtn:
+			await response.reply('Cao hơn')
+		elif guess > gtn:
+			await response.reply('Thấp hơn')
+
+
+@bot.command()
+@commands.bot_has_permissions(kick_members=True)
+@has_permissions(ban_members=True)
+async def kick(ctx,member:discord.Member,*,reason):
+	await member.kick(reason=reason)
+	kickem = Embed(title='Đã kick {}({}) ra khỏi server!\nLý do: {}'.format(member.mention,member,reason))
+	kickem.set_footer(text='Đã kick vào lúc {} UTC'.format(datetime.datetime.utcnow()))
+	await ctx.send(embed=kickem)
+
+@kick.error
+async def kick_error(ctx,error):
+	if isinstance(error,commands.BotMissingPermissions):
+		await ctx.send('Muốn t kick ai đó thì đưa quyền cho t trc đã')
 	else:
-		em = Embed(title='LOADING...',color=Color.darker_grey())
-		em.add_field(name='Đang phát bài...', value='- - - - - - - - - -', inline=False)
-		message = await ctx.send(embed=em)
-		await sleep(2)
-		em2 = Embed(description='Số tiền cược: {} Ticoin'.format(tiencuoc))
-		em2.set_author(name='Một ván bài xì dách đã bắt đầu!!!',icon_url=ctx.author.avatar_url)
-		dealer = []
-		you = []
-		while len(dealer) != 2:
-			dealer.append(randint(1,10))
-			if len(dealer) == 2:
-				em2.add_field(name='Đối thủ:', value=f'{dealer[0]},X \n Tổng cộng: ???', inline=False)
-		while len(you) != 2:
-			you.append(randint(1,10))
-			if len(you) == 2:
-				em2.add_field(name='Bạn:', value=f"{you} \n Tổng cộng: {sum(you)}", inline=False)
-			await message.edit(embed=em2)
-		em3= Embed(description='Số tiền cược: {} Ticoin'.format(tiencuoc))
-		em3.set_author(name='Một ván bài xì dách đã bắt đầu!!!',icon_url=ctx.author.avatar_url)
-		if sum(dealer) == 21:
-			em3.add_field(name='Đối thủ đã thắng!', value='{} \n Tổng cộng : 21'.format(dealer), inline=False)
-			em3.add_field(name='Bạn đã thua!', value='{} \n Tổng cộng: {}'.format(you,sum(you)), inline=False)
-		elif sum(dealer) > 21:
-			em3.add_field(name='Đối thủ đã thua!', value=, inline)
+		raise error
 
-			
-				
+@bot.command()
+async def test3(ctx):
+	button1 = Button(style=discord.ButtonStyle.secondary,label='Click me',emoji='🤔')
+	button2 = Button(style=discord.ButtonStyle.link,url= 'https://google.com',label='Đi tới google')
+	view = View()
+	view.add_item(button1)
+	view.add_item(button2)
+	await ctx.send('test',view=view)
+
+@bot.command()
+@commands.has_permissions(manage_channels=True)
+@commands.bot_has_permissions(manage_channels=True)
+async def lock(ctx, channel : discord.TextChannel=None):
+    channel = channel or ctx.channel
+    overwrite = channel.overwrites_for(ctx.guild.default_role)
+    overwrite.send_messages = False
+    await channel.set_permissions(ctx.guild.default_role, overwrite=overwrite)
+    await ctx.send('Kênh đã bị khoá!')
+
+@lock.error
+async def lock_error(ctx,error):
+	if isinstance(error,commands.BotMissingPermissons):
+		await ctx.send('Bot thiếu quyền **quản lý kênh(manage channel)**')
+	else:
+		raise error
+
+@bot.command()
+@commands.has_permissions(manage_channels=True)
+@commands.bot_has_permissions(manage_channels=True)
+async def unlock(ctx, channel : discord.TextChannel=None):
+    channel = channel or ctx.channel
+    overwrite = channel.overwrites_for(ctx.guild.default_role)
+    overwrite.send_messages = True
+    await channel.set_permissions(ctx.guild.default_role, overwrite=overwrite)
+    await ctx.send('Đã mở khoá kênh!')
+
+@unlock.error
+async def unlock_error(ctx,error):
+	if isinstance(error,commands.BotMissingPermissons):
+		await ctx.send('Bot thiếu quyền **quản lý kênh(manage channel)**')
+	else:
+		raise error
 
 
-import logging
+@bot.command()
+async def ping(ctx):
+     await ctx.send(f'Pong!\n Trả lời trong {round(bot.latency * 1000)}ms({round(bot.latency * 1009)}miligiây)')
 
-logger = logging.getLogger('discord')
-logger.setLevel(logging.DEBUG)
-handler = logging.FileHandler(filename='discord.log', encoding='utf-8', mode='w')
-handler.setFormatter(logging.Formatter('%(asctime)s:%(levelname)s:%(name)s: %(message)s'))
-logger.addHandler(handler)
+@bot.command()
+async def ghim(ctx,msgid:int):
+	msghere = await ctx.fetch_message(msgid)
+	await msghere.pin()
+
+
 
 
 import keep_alive
 keep_alive.keep_alive()
 bot.run(Token)
+
