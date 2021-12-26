@@ -232,6 +232,14 @@ lint = ["black", "flake8", "pre-commit", "pydocstyle", "flynt"]
 test = ["betamax (>=0.8,<0.9)", "betamax-matchers (>=0.4.0,<0.5)", "betamax-serializers (>=0.2.0,<0.3)", "mock (>=0.8)", "pytest", "testfixtures (>4.13.2,<7)"]
 
 [[package]]
+name = "pytz"
+version = "2021.3"
+description = "World timezone definitions, modern and historical"
+category = "main"
+optional = false
+python-versions = "*"
+
+[[package]]
 name = "randomstuff.py"
 version = "2.0.0"
 description = "An easy to use & feature-rich python API wrapper for Random Stuff API."
@@ -346,7 +354,7 @@ python-versions = "*"
 [metadata]
 lock-version = "1.1"
 python-versions = "^3.8"
-content-hash = "ef160f6548d9c773d1380ce7426c9450caf0f2b2b8f38c91f73bcbd1a8a3c31b"
+content-hash = "bf7916d21990874027fd01ea69742f08e28113e939c6cef9a59171c5c960399a"
 
 [metadata.files]
 aiohttp = [
@@ -593,6 +601,10 @@ praw = [
 prawcore = [
     {file = "prawcore-2.3.0-py3-none-any.whl", hash = "sha256:48c17db447fa06a13ca3e722201f443031437708daa736c05a1df895fbcceff5"},
     {file = "prawcore-2.3.0.tar.gz", hash = "sha256:daf1ccd4b7a80dc4e6567d48336d782e94a9a6dad83770fc2edf76dc9a84f56d"},
+]
+pytz = [
+    {file = "pytz-2021.3-py2.py3-none-any.whl", hash = "sha256:3672058bc3453457b622aab7a1c3bfd5ab0bdae451512f6cf25f64ed37f5b87c"},
+    {file = "pytz-2021.3.tar.gz", hash = "sha256:acad2d8b20a1af07d4e4c9d2e9285c5ed9104354062f275f3fcd88dcef4f1326"},
 ]
 "randomstuff.py" = [
     {file = "randomstuff.py-2.0.0-py3-none-any.whl", hash = "sha256:3e2f64322072eaf6f9afd2efeef53aa726b14ae6e750b1d897f96080658e3298"},
