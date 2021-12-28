@@ -10,6 +10,7 @@ import youtube_dl
 import pafy
 from discord.ext import commands
 from discord.ext.commands import has_permissions,has_role,command,MissingPermissions,MissingRole,MissingRequiredArgument
+from coolerconsole import Console as cons
 from discord import Member,Color
 from discord import Embed,File
 from typing import Optional
@@ -27,10 +28,8 @@ from discord import ButtonStyle as buttontype
 pf = os.environ['prefix']
 Token = os.environ['Token']
 
-
 intent = discord.Intents.default()
 intent.members = True
-
 
 def get_prefix(bot,message):
 	if not message.guild:
@@ -201,23 +200,10 @@ async def purge_error(ctx,error):
 import requests
 r = requests.head(url="https://discord.com/api/v1")
 try:
-    print(f"Rồi xong! Bị rate limit rồi,thử lại sau{int(r.headers['Retry-After']) / 60} phút nhá")
+    cons.canhbao(f"Rồi xong! Bị rate limit rồi,thử lại sau{int(r.headers['Retry-After']) / 60} phút nhá")
 except:
     print("Còn hên,chưa bị rate limit :D")
 
-
-
-@bot.event
-async def on_message(message):
-	with open("userdata/aichannel.json","r") as f:
-		channelid = json.load(f)
-	if bot.user == message.author:
-		return
-	elif message.guild.id in channel:
-		async with randomstuff.AsyncClient(api_key=os.environ['api-key']) as client:
-			response = await client.get_ai_response(message.content)
-		await message.reply(response.message)
-	await bot.process_commands(message)
 
 @bot.command(aliases=['covidg','coronaglobal','cg'])
 async def covidglobal(ctx):
@@ -466,24 +452,26 @@ async def start(ctx, time,sowin:int, *, prize):
 			users = await reaction.users().flatten()
 			users.remove(bot.user)
 			try:
-				if sowin > users:
+				if sowin > len(users):
 					winner = random.choices(users,k=len(users))
 				else:
 					winner = random.choices(users,k=sowin)
+				if winner is not None:
+					winner = winner[0]
+					winner_string = "\n".join(f"{winner.mention}" for i,winner in enumerate(users))
+					endembed = discord.Embed(title="{}".format(prize),color=Color.gold(),timestamp=datetime.datetime.utcnow())
+					endembed.add_field(name=f"Người thắng cuộc: {winner_string} ",value="- - - - - - - - - -",inline=False)
+					endembed.set_author(name='Giveaway đã kết thúc')
+					endembed.set_footer(text="Đã kết thúc vào {} trước".format(counter))
+					await msg.edit(embed=endembed)
+					jumpembed = Embed(description=f"[Link giveaway]({url})")
+					await ctx.send("Chúc mừng {} đã thắng {}".format(winner_string,prize),embed=jumpembed)
+	
 			except:
-				nowinembed = Embed(title='Giveaway đã kết thúc',description='Không có ai thắng cả')
+				nowinembed = Embed(title='Giveaway đã kết thúc',description='Không có ai thắng cả',timestamp=datetime.datetime.utcnow())
 				nowinembed.set_footer(text=f"Giveaway đã kết thúc vào {counter} trước")
 				await msg.edit(embed=nowinembed)
-	if winner is not None:
-		endembed = discord.Embed(title="{}".format(prize))
-		endembed.add_field(name="Người thắng cuộc: {}".format(winner.mention),value="- - - - - - - - - -",inline=False)
-		endembed.set_author(name='Giveaway đã kết thúc')
-		endembed.set_footer(text="Đã kết thúc vào {} trước".format(counter))
-		await msg.edit(embed=endembed)
-		jumpembed = Embed(description=f"[Link giveaway]({url})")
 
-		await ctx.send("Chúc mừng {} đã thắng {}".format(winner.mention,prize),embed=jumpembed)
-	
 
 @start.error
 async def ga_error(ctx,error):
@@ -551,6 +539,14 @@ async def on_member_join(member):
 		welem.set_footer(text="Bạn là thành viên thứ {} của server đó uwu!".format(channel.guild.member_count))
 		welem.set_image(url='https://st2.depositphotos.com/1001941/11443/v/950/depositphotos_114437356-stock-illustration-colorful-hand-drawn-doodle-welcome.jpg')
 		await channel.send(embed=welem)
+	with open("userdata/logchannel.json","r") as a:
+		logid = json.load(a)
+	logchannel = bot.get_channel(int(logid[str(member.guild.id)]))
+	logem = Embed()
+	logem.set_author(name="Một thành viên mới đã vào server!")
+	logem.add_field(name="Tên:", value=f"{member.mention} ({member})", inline=False)
+	await logchannel.send(embed=logem)
+
 
 
 @bot.command(name='set_wel',aliases=['setwelchannel','wel'])
@@ -1010,6 +1006,42 @@ async def setaichannel(ctx,channel:discord.TextChannel):
 	with open("userdata/aichannel.json","w") as f:
 		json.dump(channelid,f)
 	await ctx.send(f"Kênh AI đã được set thành kênh {channel.mention}")
+
+@bot.command()
+async def invites(ctx, usr: discord.Member=None):
+    if usr == None:
+       user = ctx.author
+    else:
+       user = usr
+    total_invites = 0
+    for i in await ctx.guild.invites():
+        if i.inviter == user:
+            total_invites += i.uses
+    await ctx.send(f"{user} đã mời {total_invites} người vào server!")
+
+@bot.command()
+async def poll(ctx,*,text):
+	await ctx.message.delete()
+	msg = await ctx.send(text)
+	await msg.add_reaction("👍")
+	await msg.add_reaction("👎")
+
+@bot.event
+async def on_message(ctx):
+	with open("userdata/aichannel.json","r") as f:
+		channelid = json.load(f)
+	if ctx.author == bot.user:
+		return
+	if str(ctx.guild.id) in channelid:
+		if ctx.channel.id == channelid[str(ctx.guild.id)]:
+			async with randomstuff.AsyncClient(api_key="qt3MKLtSNewx",version="5") as client:
+				response = await client.get_ai_response(message=ctx.content,bot_name="Tinoy")
+				await ctx.reply(response.message)
+				print(response)
+		else:
+			await bot.process_commands(ctx)
+	else:
+		await bot.process_commands(ctx)
 
 import keep_alive
 keep_alive.keep_alive()
