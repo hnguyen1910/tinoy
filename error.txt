@@ -160,3 +160,91 @@ async def help(ctx):
   hlpembed.add_field(name=pf+'nuke <1 hoặc 2>',value='Nuke server bạn :>',inline=True)
   hlpembed.add_field(name='Server hỗ trợ', value='Đang xây dựng...', inline=False)
   await ctx.send( embed = hlpembed
+
+
+
+
+SONGS_FOLDER = "songs/"
+SONGS_LIST = []
+CURRENT_SONG = 0
+YDL_OPTS = {
+    "outtmpl": SONGS_FOLDER + "%(title)s.%(ext)s",
+    "format": "bestaudio/best",
+    "postprocessors": [{
+        "key": "FFmpegExtractAudio",
+        "preferredcodec": "mp3",
+        "preferredquality": "192",}],
+    }
+
+@bot.command()
+async def join(ctx):
+	user_voice_channel = ctx.message.author.voice.channel
+	voice = get(bot.voice_clients, guild=ctx.guild)
+
+	if voice and voice.is_connected():
+		bot_voice_channel = voice.channel
+	
+	if user_voice_channel == bot_voice_channel:
+		await ctx.send("Tui đang ở {0} sẵn rồi mà :v".format(user_voice_channel))
+	else:
+		
+
+    
+    @commands.command()
+    async def leave(self, ctx):
+        user_voice_channel = ctx.message.author.voice.channel # The voice channel the user is in
+        voice = get(self.client.voice_clients, guild=ctx.guild) # Gets the specific bot voice client the user wants to disconnect
+
+        if voice and voice.is_connected(): # If there is a bot voice client, and it is connected
+            bot_voice_channel = voice.channel
+
+            if user_voice_channel != bot_voice_channel: # If the user and bot are in different channels
+                await ctx.send("You cannot disconnect this bot from {0} when you are in {1}".format(bot_voice_channel, user_voice_channel))
+            else:
+                await voice.disconnect() # Disconnects the voice client
+                await ctx.send("this bot has been disconnected from {0}".format(user_voice_channel))
+        else:
+            await ctx.send("There is no instance of this bot to disconnect from this voice channel currently")
+
+    @commands.command(aliases=["p"])
+    async def play(self, ctx):
+        await self.client.get_command("join").callback(self, ctx) # Joins the channel the user is in
+        voice = get(self.client.voice_clients, guild=ctx.guild)
+
+        async def play_next(self, ctx):
+            global CURRENT_SONG
+            for file in os.listdir("./songs"):
+                print(file)
+                print("CURRENT SONG = {0}".format(CURRENT_SONG))
+                if file.endswith(".mp3"):
+                    file_prefix = int(file[:3])
+
+                    if CURRENT_SONG < file_prefix:
+                        print("Current song has been changed")
+                        CURRENT_SONG = file_prefix
+                    
+                    if file_prefix == CURRENT_SONG and not voice.is_playing():
+                        await voice.play(discord.FFmpegPCMAudio(SONGS_FOLDER + file), after= await play_next(self, ctx))
+                        voice.source = discord.PCMVolumeTransformer(voice.source)
+                        voice.source.volume = 0.25
+        
+        await play_next(self, ctx)
+
+    
+    @commands.command(aliases=["q"])
+    async def queue(self, ctx, url: str):
+
+        song_prefix = lambda X: "00"+X if len(X) == 1 else "0"+X if len(X) == 2 else X
+
+        with youtube_dl.YoutubeDL(YDL_OPTS) as ydl:
+            ydl.download([url]) # Downloads the url
+        
+        song_number = 0
+
+        for file in os.listdir(SONGS_FOLDER):
+            filepath = SONGS_FOLDER + file            
+            if file.endswith(".mp3"):
+                song_number += 1
+                if not file[:3].isdigit():
+                    print(file)
+                    print(filepath)

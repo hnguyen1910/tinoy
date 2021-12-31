@@ -18,6 +18,8 @@ pytz = "^2021.3"
 "randomstuff.py" = "^2.0.0"
 youtube_dl = "^2021.12.17"
 colorama = "^0.4.4"
+utils = "^1.0.1"
+google = "^3.0.0"
 
 [tool.poetry.dependencies."discord.py"]
 git = "https://github.com/Rapptz/discord.py"
