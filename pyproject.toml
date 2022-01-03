@@ -20,6 +20,7 @@ youtube_dl = "^2021.12.17"
 colorama = "^0.4.4"
 utils = "^1.0.1"
 google = "^3.0.0"
+discord-py-slash-command = "^3.0.3"
 
 [tool.poetry.dependencies."discord.py"]
 git = "https://github.com/Rapptz/discord.py"

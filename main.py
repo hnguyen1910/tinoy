@@ -24,7 +24,9 @@ from random import randint
 from asyncio import sleep
 import randomstuff
 from discord import ButtonStyle as buttontype
+from discord_slash import SlashCommand,SlashContext
 
+cons.xoa()
 pf = os.environ['prefix']
 Token = os.environ['Token']
 apikey = str(os.environ["apikey"])
@@ -51,12 +53,16 @@ bot = commands.Bot(command_prefix=get_prefix,
                    activity=activity,
                    status=discord.Status.idle,
                    intents=intent)
-bot.remove_command('help')
+
+slash = SlashCommand(bot)
+
 
 
 def not_everyone(ctx):
     return not any(m in ctx.message.content for m in ["@here", "@everyone"])
 
+def in_math(ctx):
+	return any(m in ctx.message.content for m in ["+","-","x",":"])
 
 cashdata = {}
 
@@ -85,7 +91,7 @@ logger.addHandler(handler)
 
 
 #SELF BOT INFO COMMAND!!!!
-@bot.command(name='invite', aliases=['inv'])
+@bot.command(name='invite', aliases=['iv'])
 async def invite(ctx):
     invembed = discord.Embed(
         description=
@@ -124,7 +130,7 @@ async def avatar(ctx, member: discord.Member = None):
     if member == None:
         member = ctx.author
 
-    memberAvatar = member.avatar_url
+    memberAvatar = member.avatar
 
     avaembed = discord.Embed(title=str('Avatar của ' + member.name))
     avaembed.set_image(url=memberAvatar)
@@ -179,6 +185,34 @@ async def nhan(ctx, num1: int, num2: int):
 async def chia(ctx, num1: int, num2: int):
     await ctx.send('Kết quả là: ' + str(num1 / num2))
 
+@bot.command()
+@commands.check(in_math)
+async def math(ctx,num1,math,num2):
+	try:
+		num1 = int(num1)
+		num2 = int(num2)
+	except:
+		await ctx.send("Bạn đã nhập một số không hợp lệ,vui lòng thử lại")
+		return
+	if math == "+" :
+		kq = str(num1+num2)
+		await ctx.send("Kết quả là: "+kq)
+	elif math == "-":
+		kq = str(num1 - num2)
+		await ctx.send("Kết quả là: "+kq)
+	elif math == "x":
+		kq = str(num1 * num2)
+		await ctx.send("Kết quả là: "+kq)
+	elif math == ":":
+		kq = str(num1 / num2)
+		await ctx.send("Kết quả là: "+kq)
+
+@math.error
+async def math_error(ctx,error):
+	if isinstance(error,commands.errors.CheckFailure):
+		await ctx.send("Bạn đã nhập sai cú pháp hoặc phép tính!\nCú pháp: t!math <num1> <dấu> <num2> (Các dấu là : [+,-,x,:])")
+	else:
+		raise error
 
 #EMOTES COMMAND!!!
 @bot.command(aliases=['buon'])
@@ -242,12 +276,11 @@ async def say(ctx, *, text):
 async def purge(ctx, amount):
     if amount == 'all':
         await ctx.channel.purge()
-        await ctx.send('Đã xoá tất cả tin nhắn',delete_after=5)
-        
+        await ctx.send('Đã xoá tất cả tin nhắn', delete_after=5)
+
     else:
         await ctx.channel.purge(limit=int(amount) + 1)
         await ctx.send(f"Đã xoá {amount} tin nhắn", delete_after=5)
-
 
 
 @purge.error
@@ -516,7 +549,6 @@ async def on_command_error(ctx, error):
         await ctx.message.clear_reaction("⏰")
         await message.delete()
     else:
-        channel = bot.get_channel(id)
         print(error)
         raise error
 
@@ -543,7 +575,7 @@ async def on_message(message):
 async def start(ctx, time, sowin, *, prize):
     counter = []
     seconds = 0
-    sowin = int(sowin.replace("w"," "))
+    sowin = int(sowin.replace("w", " "))
     if time.lower().endswith("d"):
         seconds += int(time[:-1]) * 60 * 60 * 24
         counter = f"{seconds // 60 // 60 // 24} ngày"
@@ -1232,13 +1264,14 @@ async def test1(ctx):
     menu1.add_option(label="UwU?",
                      value="UwU!",
                      description="Hi?",
-                     emoji='😚',
-                     custom_id=1)
+                     emoji='😚')
     menu1.add_option(label="DELETE",
                      value="THIS",
                      description="MESSAGE!!!!!!",
-                     emoji="🗑",
-                     custom_id=2)
+                     emoji="🗑")
+    async def callback(interaction):
+        await interaction.edit_original_message(content="test")
+    menu1.callback = callback
     view = View()
     view.add_item(menu1)
     await ctx.send("Ok", view=view)
@@ -1290,12 +1323,11 @@ async def on_message(ctx):
                 "bot_birth_date": "October 20th 2021",
                 "bot_birth_place": "Vietnam",
                 "bot_favorite_color": "Black",
-                "bot_favorite_book": "Harry Potter (OPTIONAL)",
+                "bot_favorite_book": "Harry Potter ",
                 "bot_favorite_band": "Nope",
                 "bot_favorite_artist": "Son Tung MTP",
                 "bot_favorite_actress": "Nope",
-                "bot_favorite_actor": "Nope",
-                "id": "For customised response for each user"
+                "bot_favorite_actor": "Nope"
             }
             response = requests.request("GET",
                                         url,
@@ -1318,22 +1350,25 @@ async def log_channel(ctx, channel: discord.TextChannel):
 
 @bot.event
 async def on_command(ctx):
-    with open("userdata/logchannel.json", "r") as f:
-        logdata = json.load(f)
-    if str(ctx.guild.id) in logdata:
-        channel_id = logdata[str(ctx.guild.id)]
-        channel = bot.get_channel(int(channel_id))
-        logem = Embed(title="Command log:",
-                      timestamp=datetime.datetime.utcnow())
-        user = ctx.author
-        channellog = ctx.channel.mention
-        commandname = ctx.command
-        logem.add_field(
-            name="Chi tiết:",
-            value=
-            f"**{user}** đã dùng lệnh **{commandname}** trong kênh {channellog}",
-            inline=False)
-        await channel.send(embed=logem)
+    try:
+        with open("userdata/logchannel.json", "r") as f:
+            logdata = json.load(f)
+        if str(ctx.guild.id) in logdata:
+            channel_id = logdata[str(ctx.guild.id)]
+            channel = bot.get_channel(int(channel_id))
+            logem = Embed(title="Command log:",
+                          timestamp=datetime.datetime.utcnow())
+            user = ctx.author
+            channellog = ctx.channel.mention
+            commandname = ctx.command
+            logem.add_field(
+                name="Chi tiết:",
+                value=
+                f"**{user}** đã dùng lệnh **{commandname}** trong kênh {channellog}",
+                inline=False)
+            await channel.send(embed=logem)
+    except:
+        pass
 
 
 snipe1 = {}
@@ -1341,9 +1376,8 @@ snipe1 = {}
 
 @bot.event
 async def on_message_delete(ctx):
-    snipe1[ctx.channel.id] = (ctx.content, ctx.author, ctx.created_at,ctx.channel)
-    
-		
+    snipe1[ctx.channel.id] = (ctx.content, ctx.author, ctx.created_at,
+                              ctx.channel)
 
 
 @bot.command()
@@ -1353,7 +1387,7 @@ async def snipe(ctx, hi=None):
     except:
         await ctx.send("Không tim thấy tin nhắn đã xoá nào ở kênh này")
     if hi == None:
-        snipeem = Embed(description=content, timestamp=time)
+        snipeem = Embed(description=f" {content}", timestamp=time)
         snipeem.set_author(name=author, icon_url=author.avatar)
         snipeem.set_footer(text=f"Tin nhắn này được gửi ở kênh {channel}")
         await ctx.send(embed=snipeem)
@@ -1385,6 +1419,7 @@ async def setaichannel(ctx, channel: discord.TextChannel):
     await ctx.send(f"Kênh AI đã được set thành kênh {channel.mention}")
 
 
+
 @bot.command()
 async def invites(ctx, usr: discord.Member = None):
     if usr == None:
@@ -1404,9 +1439,6 @@ async def poll(ctx, *, text):
     msg = await ctx.send(text)
     await msg.add_reaction("👍")
     await msg.add_reaction("👎")
-
-
-
 
 
 @bot.command()
@@ -1460,121 +1492,200 @@ async def text2emo(ctx, *, text):
             emoji.append(i)
     await ctx.send("".join(emoji))
 
-
-def test(image,
-         text=None,
-         fill="white",
-         font="EligibleSans-Regular.ttf",
-         fontsize=50,
-         tex1=680,
-         tex2=1450):
-    image = Image.open(image)
-    draw = ImageDraw.Draw(image)
-    font = ImageFont.FreeTypeFont(font, fontsize)
-    draw.text((tex1, tex2), text, fill=fill, font=font)
-
-
-@bot.command()
-async def pillow(ctx):
-    test = test("IMG_0344.png", text="Duck")
-    await ctx.send(test)
-
 @bot.event
 async def on_message_delete(ctx):
-	with open("userdata/logchannel.json","r") as f:
-		logc = json.load(f)
-	if ctx.author.bot is True:
-		return
-	elif str(ctx.guild.id) in logc:
-		logem = Embed(description=ctx.content,timestamp=ctx.created_at,color=Color.red())
-		logem.set_author(name="Một tin nhắn đã bị xoá!")
-		logem.set_footer(text=f"Được gửi bởi {ctx.author} trong kênh {ctx.channel}", icon_url=ctx.author.avatar)
-		channelid = int(logc[str(ctx.guild.id)])
-		channel = bot.get_channel(int(channelid))
-		await channel.send(embed=logem)
+    with open("userdata/logchannel.json", "r") as f:
+        logc = json.load(f)
+    if ctx.author.bot is True:
+        return
+    elif str(ctx.guild.id) in logc:
+        logem = Embed(description=ctx.content,
+                      timestamp=ctx.created_at,
+                      color=Color.red())
+        logem.set_author(name="Một tin nhắn đã bị xoá!")
+        logem.set_footer(
+            text=f"Được gửi bởi {ctx.author} trong kênh {ctx.channel}",
+            icon_url=ctx.author.avatar)
+        channelid = int(logc[str(ctx.guild.id)])
+        channel = bot.get_channel(int(channelid))
+        await channel.send(embed=logem)
+
 
 @bot.event
-async def on_message_edit(ctx,now):
-	with open("userdata/logchannel.json","r") as f:
-		logc = json.load(f)
-	if ctx.author.bot is True:
-		return
-	elif str(ctx.guild.id) in logc:
-		channelid = int(logc[str(ctx.guild.id)])
-		logchannel = bot.get_channel(channelid)
-		logem = Embed(color=Color.blue())
-		logem.add_field(name="Trước đó:",value=ctx.content,inline=False)
-		logem.add_field(name="Bây giờ:", value=now.content, inline=False)
-		logem.set_author(name="Một tin nhắn đã bị chỉnh sửa!")
-		logem.set_footer(text=f"Được chỉnh sửa bởi {ctx.author} trong kênh {ctx.channel}")
-		await logchannel.send(embed=logem)
+async def on_message_edit(ctx, now):
+    with open("userdata/logchannel.json", "r") as f:
+        logc = json.load(f)
+    if ctx.author.bot is True:
+        return
+    elif str(ctx.guild.id) in logc:
+        channelid = int(logc[str(ctx.guild.id)])
+        logchannel = bot.get_channel(channelid)
+        logem = Embed(color=Color.blue())
+        logem.add_field(name="Trước đó:", value=ctx.content, inline=False)
+        logem.add_field(name="Bây giờ:", value=now.content, inline=False)
+        logem.set_author(name="Một tin nhắn đã bị chỉnh sửa!")
+        logem.set_footer(
+            text=f"Được chỉnh sửa bởi {ctx.author} trong kênh {ctx.channel}")
+        await logchannel.send(embed=logem)
 
-@bot.command()
-async def ticket(ctx):
-	with open("userdata/ticket.json","r") as f:
-		view = View(timeout=None)
-		counter = json.load(f)
-	if str(ctx.guild.id) not in counter:
-		counter[str(ctx.guild.id)] = 0
-	ticketem = Embed(title="Tạo Vé",description="Bấm vào 🎫 để tạo vé!" )
-	ticketem.set_footer(text= "Lưu ý: Chỉ có bạn mới tương tác với bảng này!")
-	msg = await ctx.send(embed=ticketem)
-	await msg.add_reaction("🎫")
-	def check(reaction,user):
-		return user == ctx.author and str(reaction.emoji) == "🎫"
-	reaction,user = await bot.wait_for("reaction_add", check=check)
-	if str(reaction.emoji) == "🎫":
-		msg.edit(content="Vé đã được tạo!")
-		await msg.remove_reaction(reaction,user)
-		counter[str(ctx.guild.id)] += 1
-		with open("userdata/ticket.json","w") as f:
-			json.dump(counter,f)
-		ticketcount = counter[str(ctx.guild.id)]
-		channel = await ctx.guild.create_text_channel(name="Ticket #{}".format(ticketcount))
-		perms = channel.overwrites_for(ctx.author)
-		perms.send_messages = True
-		perms.read_messages= True
-		perms2 = channel.overwrites_for(ctx.guild.default_role)
-		perms2.read_messages= False
-		await channel.set_permissions(ctx.author, overwrite=perms)
-		await channel.set_permissions(ctx.guild.default_role,overwrite=perms2)
-		deletebutton = Button(label="Xoá kênh",style=buttontype.danger,emoji="🗑")
-		async def callback(interaction):
-			await interaction.channel.delete()
-		deletebutton.callback = callback
 
-		view.add_item(deletebutton)
-		await channel.send(f"{ctx.author.mention},chào mừng đến với kênh :D",view=view)
-		await ctx.send(f"{ctx.author.mention},vé mới đã được tạo!Đây nè {channel.mention}")
-
-@bot.command()
-@has_permissions(administrator=True)
-async def reset(ctx,y=None):
-	if y == None:
-		await ctx.send("Hiện tại chỉ có lệnh reset ticket")
-	elif y == "ticket":
-		with open("userdata/ticket.json","w+") as f:
-			counter = json.load(f)
-			counter[str(ctx.guild.id)] = 0
-			json.dump(counter,f)
-		await ctx.send("Đã reset thành công!")
 
 @bot.command()
 @commands.cooldown(1, 10, commands.BucketType.user)
-async def askgoogle(ctx,*,tukhoa,soluong=5):
+async def askgoogle(ctx, *, tukhoa, soluong=5):
+    try:
+        soluong = int(soluong)
+    except:
+        await ctx.send("Số lượng phải là 1 số chứ em :/")
+        return
+    author = ctx.author.mention
+    async with ctx.typing():
+        for j in search(tukhoa,
+                        tld="co.in",
+                        num=soluong,
+                        stop=soluong,
+                        pause=2):
+            await ctx.send(f"\n:point_right: {j}")
+    await ctx.send(
+        f"{author} Nếu cần tìm thứ gì đoá nhớ dùng lệnh t!askgoogle để hỏi chị nha!Chị đưa đủ {soluong} kết quả rồi đó :D"
+    )
+
+@bot.group()
+async def you(ctx):
+	if ctx.invoked_subcommand is None:
+		await ctx.send("test")
+
+@you.command()
+async def uwu(ctx):
+	await ctx.send("Hi")
+afklog = {}
+
+
+@bot.command()
+async def afk(ctx,*,reason="afk"):
+	global afklog
+	with open("userdata/afk.json","r") as f:
+		afklog = json.load(f)
+	if str(ctx.author.id) in afklog:
+		del afklog[str(ctx.author.id)]
+		await ctx.send("Chào mừng bạn trở lại discord :D")
+	else:
+		afklog[str(ctx.author.id)]["reason"] = str(reason)
+		afklog[str(ctx.author.id)]["time"] = str(ctx.message.created_at)
+		afklog[str(ctx.author.id)]["mention"] = str(ctx.author.mention)
+		await ctx.send(f"Bạn đã afk,lý do: {reason}")
+	with open("userdata/afk.json","w") as f:
+		json.dump(afklog,f)
+
+@bot.event
+async def on_message(message):
+	global afklog
+	await bot.process_commands(message)
+	with open("userdata/afk.json","r") as f:
+		afklog = json.load(f)
+	for member in message.mentions:
+		if str(member.id) != str(message.author.id):
+			if str(member.id) in afklog:
+				reason = afklog[member.id]["reason"]
+				time = afklog[member.id]["time"]
+				mention = afklog[member.id]["mention"]
+				em = Embed(title=f"{mention} đang afk",timestamp=time,description=f"Lý do:\n{reason}")
+				em.set_footer(text="Đã afk vào lúc")
+				await message.channel.send(embed=em)
+	if str(message.author.id) in afklog:
+		del afklog[str(message.author.id)]
+		await ctx.send(f"Chào mừng trở lại discord {message.author.mention}")
+
+def testjson():
+	with open("userdata/afk.json","r") as f:
+		test = json.load(f)
+	test['test1']['test2'] = 'test3'
+	with open("userdata/afk.json","w") as f:
+		json.dump(test,f)
+
+
+
+@bot.command(aliases=["chơi bài","cards"])
+async def choibai(ctx,tiencuoc):
+	id = str(ctx.author.id)
 	try:
-		soluong = int(soluong)
+		tiencuoc = int(tiencuoc)
 	except:
-		await ctx.send("Số lượng phải là 1 số chứ em :/")
+		await ctx.send("Bạn phải nhập một số tự nhiên")
 		return
-	author = ctx.author.mention
-	async with ctx.typing():
-		for j in search(tukhoa, tld="co.in", num=soluong, stop=soluong, pause=2): 
-			await ctx.send(f"\n:point_right: {j}")
-	await ctx.send(f"{author} Nếu cần tìm thứ gì đoá nhớ dùng lệnh t!askgoogle để hỏi chị nha!Chị đưa đủ {soluong} kết quả rồi đó :D")
+	if id not in cashdata:
+		await ctx.send("Bạn chưa mở tài khoản :/ ")
+	elif tiencuoc > int(cashdata[id]):
+		await ctx.send("Bạn làm gì có nhiều tiền như thế :v")
+	else:
+		me = []
+		dealer = []
+		while len(dealer) != 3:
+			dealer.append(randint(2,9))
+		while len(me) != 3:
+			me.append(randint(2,9))
+		sumd = sum(dealer)
+		summ = sum(me)
+		if sum(dealer) <= 10:
+			sumd = sum(dealer)- 10
+		if sum(me) <= 10:
+			summ = sum(me) - 10
+		if sum(dealer) <= 20:
+			sumd = sum(dealer) - 20
+		if sum(me) <= 20:
+			summ = sum(me) - 20
+		embed = Embed(title="Nếu bạn tự tin,hãy cược x2 :Đ")
+		embed.set_author(name=f"{ctx.author} đã cược {tiencuoc} Ticoin để cờ bạc!",icon_url=ctx.author.avatar)
+		embed.add_field(name=f"Đối thủ:[?]", value="?,?,?", inline=False)
+		embed.add_field(name=f"Bạn:{summ}", value=f"{me[0]},{me[1]},{me[2]}", inline=False)
+		embed.set_footer(text="Ván bài vẫn đang diễn ra...Cược x2 bằng 👊")
+		msg = await ctx.send(embed=embed)
+		await msg.add_reaction("👊")
+		await msg.add_reaction("❌")
+		def check(reaction,user):
+			return user == ctx.author and str(reaction.emoji) in ["👊","❌"]
+		reaction,user = await bot.wait_for("reaction_add",check=check)
+		if str(reaction.emoji) == "👊":
+			tiencuoc = int(tiencuoc) * 2
+
+		if sum(me) < sum(dealer):
+			embed1 = Embed(title="Nếu bạn tự tin,hãy cược x2 :Đ",color=Color.red())
+			embed1.set_author(name=f"{ctx.author} đã cược {tiencuoc} Ticoin để cờ bạc!",icon_url=ctx.author.avatar)
+			embed1.add_field(name=f"Bot:{sum(dealer)}",value=f"{dealer[0]},{dealer[1]},{dealer[2]}",inline=False)
+			embed1.add_field(name=f"Bạn:{sum(me)}", value=f"{me[0]},{me[1]},{me[2]}", inline=False)
+			embed1.set_footer(text='Bạn đã thua trận đấu này')
+			cashdata[id] -= tiencuoc
+			savecash()
+		if sum(me) > sum(dealer):
+			embed1 = Embed(title="Nếu bạn tự tin,hãy cược x2 :Đ",color=Color.green())
+			embed1.set_author(name=f"{ctx.author} đã cược {tiencuoc} Ticoin để cờ bạc!",icon_url=ctx.author.avatar)
+			embed1.add_field(name=f"Bot:{sum(dealer)}",value=f"{dealer[0]},{dealer[1]},{dealer[2]}")
+			embed1.add_field(name=f"Bạn:{sum(me)}", value=f"{me[0]},{me[1]},{me[2]}", inline=False)
+			embed1.set_footer(text='Bạn đã thắng trận đấu này')
+			cashdata[id] += tiencuoc
+			savecash()
+		if sum(me) == sum(dealer):
+			embed1 = Embed(title="Nếu bạn tự tin,hãy cược x2 :Đ")
+			embed1.set_author(name=f"{ctx.author} đã cược {tiencuoc} Ticoin để cờ bạc!",icon_url=ctx.author.avatar)
+			embed1.add_field(name=f"Bot:{sum(dealer)}",value=f"{dealer[0]},{dealer[1]},{dealer[2]}")
+			embed1.add_field(name=f"Bạn:{sum(me)}", value=f"{me[0]},{me[1]},{me[2]}", inline=False)
+			embed1.set_footer(text="Trận đấu này kết quả là HOÀ")
+		await msg.edit(embed=embed1)
+
+@choibai.error
+async def cb_error(ctx,error):
+	if isinstance(error,commands.MissingRequiredArgument):
+		await ctx.send("Bạn đang ghi thiếu một thử gì đó (: (tiền cược)")
+	else:
+		raise error
+
+@slash.slash(name="test")
+async def test(ctx: SlashContext):
+    embed = Embed(title="Embed Test")
+    await ctx.send(embed=embed)
 	
-
-
+#cons.commandPrompt("key",testjson)
 import keep_alive
+
 keep_alive.keep_alive()
 bot.run(Token)

@@ -248,3 +248,58 @@ async def join(ctx):
                 if not file[:3].isdigit():
                     print(file)
                     print(filepath)
+
+@bot.command()
+async def setticket(ctx, channel: discord.TextChannel, *, chude):
+    view1 = View(timeout=None)
+    view = View(timeout=None)
+    with open("userdata/ticket.json", "r") as f:
+        counter = json.load(f)
+    if str(ctx.guild.id) not in counter:
+        counter[str(ctx.guild.id)] = 0
+    elif str(ctx.channel.id) not in counter:
+        counter[str(ctx.channel.id)] = 0
+    elif int(counter[str(ctx.guild.id)]) >= 5:
+        await ctx.send("Tối đa được tạo 5 phòng vé")
+    return
+
+    counter[str(ctx.guild.id)] += 1
+    counter[str(ctx.channel.id)] += 1
+    with open("userdata/ticket.json", "w") as f:
+        json.dump(counter, f)
+    ticketcount = counter[str(ctx.channel.id)]
+    ticketem = Embed(title=f"{chude}", description="Bấm vào nút 🎫 để tạo vé!")
+    ticketem.set_footer(text="UwU")
+    ticketbutton = Button(label="Tạo vé",emoji="🎫",style=buttontype.secondary)
+    async def callback1(interaction):
+		    overwrite = {interaction.user:discord.PermissionOverwrite(read_messages=True,send_messages=True),interaction.guild.default_role:discord.PermissionOverwrite(read_messages=False)}
+		    channelticket = await interaction.guild.create_text_channel(name=f"Ticket #{ticketcount}",overwrites=overwrite)
+		    deletebutton = Button(label="Xoá kênh",style=buttontype.danger,emoji="🗑")
+		    async def callback(interaction):
+				    await interaction.channel.delete()
+		    deletebutton.callback = callback
+		    view.add_item(deletebutton)
+    await channelticket.send(f"{ctx.author.mention},chào mừng đến với kênh :D", view=view)
+    ticketbutton.callback = callback1
+    view1.add_item(ticketbutton)
+    await bot.get_channel(channel.id).send(embed=ticketem, view=view1)
+
+@setticket.error
+async def ticket_error(ctx,error):
+	await ctx.send(error)
+	raise error
+
+
+
+@bot.command()
+@has_permissions(administrator=True)
+async def reset(ctx, y=None):
+    if y == None:
+        await ctx.send("Hiện tại chỉ có lệnh reset ticket")
+    elif y == "ticket":
+        with open("userdata/ticket.json", "r") as f:
+            counter = json.load(f)
+        counter[str(ctx.guild.id)] = 0
+        with open("userdata/ticket.json", "w") as f:
+            json.dump(counter, f)
+        await ctx.send("Đã reset thành công!")
