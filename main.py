@@ -4,7 +4,7 @@ import logging
 import utils
 import random
 import asyncio
-import discord
+import nextcord as discord
 import datetime
 import youtube_dl
 from discord.ext import commands
@@ -24,7 +24,7 @@ from random import randint
 from asyncio import sleep
 import randomstuff
 from discord import ButtonStyle as buttontype
-from discord_slash import SlashCommand,SlashContext
+
 
 cons.xoa()
 pf = os.environ['prefix']
@@ -54,7 +54,7 @@ bot = commands.Bot(command_prefix=get_prefix,
                    status=discord.Status.idle,
                    intents=intent)
 
-slash = SlashCommand(bot)
+
 
 
 
@@ -1607,37 +1607,83 @@ def testjson():
 
 @bot.command(aliases=["chơi bài","cards"])
 async def choibai(ctx,tiencuoc):
+	if tiencuoc == "all":
+		if 10000 > cashdata[str(ctx.author.id)]:
+			tiencuoc = cashdata[str(ctx.author.id)]
+		else:
+			tiencuoc = 10000
+	if tiencuoc is None:
+		tiencuoc = 1
 	id = str(ctx.author.id)
 	try:
 		tiencuoc = int(tiencuoc)
 	except:
-		await ctx.send("Bạn phải nhập một số tự nhiên")
+		await ctx.send("Bạn phải nhập một số tự nhiên hoặc 'all'" )
 		return
 	if id not in cashdata:
 		await ctx.send("Bạn chưa mở tài khoản :/ ")
 	elif tiencuoc > int(cashdata[id]):
 		await ctx.send("Bạn làm gì có nhiều tiền như thế :v")
+	elif tiencuoc < 100:
+		await ctx.send("Cược ít quá,chơi lớn hơn đi :)")
+	elif tiencuoc > 10000:
+		await ctx.send("Úi giồi ôi,cược nhiều quá sao tui trả nổi :/")
 	else:
 		me = []
 		dealer = []
 		while len(dealer) != 3:
-			dealer.append(randint(2,9))
+			dealer.append(int(randint(0,10)))
 		while len(me) != 3:
-			me.append(randint(2,9))
+			me.append(int(randint(0,10)))
 		sumd = sum(dealer)
 		summ = sum(me)
-		if sum(dealer) <= 10:
+		summ1 = int(me[0]) + int(me[1])
+		if sum(dealer) >= 10:
 			sumd = sum(dealer)- 10
-		if sum(me) <= 10:
+		if sum(me) >= 10:
 			summ = sum(me) - 10
-		if sum(dealer) <= 20:
+		if sum(dealer) >= 20:
 			sumd = sum(dealer) - 20
-		if sum(me) <= 20:
+		if sum(me) >= 20:
 			summ = sum(me) - 20
+		if summ1 >= 10:
+			summ1 = int(summ1) - 10
+		if summ1 >= 20:
+			summ1 = int(summ1) - 20
+		if dealer[0] == 0:
+			choice = ["J","Q","K"]
+			dealer[0] = random.choice(choice)
+		if dealer[1] == 0:
+			choice = ["J","Q","K"]
+			dealer[1] = random.choice(choice)
+		if dealer[2] == 0:
+			choice = ["J","Q","K"]
+			dealer[2] = random.choice(choice)
+		if me[0] == 0:
+			choice = ["J","Q","K"]
+			me[0] = random.choice(choice)
+		if me[1] == 0:
+			choice = ["J","Q","K"]
+			me[1] = random.choice(choice)
+		if me[2] == 0:
+			choice = ["J","Q","K"]
+			me[2] = random.choice(choice)
+		if dealer[0] == 1:
+			dealer[0] = "A"
+		if dealer[1] == 1:
+			dealer[1] = "A"
+		if dealer[2] == 1:
+			dealer[2] = "A"
+		if me[0] == 1:
+			me[0] = "A"
+		if me[1] == 1:
+			me[1] = "A"
+		if me[2] == 1:
+			me[2] = "A"
 		embed = Embed(title="Nếu bạn tự tin,hãy cược x2 :Đ")
 		embed.set_author(name=f"{ctx.author} đã cược {tiencuoc} Ticoin để cờ bạc!",icon_url=ctx.author.avatar)
-		embed.add_field(name=f"Đối thủ:[?]", value="?,?,?", inline=False)
-		embed.add_field(name=f"Bạn:{summ}", value=f"{me[0]},{me[1]},{me[2]}", inline=False)
+		embed.add_field(name=f"Đối thủ:?", value="?,?,?", inline=False)
+		embed.add_field(name=f"Bạn: {summ1}", value=f"{me[0]},{me[1]},?", inline=False)
 		embed.set_footer(text="Ván bài vẫn đang diễn ra...Cược x2 bằng 👊")
 		msg = await ctx.send(embed=embed)
 		await msg.add_reaction("👊")
@@ -1646,29 +1692,32 @@ async def choibai(ctx,tiencuoc):
 			return user == ctx.author and str(reaction.emoji) in ["👊","❌"]
 		reaction,user = await bot.wait_for("reaction_add",check=check)
 		if str(reaction.emoji) == "👊":
-			tiencuoc = int(tiencuoc) * 2
+			if int(tiencuoc) * 2 > cashdata[id]:
+				await ctx.send("Rất tiếc...Bạn không đủ Ticoin để cược x2 ")
+			else:
+				tiencuoc = int(tiencuoc) * 2
 
-		if sum(me) < sum(dealer):
+		if summ < sumd:
 			embed1 = Embed(title="Nếu bạn tự tin,hãy cược x2 :Đ",color=Color.red())
 			embed1.set_author(name=f"{ctx.author} đã cược {tiencuoc} Ticoin để cờ bạc!",icon_url=ctx.author.avatar)
-			embed1.add_field(name=f"Bot:{sum(dealer)}",value=f"{dealer[0]},{dealer[1]},{dealer[2]}",inline=False)
-			embed1.add_field(name=f"Bạn:{sum(me)}", value=f"{me[0]},{me[1]},{me[2]}", inline=False)
+			embed1.add_field(name=f"Đối thủ:{sumd}",value=f"{dealer[0]},{dealer[1]},{dealer[2]}",inline=False)
+			embed1.add_field(name=f"Bạn:{summ}", value=f"{me[0]},{me[1]},{me[2]}", inline=False)
 			embed1.set_footer(text='Bạn đã thua trận đấu này')
 			cashdata[id] -= tiencuoc
 			savecash()
-		if sum(me) > sum(dealer):
+		if summ > sumd:
 			embed1 = Embed(title="Nếu bạn tự tin,hãy cược x2 :Đ",color=Color.green())
 			embed1.set_author(name=f"{ctx.author} đã cược {tiencuoc} Ticoin để cờ bạc!",icon_url=ctx.author.avatar)
-			embed1.add_field(name=f"Bot:{sum(dealer)}",value=f"{dealer[0]},{dealer[1]},{dealer[2]}")
-			embed1.add_field(name=f"Bạn:{sum(me)}", value=f"{me[0]},{me[1]},{me[2]}", inline=False)
+			embed1.add_field(name=f"Đối thủ:{sumd}",value=f"{dealer[0]},{dealer[1]},{dealer[2]}")
+			embed1.add_field(name=f"Bạn:{summ}", value=f"{me[0]},{me[1]},{me[2]}", inline=False)
 			embed1.set_footer(text='Bạn đã thắng trận đấu này')
 			cashdata[id] += tiencuoc
 			savecash()
-		if sum(me) == sum(dealer):
+		if summ == sumd:
 			embed1 = Embed(title="Nếu bạn tự tin,hãy cược x2 :Đ")
 			embed1.set_author(name=f"{ctx.author} đã cược {tiencuoc} Ticoin để cờ bạc!",icon_url=ctx.author.avatar)
-			embed1.add_field(name=f"Bot:{sum(dealer)}",value=f"{dealer[0]},{dealer[1]},{dealer[2]}")
-			embed1.add_field(name=f"Bạn:{sum(me)}", value=f"{me[0]},{me[1]},{me[2]}", inline=False)
+			embed1.add_field(name=f"Đối thủ:{sumd}",value=f"{dealer[0]},{dealer[1]},{dealer[2]}")
+			embed1.add_field(name=f"Bạn:{summ}", value=f"{me[0]},{me[1]},{me[2]}", inline=False)
 			embed1.set_footer(text="Trận đấu này kết quả là HOÀ")
 		await msg.edit(embed=embed1)
 
@@ -1679,12 +1728,30 @@ async def cb_error(ctx,error):
 	else:
 		raise error
 
-@slash.slash(name="test")
-async def test(ctx: SlashContext):
-    embed = Embed(title="Embed Test")
-    await ctx.send(embed=embed)
+
+
+@bot.group()
+async def tester(ctx):
+	if ctx.invoked_subcommand is None:
+		pass
+
+@tester.command()
+async def pillow(ctx,text1,text2):
+	image = Image.open("./monkey.png")
+	txt = Image.new("RBG",image.size,(255,255,255,0))
+	font = ImageFont.truetype("font.ttf",40)
+
+	drawer = ImageDraw.Draw(txt)
+	drawer.text((10,10),str(text1),font=font,fill=(255,255,255,128))
+	drawer.text((10,60),str(text2),font=font,fill=(255,255,255,255))
+
+	out = Image.alpha_composite(image,txt)
+	out.save("test.png")
+	await ctx.send(file=discord.File("test.png"))
 	
 #cons.commandPrompt("key",testjson)
+
+
 import keep_alive
 
 keep_alive.keep_alive()

@@ -112,23 +112,6 @@ python-versions = "*"
 "discord.py" = ">=1.7.3"
 
 [[package]]
-name = "discord-py-slash-command"
-version = "3.0.3"
-description = "A slash command handler for discord.py."
-category = "main"
-optional = false
-python-versions = ">=3.6"
-
-[package.dependencies]
-aiohttp = "*"
-"discord.py" = "*"
-
-[package.extras]
-dev = ["black", "flake8", "isort", "sphinx", "karma-sphinx-theme"]
-lint = ["black", "flake8", "isort", "sphinx", "karma-sphinx-theme"]
-readthedocs = ["sphinx", "karma-sphinx-theme"]
-
-[[package]]
 name = "discord.py"
 version = "2.0.0a3575+g45d498c1"
 description = "A Python wrapper for the Discord API"
@@ -225,6 +208,22 @@ description = "multidict implementation"
 category = "main"
 optional = false
 python-versions = ">=3.6"
+
+[[package]]
+name = "nextcord"
+version = "2.0.0a5"
+description = "A Python wrapper for the Discord API forked from discord.py"
+category = "main"
+optional = false
+python-versions = ">=3.8.0"
+
+[package.dependencies]
+aiohttp = ">=3.6.0,<4.0.0"
+
+[package.extras]
+docs = ["sphinx (==4.0.2)", "sphinxcontrib_trio (==1.1.2)", "sphinxcontrib-websupport"]
+speed = ["orjson (>=3.5.4)", "aiodns (>=1.1)", "brotli", "cchardet"]
+voice = ["PyNaCl (>=1.3.0,<1.5)"]
 
 [[package]]
 name = "pafy"
@@ -413,7 +412,7 @@ python-versions = "*"
 [metadata]
 lock-version = "1.1"
 python-versions = "^3.8"
-content-hash = "fb4e4fa32d9cea11f8cecc61d7b501983fc50d852f516f6f1c7ceefe9820cd34"
+content-hash = "49de59ff84d8af6d553200061bbfe0832f9657aba23bea360b46aedd00aae555"
 
 [metadata.files]
 aiohttp = [
@@ -490,10 +489,6 @@ colorama = [
 discord = [
     {file = "discord-1.7.3-py3-none-any.whl", hash = "sha256:248d728356e149c818a81b94659047a19305ea1623d4810bbb342f6b7df55f36"},
     {file = "discord-1.7.3.tar.gz", hash = "sha256:846dd3d66888c2e0a8bd9120d8778a0fe088c003a7f6451668497f14e322a304"},
-]
-discord-py-slash-command = [
-    {file = "discord-py-slash-command-3.0.3.tar.gz", hash = "sha256:a9a220492e1a32fc66a20aebe49ccb6d6308a504d79627096f4e9443fdd8978e"},
-    {file = "discord_py_slash_command-3.0.3-py3-none-any.whl", hash = "sha256:e6a83a0bd656ad96859483450ade1a4e760b3351e612a9639fd6acf14abe1676"},
 ]
 "discord.py" = []
 flask = [
@@ -660,6 +655,9 @@ multidict = [
     {file = "multidict-5.2.0-cp39-cp39-win32.whl", hash = "sha256:1c7976cd1c157fa7ba5456ae5d31ccdf1479680dc9b8d8aa28afabc370df42b8"},
     {file = "multidict-5.2.0-cp39-cp39-win_amd64.whl", hash = "sha256:c9631c642e08b9fff1c6255487e62971d8b8e821808ddd013d8ac058087591ac"},
     {file = "multidict-5.2.0.tar.gz", hash = "sha256:0dd1c93edb444b33ba2274b66f63def8a327d607c6c790772f448a53b6ea59ce"},
+]
+nextcord = [
+    {file = "nextcord-2.0.0a5.tar.gz", hash = "sha256:3fe910deeba297acab7955c7b571b6ac3f495ee26c5f66148d1e62aaec9cb22e"},
 ]
 pafy = [
     {file = "pafy-0.5.5-py2.py3-none-any.whl", hash = "sha256:769e35aa6988686d47fa2ab235d15c9952c7873c470f6a6b05cf6bcd93e62515"},
