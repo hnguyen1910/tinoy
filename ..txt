@@ -1,0 +1,66 @@
+```
+​No Category:
+         
+  afk            
+  ask            
+  askgoogle      
+  avatar         
+  bal            
+  beg            
+  chia           
+  choibai        
+        
+  cong           
+      
+  cuoi           
+  daily          
+  edit           
+  gayrate        
+  ghim           
+  guessthenumber 
+  help           Shows this message
+  infobot        
+  invite         
+  invites        
+  kick           
+  lock           
+  log_channel    
+  math           
+  motaikhoan     
+  nhan           
+  nuke           
+  ping           
+  poll           
+  purge          
+  purge_beta     
+  randomn        
+  reminder       
+  removemoney    
+  reply          
+  report         
+  sad            
+  say            
+  serverinfo     
+  servername     
+  set_wel        
+  setaichannel   
+  setprefix      
+  ship           
+  snipe          
+  spam           
+  start          
+  test           
+  test1          
+  test3          
+  testapihug     
+  tester         
+  text2emo       
+  transfer       
+  tru            
+  unlock         
+  work           
+  you            
+
+Type -help command for more info on a command.
+You can also type -help category for more info on a category.
+```

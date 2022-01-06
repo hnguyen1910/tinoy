@@ -11,7 +11,6 @@ version = "0.1.0"
 [tool.poetry.dependencies]
 Flask = "^2.0.2"
 pafy = "^0.5.5"
-praw = "^7.5.0"
 python = "^3.8"
 pytz = "^2021.3"
 "randomstuff.py" = "^2.0.0"
@@ -19,7 +18,8 @@ youtube_dl = "^2021.12.17"
 colorama = "^0.4.4"
 utils = "^1.0.1"
 google = "^3.0.0"
-discord = "^1.7.3"
 nextcord = "^2.0.0-alpha.5"
+
+
 
 [tool.poetry.dev-dependencies]

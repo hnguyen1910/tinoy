@@ -4,26 +4,31 @@ import logging
 import utils
 import random
 import asyncio
+import nextcord
+import contextlib
 import nextcord as discord
+nextcord = discord
 import datetime
 import youtube_dl
-from discord.ext import commands
-from discord.ext.commands import has_permissions, has_role, command, MissingPermissions, MissingRole, MissingRequiredArgument
+from nextcord.ext import commands
+from nextcord.ext.commands import has_permissions, has_role, command, MissingPermissions, MissingRole, MissingRequiredArgument
 from coolerconsole import Console as cons
 from googlesearch import search
 from PIL import Image, ImageFont, ImageDraw
-from discord import Member, Color
-from discord import Embed, File
+from nextcord import Member, Color
+from nextcord import Embed, File
 from typing import Optional
 from random import choice
+from nextcord import Member
+from nextcord.ext.commands import has_permissions, MissingPermissions
 from asyncio import TimeoutError, sleep
-from discord.ext import commands
-from discord import File
-from discord.ui import Button, View, Select
+from nextcord.ext import commands
+from nextcord import File,Interaction
+from nextcord.ui import Button, View, Select
 from random import randint
 from asyncio import sleep
 import randomstuff
-from discord import ButtonStyle as buttontype
+from nextcord import ButtonStyle as buttontype
 
 
 cons.xoa()
@@ -31,7 +36,7 @@ pf = os.environ['prefix']
 Token = os.environ['Token']
 apikey = str(os.environ["apikey"])
 
-intent = discord.Intents.default()
+intent = nextcord.Intents.default()
 intent.members = True
 
 
@@ -46,7 +51,7 @@ def get_prefix(bot, message):
     return commands.when_mentioned_or(server_prefix, pf)(bot, message)
 
 
-activity = discord.Activity(type=discord.ActivityType.watching,
+activity = discord.Activity(type=nextcord.ActivityType.watching,
                             name=f"{pf}help | Online!")
 
 bot = commands.Bot(command_prefix=get_prefix,
@@ -54,6 +59,94 @@ bot = commands.Bot(command_prefix=get_prefix,
                    status=discord.Status.idle,
                    intents=intent)
 
+class HelpEmbed(discord.Embed): # Our embed with some preset attributes to avoid setting it multiple times
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.timestamp = datetime.datetime.utcnow()
+        text = "Use help [command] or help [category] for more information | <> là bắt buộc"" | [] là tuỳ chọn"
+        self.set_footer(text=text)
+        self.color = discord.Color.blurple()
+
+
+class MyHelp(commands.HelpCommand):
+    def __init__(self):
+        super().__init__( # create our class with some aliases and cooldown
+            command_attrs={
+                "help": "The help command for the bot",
+                "cooldown":None,
+                "aliases": ['commands']
+            }
+        )
+    
+    async def send(self, **kwargs):
+        await self.get_destination().send(**kwargs)
+
+    async def send_bot_help(self, mapping):
+        ctx = self.context
+        embed = HelpEmbed(title=f"{ctx.me.display_name} Help")
+        embed.set_thumbnail(url=ctx.me.avatar)
+        usable = 0 
+
+        for cog, commands in mapping.items(): #iterating through our mapping of cog: commands
+            if filtered_commands := await self.filter_commands(commands): 
+                # if no commands are usable in this category, we don't want to display it
+                amount_commands = len(filtered_commands)
+                usable += amount_commands
+                if cog: # getting attributes dependent on if a cog exists or not
+                    name = cog.qualified_name
+                    description = cog.description or "No description"
+                else:
+                    name = "No Category"
+                    description = "Commands with no category"
+
+                embed.add_field(name=f"{name} Category [{amount_commands}]", value=description)
+
+        embed.description = f"{len(bot.commands)} commands | {usable} usable" 
+
+        await self.send(embed=embed)
+
+    async def send_command_help(self, command):
+        signature = self.get_command_signature(command) # get_command_signature gets the signature of a command in <required> [optional]
+        embed = HelpEmbed(title=signature, description=command.help or "No help found...")
+
+        if cog := command.cog:
+            embed.add_field(name="Category", value=cog.qualified_name)
+
+        can_run = "No"
+        # command.can_run to test if the cog is usable
+        with contextlib.suppress(commands.CommandError):
+            if await command.can_run(self.context):
+                can_run = "Yes"
+            
+        embed.add_field(name="Usable", value=can_run)
+
+        if command._buckets and (cooldown := command._buckets._cooldown): 
+            embed.add_field(
+                name="Cooldown",
+                value=f"{cooldown.rate} per {cooldown.per:.0f} seconds",
+            )
+
+        await self.send(embed=embed)
+
+    async def send_help_embed(self, title, description, commands):
+        embed = HelpEmbed(title=title, description=description or "No help found...")
+
+        if filtered_commands := await self.filter_commands(commands):
+            for command in filtered_commands:
+                embed.add_field(name=self.get_command_signature(command), value=command.help or "No help found...")
+           
+        await self.send(embed=embed)
+
+    async def send_group_help(self, group):
+        title = self.get_command_signature(group)
+        await self.send_help_embed(title, group.help, group.commands)
+
+    async def send_cog_help(self, cog):
+        title = cog.qualified_name or "No"
+        await self.send_help_embed(f'{title} Category', cog.description, cog.get_commands())
+        
+
+bot.help_command = MyHelp()
 
 
 
@@ -93,10 +186,10 @@ logger.addHandler(handler)
 #SELF BOT INFO COMMAND!!!!
 @bot.command(name='invite', aliases=['iv'])
 async def invite(ctx):
-    invembed = discord.Embed(
+    invembed = Embed(
         description=
         'Link invite của bạn [đây](https://discord.com/oauth2/authorize?client_id=906191476113961071&permissions=8&scope=bot%20applications.commands)',
-        color=discord.Color.random())
+        color=Color.random())
     invembed.add_field(
         name='Đây là em trai của tui',
         value=
@@ -107,7 +200,7 @@ async def invite(ctx):
 
 @bot.command()
 async def infobot(ctx):
-    inbot = discord.Embed(title='Một số thông tin về bot',
+    inbot =Embed(title='Một số thông tin về bot',
                           color=discord.Color.red())
     inbot.add_field(name='Tên của bot',
                     value='{0.user}'.format(bot),
@@ -120,27 +213,26 @@ async def infobot(ctx):
 
 
 #MODERATOR COMMAND!!
-from discord import Member
-from discord.ext.commands import has_permissions, MissingPermissions
+
 
 
 #INFO COMMAND!!
 @bot.command(aliases=['av', 'ava'])
-async def avatar(ctx, member: discord.Member = None):
+async def avatar(ctx, member:Member = None):
     if member == None:
         member = ctx.author
 
     memberAvatar = member.avatar
 
-    avaembed = discord.Embed(title=str('Avatar của ' + member.name))
+    avaembed = Embed(title=str('Avatar của ' + member.name))
     avaembed.set_image(url=memberAvatar)
     await ctx.send(embed=avaembed)
 
 
 @bot.command(aliases=['svinfo', 'infoserver', 'infosv', 'server'])
 async def serverinfo(ctx):
-    svembed = discord.Embed(title='Thông tin về server',
-                            color=discord.Color.random())
+    svembed = Embed(title='Thông tin về server',
+                            color=Color.random())
     svembed.add_field(name='Tên của server',
                       value=ctx.message.guild.name,
                       inline=False)
@@ -235,7 +327,7 @@ async def randomn(ctx, num1: int):
 
 
 @bot.command(aliases=['howgay', 'gay', 'gr', 'bd', 'bede'])
-async def gayrate(ctx, member: discord.Member = None):
+async def gayrate(ctx, member: Member = None):
     if member == None:
         member = ctx.author
     gayrate = random.randint(0, 101)
@@ -766,8 +858,10 @@ async def set_welcome_channel(ctx, channel: discord.TextChannel):
 async def ship(ctx,
                member: discord.Member = None,
                member2: discord.Member = None):
-    if member == None or member2 == None:
-        await ctx.send('Vui lòng tag hai người để ship!')
+    if member == None:
+        await ctx.send('Vui lòng tag một hoặc hai người để ship!')
+    elif member2 == None:
+        member2 = ctx.author
     else:
         phantram = random.randint(0, 101)
         lem = Embed(title='Liệu hai bạn có hợp nhau?')
@@ -1376,8 +1470,7 @@ snipe1 = {}
 
 @bot.event
 async def on_message_delete(ctx):
-    snipe1[ctx.channel.id] = (ctx.content, ctx.author, ctx.created_at,
-                              ctx.channel)
+    snipe1[ctx.channel.id] = (ctx.content, ctx.author, ctx.created_at,ctx.channel)
 
 
 @bot.command()
@@ -1386,7 +1479,7 @@ async def snipe(ctx, hi=None):
         content, author, time, channel = snipe1[ctx.channel.id]
     except:
         await ctx.send("Không tim thấy tin nhắn đã xoá nào ở kênh này")
-    if hi == None:
+    if hi is None:
         snipeem = Embed(description=f" {content}", timestamp=time)
         snipeem.set_author(name=author, icon_url=author.avatar)
         snipeem.set_footer(text=f"Tin nhắn này được gửi ở kênh {channel}")
@@ -1568,33 +1661,49 @@ async def afk(ctx,*,reason="afk"):
 		afklog = json.load(f)
 	if str(ctx.author.id) in afklog:
 		del afklog[str(ctx.author.id)]
-		await ctx.send("Chào mừng bạn trở lại discord :D")
+		with open("userdata/afk.json","w") as f:
+			json.dump(afklog,f)
+		try:
+			cur_nick = ctx.author.nick
+			await ctx.author.edit(nick=f"{cur_nick}")
+		except Exception as e:
+			print(e)
+		await ctx.send("Chào mừng bạn trở lại discord :D "+ctx.author.mention,delete_after=3)
+
 	else:
-		afklog[str(ctx.author.id)]["reason"] = str(reason)
-		afklog[str(ctx.author.id)]["time"] = str(ctx.message.created_at)
-		afklog[str(ctx.author.id)]["mention"] = str(ctx.author.mention)
+		afklog[str(ctx.author.id)] = str(reason)
+		with open("userdata/afk.json","w")as f:
+			json.dump(afklog,f)
+		try:
+			cur_nick = ctx.author.nick
+			await ctx.author.edit(nick=f"[AFK] {cur_nick}")
+		except Exception as e:
+			print(e)
 		await ctx.send(f"Bạn đã afk,lý do: {reason}")
-	with open("userdata/afk.json","w") as f:
-		json.dump(afklog,f)
 
 @bot.event
 async def on_message(message):
-	global afklog
 	await bot.process_commands(message)
 	with open("userdata/afk.json","r") as f:
 		afklog = json.load(f)
+	if str(message.author.id) in afklog and "afk" not in message.content:
+		del afklog[str(message.author.id)]
+		with open("userdata/afk.json","w") as f:
+			json.dump(afklog,f)
+		try:
+			cur_nick = message.author.nick
+			await message.author.edit(nick=f" {cur_nick}")
+		except Exception as e:
+			print(e)
+			print(f"Thiếu quyền tại guild {message.guild.name} ID:{message.guild.id}")
+		await message.channel.send(f"Chào mừng trở lại discord {message.author.mention}",delete_after=3)
 	for member in message.mentions:
 		if str(member.id) != str(message.author.id):
 			if str(member.id) in afklog:
-				reason = afklog[member.id]["reason"]
-				time = afklog[member.id]["time"]
-				mention = afklog[member.id]["mention"]
-				em = Embed(title=f"{mention} đang afk",timestamp=time,description=f"Lý do:\n{reason}")
-				em.set_footer(text="Đã afk vào lúc")
+				reason = afklog[str(member.id)]
+				em=Embed(description=f"Lý do:\n{reason}")
+				em.set_author(name=f" {member} đang afk")
 				await message.channel.send(embed=em)
-	if str(message.author.id) in afklog:
-		del afklog[str(message.author.id)]
-		await ctx.send(f"Chào mừng trở lại discord {message.author.mention}")
 
 def testjson():
 	with open("userdata/afk.json","r") as f:
@@ -1650,6 +1759,10 @@ async def choibai(ctx,tiencuoc):
 			summ1 = int(summ1) - 10
 		if summ1 >= 20:
 			summ1 = int(summ1) - 20
+		if sum(dealer) >= 30:
+			sumd = sum(dealer) - 30
+		if sum(me) >= 30:
+			summ = sum(me) - 30
 		if dealer[0] == 0:
 			choice = ["J","Q","K"]
 			dealer[0] = random.choice(choice)
@@ -1747,8 +1860,29 @@ async def pillow(ctx,text1,text2):
 
 	out = Image.alpha_composite(image,txt)
 	out.save("test.png")
-	await ctx.send(file=discord.File("test.png"))
-	
+	await ctx.send(file=File("test.png"))
+
+testserverid = 905031872084574238
+
+@bot.slash_command(description="Lặp lại bất cứ thứ gì mà bạn nói :v")
+async def repeat(interaction:Interaction,message):
+	await interaction.response.send_message(message)
+
+@bot.slash_command(name="ping",description="Pong!Show ping của bot")
+async def ping(interaction:Interaction):
+	latency = round(bot.latency * 1000)
+	await interaction.send("Pong!!! \n"+str(latency)+"ms" )
+
+#@bot.group()
+#async def help(ctx):
+	#if ctx.invoked_subcommmand is None:
+		#embed = 
+		#button1 =
+		#button2 =
+		#button3 =
+
+from y.y.y.y.y import y
+y()
 #cons.commandPrompt("key",testjson)
 
 
