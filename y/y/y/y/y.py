@@ -1,2 +1,0 @@
-class y:
-	print("y")

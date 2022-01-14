@@ -1,0 +1,113 @@
+import json
+from nextcord.ext import commands
+from nextcord.ext.commands import has_permissions, has_role, command, MissingPermissions, MissingRole, MissingRequiredArgument
+
+class General(commands.Cog):
+	def __init__(self,bot):
+		self.bot = bot
+
+	@commands.group()
+	async def backup(self,ctx):
+		if ctx.invoked_subcommand is None:
+			pass
+
+	@backup.command()
+	async def create(self,ctx):
+		check = await ctx.guild.templates()
+		if check is not None:
+				await ctx.send("Đã phát hiện bản backup có sẵn,bạn có muốn xoá để tạo bản backup?  (y,n)\n**Bạn sẽ mất hết dữ liệu backup cũ đấyyyy**")
+				def check1(m):
+					return str(m.content) in ["y","n"]
+				message = await self.bot.wait_for("message",check=check1)
+				if str(message.content) == "y":
+					for tems in check:
+						await tems.delete()
+					with open("userdata/backup.json","r") as f:
+						backup = json.load(f)
+					del backup[str(ctx.guild.id)]
+					with open("userdata/backup.json","w") as f:
+						json.dump(backup,f)
+					await ctx.send("Đã xoá bản backup cũ :D")
+				elif str(message.content) == "n":
+						return await ctx.send("OK :D")
+		template = await ctx.guild.create_template(name=f" {ctx.guild.name}",description=f"Backup cho máy chủ {ctx.guild.name}")
+		url = template.url
+		await ctx.send(f"Đã tạo backup link: {url}")
+		with open("userdata/backup.json","r") as f:
+			backup = json.load(f)
+		backup[str(ctx.guild.id)] = str(url)
+		with open("userdata/backup.json","w") as f:
+			json.dump(backup,f)
+
+	@backup.command()
+	async def delete(self,ctx):
+		check = await ctx.guild.templates()
+		if check is not None:
+			for tems in check:
+				await tems.delete()
+			with open("userdata/backup.json","r") as f:
+				backup = json.load(f)
+			del backup[str(ctx.guild.id)]
+			with open("userdata/backup.json","w") as f:
+				json.dump(backup,f)
+			await ctx.send("Đã xoá backup thành công")
+		else:
+			await ctx.send("Không thể tìm thấy bản backup nào để xoá :/")
+	@backup.command()
+	async def link(self,ctx):
+		check = await ctx.guild.templates()
+		if check is not None:
+			with open("userdata/backup.json","r") as f:
+				backup = json.load(f)
+				url = backup[str(ctx.guild.id)]
+				await ctx.send(url)
+				
+	@commands.group(help="Stick tin nhắn của bạn")
+	async def stick(self,ctx):
+		if ctx.invoked_subcommand is None:
+			await ctx.send("Bấm t!help stick để xem chi tiết cách dùng")
+				
+	@stick.command(help="Thêm tin nhắn được stick vào kênh")
+	@has_permissions(manage_channels=True)
+	async def add(self,ctx,*,message:str):
+		with open("userdata/stick.json","r") as f:
+			stickdata = json.load(f)
+		if str(ctx.channel.id) in stickdata:
+			await ctx.send("Đã có tin nhắn được stick trong kênh này,vui lòng xoá nó bằng lệnh t!stick remove")
+		elif str(ctx.channel.id) not in stickdata:
+			stickmes = await ctx.send(f"__**Đây là tin nhắn đã bị stick trong kênh này:**__\n{message}")
+			stickdata[str(ctx.channel.id)] = stickmes.id
+			with open("userdata/stick.json","w") as f:
+				json.dump(stickdata,f)
+
+	@commands.Cog.listener()
+	async def on_message(self,message):
+		with open("userdata/stick.json","r") as f:
+			stickdata = json.load(f)
+		if message.author == self.bot.user:
+			return
+		if str(message.channel.id) in stickdata:
+			stickmes = await message.channel.fetch_message(int(stickdata[str(message.channel.id)]))
+			oldstickmes = stickmes
+			newstickmes = await message.channel.send(f"{oldstickmes.content}")
+			await oldstickmes.delete()
+			stickdata[str(message.channel.id)] = newstickmes.id
+			with open("userdata/stick.json","w") as f:
+				json.dump(stickdata,f)
+
+	@stick.command(help="Xoá tin nhắn được stick ở kênh này")
+	@has_permissions(manage_channels=True)
+	async def remove(self,ctx):
+		with open("userdata/stick.json","r") as f:
+			stickdata = json.load(f)
+		if str(ctx.channel.id) not in stickdata:
+			return await ctx.send('Kênh này chưa có tin nhắn nào bị stick cả')
+		del stickdata[str(ctx.channel.id)]
+		with open("userdata/stick.json","w") as f:
+			json.dump(stickdata,f)
+		await ctx.send("Đã xoá tin nhắn được stick trong kênh")
+
+
+def setup(bot):
+	bot.add_cog(General(bot))
+	

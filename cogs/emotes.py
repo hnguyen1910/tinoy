@@ -1,0 +1,26 @@
+from nextcord.ext import commands
+from nextcord import Member,Embed,Color
+
+
+class Emotes(commands.Cog):
+	def __init__(self,bot):
+		self.bot = bot
+
+	@commands.command(aliases=["hpbd","háp_pi_bớt_đây","chúc_mừng_sinh_nhật","cmsn"])
+	async def happybirthday(self,ctx,member:Member):
+		membername = "bản thân :(("if member == ctx.author else member
+		hpbdem = Embed(title="Chúc mừng sinh nhật! | Happy Birthday!")
+		hpbdem.set_author(name= f"{ctx.author} đã chúc mừng sinh nhật {membername}!" ,icon_url=ctx.author.avatar)
+		hpbdem.set_footer(text="Cre:Tiktok",icon_url=member.avatar )
+		hpbdem.set_image(url="https://files.fm/down.php?cf&i=3dx87s858&n=IMG_0461.MP4")
+		await ctx.send(embed=hpbdem)
+
+	@happybirthday.error
+	async def hpbd_error(self,ctx,error):
+		if isinstance(error,commands.MissingRequiredArgument):
+			await ctx.send("Bạn phải tag ai đó để chúc mừng sinh nhật họ ")
+		else:
+			raise error
+
+def setup(bot):
+	bot.add_cog(Emotes(bot))
