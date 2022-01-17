@@ -5,8 +5,9 @@ import nextcord
 from asyncio import sleep
 from nextcord.ext import commands
 from random import randint,choice
+from nextcord import Embed,Color
 
-pf = os.environ["prefix"]
+
 
 def savecash():
 	with open("userdata/cash.json", "w+") as f:
@@ -34,7 +35,7 @@ class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 	async def bal(self,ctx, mem: nextcord.Member = None):
 		id = str(ctx.author.id)
 		if id not in cashdata:
-			await ctx.send('Bạn chưa mở tài khoản!Hãy dùng lệnh {}motaikhoan để mở tài khoản!'.format(pf))
+			await ctx.send('Bạn chưa mở tài khoản!Hãy dùng lệnh {}motaikhoan để mở tài khoản!'.format(ctx.prefix))
 		elif mem == None:
 			id = str(ctx.author.id)
 			await ctx.send('💵 || Bạn đang có **{} Ticoin** trong tài khoản '.format(cashdata[id]))
@@ -61,7 +62,7 @@ class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 		this = str(ctx.author.id)
 		that = str(other.id)
 		if this not in cashdata:
-			await ctx.send('Bạn chưa mở tài khoản!Vui lòng mở bằng lệnh {}motaikhoan'.format(pf))
+			await ctx.send('Bạn chưa mở tài khoản!Vui lòng mở bằng lệnh {}motaikhoan'.format(ctx.prefix))
 		elif that not in cashdata:
 			await ctx.send('Người bạn chuyển vẫn chưa mở tài khoản :/')
 		elif cashdata[this] < amounts:
@@ -79,7 +80,7 @@ class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 	async def work(self,ctx):
 		id = str(ctx.author.id)
 		if id not in cashdata:
-			await ctx.send('Bạn chưa có tài khoản!Hãy mở bằng lệnh {}motaikhoan'.format(pf))
+			await ctx.send('Bạn chưa có tài khoản!Hãy mở bằng lệnh {}motaikhoan'.format(ctx.prefix))
 		else:
 			listwork = [
             'đi nhổ cỏ và được trả', 'đi chơi và lụm được',
@@ -98,7 +99,7 @@ class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 	async def beg(self,ctx):
 		id = str(ctx.author.id)
 		if id not in cashdata:
-			await ctx.send('Bạn chưa có tài khoản,vui lòng dùng lệnh {}motaikhoan để mở '.format(pf))
+			await ctx.send('Bạn chưa có tài khoản,vui lòng dùng lệnh {}motaikhoan để mở '.format(ctx.prefix))
 		else:
 			luckybag = ['normal', 'many', 'nothing']
 			choibeg = random.choices(luckybag, weights=[5,2,1],k=1)
@@ -205,7 +206,7 @@ class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 			await msg.add_reaction("❌")
 			def check(reaction,user):
 				return user == ctx.author and str(reaction.emoji) in ["👊","❌"]
-			reaction,user = await bot.wait_for("reaction_add",check=check)
+			reaction,user = await self.bot.wait_for("reaction_add",check=check)
 			if str(reaction.emoji) == "👊":
 				if int(tiencuoc) * 2 > cashdata[id]:
 					await ctx.send("Rất tiếc...Bạn không đủ Ticoin để cược x2 ")

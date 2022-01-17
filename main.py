@@ -27,17 +27,17 @@ from nextcord import File,Interaction
 from nextcord.ui import Button, View, Select
 from random import randint
 from asyncio import sleep
-import randomstuff
 from nextcord import ButtonStyle as buttontype
+from dotenv import load_dotenv
+from cogs.economy import savecash
 
+load_dotenv()
 
+pf = os.getenv('prefix')
+Token = os.getenv('Token')
+apikey = None
 
-pf = os.environ['prefix']
-Token = os.environ['Token']
-apikey = str(os.environ["apikey"])
-
-intent = nextcord.Intents.default()
-intent.members = True
+intent = nextcord.Intents.all()
 
 
 def get_prefix(bot, message):
@@ -335,29 +335,6 @@ def check_ratelimit():
 	except:
 		print("Còn hên,chưa bị rate limit :D")
 check_ratelimit()
-
-
-@bot.command(aliases=['covidg', 'coronaglobal', 'cg'])
-async def covidglobal(ctx):
-    async with randomstuff.AsyncClient(
-            api_key=os.environ['api-key']) as client:
-        response = await client.get_covid_data()
-    covidgem = Embed(title='Dữ liệu covid thế giới',
-                     description='Global covid data')
-    covidgem.add_field(name='Tổng ca nhiễm',
-                       value=response.total_cases,
-                       inline=False)
-    covidgem.add_field(name='Số ca khỏi bệnh',
-                       value=response.total_recovered,
-                       inline=False)
-    covidgem.add_field(name='Tổng ca tử vong',
-                       value=response.total_deaths,
-                       inline=False)
-    covidgem.add_field(name='Tổng ca đang chữa',
-                       value=response.active_cases,
-                       inline=False)
-    await ctx.send(embed=covidgem)
-
 
 @bot.command()
 @has_role('Những người thích phá hoại')
@@ -1378,18 +1355,6 @@ async def on_message(message):
 				em.set_author(name=f" {member} đang afk")
 				await message.channel.send(embed=em)
 
-
-
-#@bot.group()
-#async def help(ctx):
-	#if ctx.invoked_subcommmand is None:
-		#embed = 
-		#button1 =
-		#button2 =
-		#button3 =
-
-#cons.commandPrompt("key",testjson)
-
 @bot.event
 async def on_command(ctx):
 			with open("userdata/logchannel.json", "r") as f:
@@ -1411,13 +1376,7 @@ for filename in os.listdir('./cogs'):
     if filename.endswith('.py'):
         bot.load_extension(f'cogs.{filename[:-3]}')
 
-from func import convert
-
-print(convert.time("1d"))
-for guild in bot.guilds:
-	print(guild or "Không thấy .-.")
-
 import keep_alive
 
-keep_alive.keep_alive()
+#keep_alive.keep_alive()
 bot.run(Token)

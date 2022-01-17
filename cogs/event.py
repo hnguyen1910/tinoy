@@ -56,7 +56,7 @@ class Event(commands.Cog):
 				response = requests.request("GET",url)
 				r = response.text[8:-2]
 				text = trans.translate(r,dest="vi")
-				await ctx.channel.send(text)
+				await ctx.channel.send(text.text)
 				
 			
 
