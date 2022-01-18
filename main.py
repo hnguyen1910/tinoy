@@ -133,6 +133,18 @@ class MyHelp(commands.HelpCommand):
     async def send_cog_help(self, cog):
         title = cog.qualified_name or "No"
         await self.send_help_embed(f'{title}', cog.description, cog.get_commands())
+
+    async def command_not_found(self,string):
+        await self.send(content=str(f'Không tìm thấy lệnh **{string}** trong danh sách lệnh'))
+
+
+    async def subcommand_not_found(self,command, string):
+        if command.commands is None:
+            await self.send(content=str(f'Lệnh **{command.qualified_name}** không có lệnh con'))
+        else:
+            await self.send(content=str(f'Không tìm thấy lệnh con nào của **{command.qualified_name}** tên là **{string}**'))
+
+    
         
 
 bot.help_command = MyHelp()
