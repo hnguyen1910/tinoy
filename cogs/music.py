@@ -4,10 +4,14 @@ import functools
 import itertools
 import math
 import random
+import os
+import audioread
 import nextcord as discord
 import youtube_dl
 from async_timeout import timeout
 from nextcord.ext import commands
+from gtts import gTTS
+from asyncio import sleep
 
 youtube_dl.utils.bug_reports_message = lambda: ''
 
@@ -429,6 +433,30 @@ class Music(commands.Cog):
 
                 await ctx.voice_state.songs.put(song)
                 await ctx.send('Đã thêm bài {} vào danh sách nhạc!'.format(str(source)))
+
+    @commands.command()
+    @commands.cooldown(1,5,commands.BucketType.user)
+    async def tts(self,ctx,lang,*,text):
+        if len(text) >= 1000:
+            return await ctx.send("Không được vượt quá 1000 chữ")
+        authorid = ctx.author.id
+        if not ctx.voice_state.voice:
+            await ctx.invoke(self._join)
+        if ctx.voice_state.is_playing:
+            return await ctx.send("Hãy chờ tui nói xong cái kia đã")
+        try:
+            audio = gTTS(text,lang=lang,lang_check=True)		
+        except ValueError as e:
+            return await ctx.send(f"Ngôn ngữ bạn vừa nhập không hợp lệ! | {e}")
+        audio.save(f"tts-{authorid}.mp3")
+        source = nextcord.PCMVolumeTransformer(nextcord.FFmpegPCMAudio(f"tts-{authorid}.mp3"))
+        ctx.voice_client.play(source)
+        msg = await ctx.send("Đang phát văn bản...")
+        with audioread.audio_open(f"tts-{authorid}.mp3") as f:
+            duration = f.duration
+        await sleep(duration)
+        os.unlink(f"tts-{authorid}.mp3")
+        await msg.edit(content="Đã phát xong!")
 
     @_join.before_invoke
     @_play.before_invoke

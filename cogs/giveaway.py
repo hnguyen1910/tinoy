@@ -1,0 +1,76 @@
+import datetime
+import random
+import os
+from asyncio import sleep
+from nextcord import Embed,Color
+from nextcord.ext import commands
+from func import convert
+pf = os.environ["prefix"]
+
+
+class Giveaway(commands.Cog):
+	def __init__(self,bot):
+		self.bot = bot
+
+	@commands.group(aliases=["ga"])
+	async def giveaway(self,ctx):
+		if ctx.invoked_subcommand is None:
+			await ctx.send("Bạn hãy nhập t!help Giveaway để xem cách dùng!")
+		
+	@giveaway.command(name='start', aliases=["s"])
+	async def start(self,ctx, time, sowin, *, prize):
+		sowin = int(sowin.replace("w", " "))
+		counter = convert.timecall(time)
+		try:
+			seconds = convert.time(time)
+		except:
+			return await ctx.send('Bạn đã nhập thời gian không hợp lệ!')
+		await ctx.message.delete()
+		giveawayembed = Embed(title="{}".format(prize),colour=Color.green())
+		giveawayembed.add_field(name="Tổ chức bởi:",value=f"{ctx.author.mention}",inline=False)
+		giveawayembed.set_footer(text="Kết thúc vào {}".format(counter))
+		giveawayembed.set_author(name='Một giveaway mới đã được tạo!')
+		if seconds < 5:
+			await ctx.send("Thời gian giveaway tối thiểu là trên 5s,nếu dưới 5s sao tui pick ga đc >:(")
+		elif seconds > 2592000:
+			return await ctx.send("Thời gian giveaway tối đa là 30d")
+		msg = await ctx.send(embed=giveawayembed)
+		await msg.add_reaction("🎉")
+		await sleep(seconds)
+		msg = await msg.channel.fetch_message(msg.id)
+		url = msg.jump_url
+		for reaction in msg.reactions:
+			if reaction.emoji == "🎉":
+				users = await reaction.users().flatten()
+				users.remove(self.bot.user)
+				mention = []
+				try:
+					for _ in range(sowin):
+						winner = random.choice(users)
+						users.remove(winner)
+						mention.append(winner.mention)
+						if mention is not None:
+							winner_string = " ,".join(mention)
+							endembed = Embed(title="{}".format(prize),color=Color.gold(),timestamp=datetime.datetime.utcnow())
+							endembed.add_field(name=f"Người thắng cuộc: {winner_string} ",value="- - - - - - - - - -",inline=False)
+							endembed.set_author(name='Giveaway đã kết thúc')
+							endembed.set_footer(text="Đã kết thúc vào {} trước".format(counter))
+							await msg.edit(embed=endembed)
+							jumpembed = Embed(description=f"[Link giveaway]({url})")
+							await ctx.send("Chúc mừng {} đã thắng {}".format(winner_string, prize),embed=jumpembed)
+				except:
+					nowinembed = Embed(title='Giveaway đã kết thúc',description='Không có ai thắng cả',timestamp=datetime.datetime.utcnow())
+					nowinembed.set_footer(text=f"Giveaway đã kết thúc vào {counter} trước")
+					await msg.edit(embed=nowinembed)
+					
+	@start.error
+	async def ga_error(self,ctx, error):
+		if isinstance(error, commands.MissingRequiredArgument):
+			await ctx.send('Hình như bạn đã ghi thiếu gì đó :/')
+		elif isinstance(error, commands.errors.BadArgument):
+			await ctx.send('Có vẻ như bạn đã ghi sai gì đó,hãy nhớ là: \n **Cú pháp:** '+pf+'ga <thoigian> <songuoithang><phanthuong> \n **Lưu ý:** <thoigian> phải là một số + [s,m,h,d],chữ khác và những kí tự khác sẽ dẫn đến lỗi này \n Mong bạn sài bot vui vẻ')
+		else:
+			raise error
+
+def setup(bot):
+	bot.add_cog(Giveaway(bot))
