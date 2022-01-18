@@ -10,7 +10,7 @@ from nextcord import Embed,Color
 
 
 def savecash():
-	with open("userdata/cash.json", "w+") as f:
+	with open("D:/github/32391589/userdata/cash.json", "w+") as f:
 		json.dump(cashdata, f)
 			
 class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
@@ -23,7 +23,7 @@ class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 	async def on_ready(self):
 		global cashdata
 		try:
-			with open('userdata/cash.json') as f:
+			with open('D:/github/32391589/userdata/cash.json') as f:
 				cashdata = json.load(f)
 		except FileNotFoundError:
 			print('Lỗi hệ thống tiện tệ!\nLời nhắn: Cái file cash.json đâu rồi :/')

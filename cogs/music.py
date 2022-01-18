@@ -450,6 +450,7 @@ class Music(commands.Cog):
             return await ctx.send(f"Ngôn ngữ bạn vừa nhập không hợp lệ! | {e}")
         audio.save(f"tts-{authorid}.mp3")
         source = nextcord.PCMVolumeTransformer(nextcord.FFmpegPCMAudio(f"tts-{authorid}.mp3"))
+        await ctx.author.voice.channel.connect()
         ctx.voice_client.play(source)
         msg = await ctx.send("Đang phát văn bản...")
         with audioread.audio_open(f"tts-{authorid}.mp3") as f:
@@ -460,6 +461,7 @@ class Music(commands.Cog):
 
     @_join.before_invoke
     @_play.before_invoke
+    @tts.before_invoke
     async def ensure_voice_state(self, ctx: commands.Context):
         if not ctx.author.voice or not ctx.author.voice.channel:
             raise commands.CommandError('Bạn chưa kết nối vào kênh đàm thoại nào cả.')

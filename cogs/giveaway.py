@@ -5,7 +5,7 @@ from asyncio import sleep
 from nextcord import Embed,Color
 from nextcord.ext import commands
 from func import convert
-pf = os.environ["prefix"]
+
 
 
 class Giveaway(commands.Cog):
@@ -15,7 +15,7 @@ class Giveaway(commands.Cog):
 	@commands.group(aliases=["ga"])
 	async def giveaway(self,ctx):
 		if ctx.invoked_subcommand is None:
-			await ctx.send("Bạn hãy nhập t!help Giveaway để xem cách dùng!")
+			await ctx.send("Bạn hãy nhập {}help Giveaway để xem cách dùng!".format(ctx.prefix))
 		
 	@giveaway.command(name='start', aliases=["s"])
 	async def start(self,ctx, time, sowin, *, prize):
@@ -68,7 +68,7 @@ class Giveaway(commands.Cog):
 		if isinstance(error, commands.MissingRequiredArgument):
 			await ctx.send('Hình như bạn đã ghi thiếu gì đó :/')
 		elif isinstance(error, commands.errors.BadArgument):
-			await ctx.send('Có vẻ như bạn đã ghi sai gì đó,hãy nhớ là: \n **Cú pháp:** '+pf+'ga <thoigian> <songuoithang><phanthuong> \n **Lưu ý:** <thoigian> phải là một số + [s,m,h,d],chữ khác và những kí tự khác sẽ dẫn đến lỗi này \n Mong bạn sài bot vui vẻ')
+			await ctx.send('Có vẻ như bạn đã ghi sai gì đó,hãy nhớ là: \n **Cú pháp:** '+ctx.prefix+'ga <thoigian> <songuoithang><phanthuong> \n **Lưu ý:** <thoigian> phải là một số + [s,m,h,d],chữ khác và những kí tự khác sẽ dẫn đến lỗi này \n Mong bạn sài bot vui vẻ')
 		else:
 			raise error
 

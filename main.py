@@ -14,7 +14,6 @@ from nextcord.ext import commands
 from nextcord.ext.commands import has_permissions, has_role, command, MissingPermissions, MissingRole, MissingRequiredArgument
 from coolerconsole import Console as cons
 from googlesearch import search
-from PIL import Image, ImageFont, ImageDraw
 from nextcord import Member, Color
 from nextcord import Embed, File
 from typing import Optional
@@ -34,7 +33,7 @@ from cogs.economy import savecash
 load_dotenv()
 
 pf = os.getenv('prefix')
-Token = os.getenv('Token')
+Token = str(os.getenv('Token'))
 apikey = None
 
 intent = nextcord.Intents.all()
@@ -43,7 +42,7 @@ intent = nextcord.Intents.all()
 def get_prefix(bot, message):
     if not message.guild:
         return commands.when_mentioned_or(pf)(bot, message)
-    with open('userdata/prefix.json', 'r') as f:
+    with open('D:/github/32391589/userdata/prefix.json', 'r') as f:
         prefix = json.load(f)
     if str(message.guild.id) not in prefix:
         return commands.when_mentioned_or(pf)(bot, message)
@@ -565,98 +564,7 @@ async def on_message(message):
     await bot.process_commands(message)
 
 
-@bot.command(name='start', aliases=['ga'])
-async def start(ctx, time, sowin, *, prize):
-    counter = []
-    seconds = 0
-    sowin = int(sowin.replace("w", " "))
-    if time.lower().endswith("d"):
-        seconds += int(time[:-1]) * 60 * 60 * 24
-        counter = f"{seconds // 60 // 60 // 24} ngày"
-    elif time.lower().endswith("h"):
-        seconds += int(time[:-1]) * 60 * 60
-        counter = f"{seconds // 60 // 60} giờ"
-    elif time.lower().endswith("m"):
-        seconds += int(time[:-1]) * 60
-        counter = f"{seconds // 60} phút"
-    elif time.lower().endswith("s"):
-        seconds += int(time[:-1])
-        counter = f"{seconds} giây"
-    else:
-        await ctx.send('Bạn đã nhập thời gian không hợp lệ!')
-    await ctx.message.delete()
-    giveawayembed = discord.Embed(title="{}".format(prize),
-                                  colour=discord.Color.green())
-    giveawayembed.add_field(name="Tổ chức bởi:",
-                            value=f"{ctx.author.mention}",
-                            inline=False)
-    giveawayembed.set_footer(text="Kết thúc vào {}".format(counter))
-    giveawayembed.set_author(name='Một giveaway mới đã được tạo!')
-    if seconds < 5:
-        await ctx.send(
-            "Thời gian giveaway tối thiểu là trên 5s,nếu dưới 5s sao tui pick ga đc >:("
-        )
-    elif seconds > 2592000:
-        await ctx.send("Thời gian giveaway tối đa là 30d")
 
-    msg = await ctx.send(embed=giveawayembed)
-    await msg.add_reaction("🎉")
-    await asyncio.sleep(seconds)
-    msg = await msg.channel.fetch_message(msg.id)
-    url = msg.jump_url
-    winner = None
-    for reaction in msg.reactions:
-        if reaction.emoji == "🎉":
-            users = await reaction.users().flatten()
-            users.remove(bot.user)
-            for _ in range(sowin):
-                winner = random.choice(users)
-                users.remove(winner)
-                mention = []
-                mention.append(winner.mention)
-            try:
-                if mention is not None:
-                    winner_string = " ,".join(mention)
-                    endembed = discord.Embed(
-                        title="{}".format(prize),
-                        color=Color.gold(),
-                        timestamp=datetime.datetime.utcnow())
-                    endembed.add_field(
-                        name=f"Người thắng cuộc: {winner_string} ",
-                        value="- - - - - - - - - -",
-                        inline=False)
-                    endembed.set_author(name='Giveaway đã kết thúc')
-                    endembed.set_footer(
-                        text="Đã kết thúc vào {} trước".format(counter))
-                    await msg.edit(embed=endembed)
-                    jumpembed = Embed(description=f"[Link giveaway]({url})")
-                    await ctx.send("Chúc mừng {} đã thắng {}".format(
-                        winner_string, prize),
-                                   embed=jumpembed)
-
-            except Exception as e:
-                await ctx.send(e)
-            except:
-                nowinembed = Embed(title='Giveaway đã kết thúc',
-                                   description='Không có ai thắng cả',
-                                   timestamp=datetime.datetime.utcnow())
-                nowinembed.set_footer(
-                    text=f"Giveaway đã kết thúc vào {counter} trước")
-                await msg.edit(embed=nowinembed)
-
-
-@start.error
-async def ga_error(ctx, error):
-    if isinstance(error, MissingRequiredArgument):
-        await ctx.send('Hình như bạn đã ghi thiếu gì đó :/')
-    elif isinstance(error, commands.errors.BadArgument):
-        await ctx.send(
-            'Có vẻ như bạn đã ghi sai gì đó,hãy nhớ là: \n **Cú pháp:** ' +
-            pf +
-            'ga <thoigian> <songuoithang><phanthuong> \n **Lưu ý:** <thoigian> phải là một số + [s,m,h,d],chữ khác và những kí tự khác sẽ dẫn đến lỗi này \n Mong bạn sài bot vui vẻ'
-        )
-    else:
-        raise error
 
 
 @bot.command(hidden=True)
@@ -1168,14 +1076,7 @@ async def snipe(ctx, hi=None):
                     return
 
 
-@bot.command(aliases=["saic"])
-async def setaichannel(ctx, channel: discord.TextChannel):
-    with open("userdata/aichannel.json", "r") as f:
-        channelid = json.load(f)
-    channelid[ctx.guild.id] = channel.id
-    with open("userdata/aichannel.json", "w") as f:
-        json.dump(channelid, f)
-    await ctx.send(f"Kênh AI đã được set thành kênh {channel.mention}")
+
 
 
 
@@ -1302,16 +1203,18 @@ async def askgoogle(ctx, *,tukhoa):
 			await ctx.send(f"{author} Nếu cần tìm thứ gì đoá nhớ dùng lệnh t!askgoogle để hỏi chị nha!:D",embed=embed0)
 
 afklog = {}
+afkfile =  "D:/github/32391589/userdata/afk.json"
 
 
 @bot.command()
+@commands.cooldown(1,10,commands.BucketType.user)
 async def afk(ctx,*,reason="afk"):
 	global afklog
-	with open("userdata/afk.json","r") as f:
+	with open(afkfile,"r") as f:
 		afklog = json.load(f)
 	if str(ctx.author.id) in afklog:
 		del afklog[str(ctx.author.id)]
-		with open("userdata/afk.json","w") as f:
+		with open(afkfile,"w") as f:
 			json.dump(afklog,f)
 		try:
 			cur_nick = ctx.author.nick
@@ -1322,7 +1225,7 @@ async def afk(ctx,*,reason="afk"):
 
 	else:
 		afklog[str(ctx.author.id)] = str(reason)
-		with open("userdata/afk.json","w")as f:
+		with open(afkfile,"w")as f:
 			json.dump(afklog,f)
 		try:
 			cur_nick = ctx.author.nick
@@ -1334,11 +1237,11 @@ async def afk(ctx,*,reason="afk"):
 @bot.event
 async def on_message(message):
 	await bot.process_commands(message)
-	with open("userdata/afk.json","r") as f:
+	with open(afkfile,"r") as f:
 		afklog = json.load(f)
 	if str(message.author.id) in afklog and "afk" not in message.content:
 		del afklog[str(message.author.id)]
-		with open("userdata/afk.json","w") as f:
+		with open(afkfile,"w") as f:
 			json.dump(afklog,f)
 		try:
 			cur_nick = message.author.nick

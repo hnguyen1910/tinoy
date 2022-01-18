@@ -11,8 +11,22 @@ def in_math(ctx):
 
 class convert():
 	def time(time):
+		time = time.lower()
 		afterconv = parse_timespan(time)
 		return afterconv
+
+	def timecall(time):
+		time = time.lower()
+		listtime = {'s':' giây','m':' phút','h':' giờ','d':' ngày'}
+		count = len(time) - 1
+		timecall = listtime.get(time[count])
+		number = time[:-1]
+		afterconv = str(number) + str(timecall)
+		if afterconv is not None:
+			return afterconv
+		else:
+			raise ValueError("Bạn đã nhập sai gi đó")
+
 
 def dumpjson(filepath,object):
 	with open(filepath,"w") as f:

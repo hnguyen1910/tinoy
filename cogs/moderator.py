@@ -1,3 +1,4 @@
+import func
 from humanfriendly import parse_timespan
 from nextcord.utils import utcnow
 from nextcord.ext import commands
@@ -13,9 +14,10 @@ class Moderator(commands.Cog):
 	@bot_has_permissions(moderate_members=True)
 	@has_permissions(kick_members=True)
 	async def mute(self,ctx,member:Member,time,*,reason=None):
-		second = parse_timespan(time)
+		second = func.convert.time(time)
 		timefortimeout = utcnow() + timedelta(seconds=second)
 		await member.edit(timeout=timefortimeout,reason=reason)
+		time = func.convert.timecall(time)
 		await ctx.send(f"Đã bịt miệng {member.mention} vì **{reason}**!Tôi sẽ tháo nó ra vào {time}")
 
 
