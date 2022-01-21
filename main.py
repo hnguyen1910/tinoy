@@ -28,7 +28,9 @@ from random import randint
 from asyncio import sleep
 from nextcord import ButtonStyle as buttontype
 from dotenv import load_dotenv
-from cogs.economy import savecash
+from cogs.economy import Economy
+
+savecash = Economy.savecash
 
 load_dotenv()
 
@@ -42,7 +44,7 @@ intent = nextcord.Intents.all()
 def get_prefix(bot, message):
     if not message.guild:
         return commands.when_mentioned_or(pf)(bot, message)
-    with open('D:/github/32391589/userdata/prefix.json', 'r') as f:
+    with open('userdata/prefix.json', 'r') as f:
         prefix = json.load(f)
     if str(message.guild.id) not in prefix:
         return commands.when_mentioned_or(pf)(bot, message)
@@ -1215,7 +1217,7 @@ async def askgoogle(ctx, *,tukhoa):
 			await ctx.send(f"{author} Nếu cần tìm thứ gì đoá nhớ dùng lệnh t!askgoogle để hỏi chị nha!:D",embed=embed0)
 
 afklog = {}
-afkfile =  "D:/github/32391589/userdata/afk.json"
+afkfile =  "userdata/afk.json"
 
 
 @bot.command()
@@ -1291,7 +1293,5 @@ for filename in os.listdir('./cogs'):
     if filename.endswith('.py'):
         bot.load_extension(f'cogs.{filename[:-3]}')
 
-import keep_alive
 
-#keep_alive.keep_alive()
 bot.run(Token)

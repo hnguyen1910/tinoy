@@ -9,32 +9,31 @@ from nextcord import Embed,Color
 
 
 
-def savecash():
-	with open("D:/github/32391589/userdata/cash.json", "w+") as f:
-		json.dump(cashdata, f)
-			
+
 class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 	def __init__(self, bot):
 		self.bot = bot
-
+		
 	cashdata = {}
+
+	def savecash():
+		with open("userdata/cash.json", "w+") as f:
+			json.dump(cashdata, f)
 
 	@commands.Cog.listener()
 	async def on_ready(self):
 		global cashdata
 		try:
-			with open('D:/github/32391589/userdata/cash.json') as f:
+			with open('userdata/cash.json') as f:
 				cashdata = json.load(f)
 		except FileNotFoundError:
 			print('Lỗi hệ thống tiện tệ!\nLời nhắn: Cái file cash.json đâu rồi :/')
 			cashdata = {}
-			
-
 		
 	@commands.command(aliases=['money', 'cash', 'balance', 'tien'],description="Xem ví tiền của bản thân hoặc người khác")
 	async def bal(self,ctx, mem: nextcord.Member = None):
 		id = str(ctx.author.id)
-		if id not in cashdata:
+		if id not in self.cashdata:
 			await ctx.send('Bạn chưa mở tài khoản!Hãy dùng lệnh {}motaikhoan để mở tài khoản!'.format(ctx.prefix))
 		elif mem == None:
 			id = str(ctx.author.id)
@@ -51,7 +50,7 @@ class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 			message = await ctx.send('Đang mở tài khoản...')
 			await sleep(5)
 			await message.edit(content='Bạn đã mở tài khoản thành công!')
-			savecash()
+			self.savecash()
 		else:
 			message1 = await ctx.send('Đang mở tài khoản...')
 			await sleep(5)
@@ -71,13 +70,14 @@ class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 			cashdata[this] -= amounts
 			cashdata[that] += amounts
 			await ctx.send('💳 || Đã chuyển thành công **{} Ticoin** cho **{}**'.format(amounts, other.name))
-			savecash()
+			self.savecash()
 			
 
 
 	@commands.command(aliases=['lamviec', 'dilam', 'lv', 'dl', 'kiemtien', 'kt'],description="Làm việc chăm chỉ để có Ticoin")
 	@commands.cooldown(1, 10, commands.BucketType.user)
 	async def work(self,ctx):
+		cashdata = self.cashdata
 		id = str(ctx.author.id)
 		if id not in cashdata:
 			await ctx.send('Bạn chưa có tài khoản!Hãy mở bằng lệnh {}motaikhoan'.format(ctx.prefix))
@@ -92,11 +92,12 @@ class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 			ranmoney = randint(0, 100)
 			await ctx.send('Bạn đã {} {} Ticoin'.format(ranwork, ranmoney))
 			cashdata[id] += ranmoney
-			savecash()
+			self.savecash()
 			
 	@commands.command(aliases=['anxin', 'ax'],description="Không làm mà đòi có ăn thì đi ăn xin đi :))")
 	@commands.cooldown(1, 10, commands.BucketType.user)
 	async def beg(self,ctx):
+		cashdata = self.cashdata
 		id = str(ctx.author.id)
 		if id not in cashdata:
 			await ctx.send('Bạn chưa có tài khoản,vui lòng dùng lệnh {}motaikhoan để mở '.format(ctx.prefix))
@@ -107,13 +108,13 @@ class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 				ranbeg = randint(1, 100)
 				await ctx.send('Bạn đã đi ăn xin và nhận được {} Ticoin'.format(ranbeg))
 				cashdata[id] += ranbeg
-				savecash()
+				self.savecash()
 			elif choibeg == "many":
 				begem = Embed(title='HẢO THẬT ĐẤY!')
 				begem.add_field(name='- - - - - - - - - -',value='Bạn đi ăn xin và gặp chủ bot và nhận được 1000 Ticoin!Cơ hội gặp là 10%,bạn rất may mắn đấy :D',inline=False)
 				await ctx.send('Hảo hán!', embed=begem)
 				cashdata[id] += 1000
-				savecash()
+				self.savecash()
 			else:
 				await ctx.send('Đỉnh cao của sự xui xẻo đây roài! Bạn đi ăn xin và thu về tay trắng :/')
 
@@ -220,7 +221,7 @@ class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 				embed1.add_field(name=f"Bạn:{summ}", value=f"{me[0]},{me[1]},{me[2]}", inline=False)
 				embed1.set_footer(text='Bạn đã thua trận đấu này')
 				cashdata[id] -= tiencuoc
-				savecash()
+				self.savecash()
 			elif summ > sumd:
 				embed1 = Embed(title="Nếu bạn tự tin,hãy cược x2 :Đ",color=Color.green())
 				embed1.set_author(name=f"{ctx.author} đã cược {tiencuoc} Ticoin để cờ bạc!",icon_url=ctx.author.avatar)
@@ -228,7 +229,7 @@ class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 				embed1.add_field(name=f"Bạn:{summ}", value=f"{me[0]},{me[1]},{me[2]}", inline=False)
 				embed1.set_footer(text='Bạn đã thắng trận đấu này')
 				cashdata[id] += tiencuoc
-				savecash()
+				self.savecash()
 			elif summ == sumd:
 				embed1 = Embed(title="Nếu bạn tự tin,hãy cược x2 :Đ")
 				embed1.set_author(name=f"{ctx.author} đã cược {tiencuoc} Ticoin để cờ bạc!",icon_url=ctx.author.avatar)
