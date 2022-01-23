@@ -1,7 +1,6 @@
 import os
 import json
 import logging
-import utils
 import random
 import uuid
 import asyncio
@@ -10,7 +9,7 @@ import nextcord
 import contextlib
 import datetime
 import youtube_dl
-from nextcord.ext import commands
+from nextcord.ext import commands,ipc
 from nextcord.ext.commands import has_permissions, has_role, command, MissingPermissions, MissingRole, MissingRequiredArgument
 from coolerconsole import Console as cons
 from googlesearch import search
@@ -29,7 +28,7 @@ from asyncio import sleep
 from nextcord import ButtonStyle as buttontype
 from dotenv import load_dotenv
 from cogs.economy import Economy
-
+from func import readjson
 savecash = Economy.savecash
 
 load_dotenv()
@@ -40,20 +39,15 @@ apikey = None
 
 intent = nextcord.Intents.all()
 
-
 def get_prefix(bot, message):
-    if not message.guild:
-        return commands.when_mentioned_or(pf)(bot, message)
-    with open('userdata/prefix.json', 'r') as f:
-        prefix = json.load(f)
-    if str(message.guild.id) not in prefix:
-        return commands.when_mentioned_or(pf)(bot, message)
-    server_prefix = prefix[str(message.guild.id)]
-    return commands.when_mentioned_or(server_prefix, pf)(bot, message)
-
-
-
-
+	if not message.guild:
+		return commands.when_mentioned_or(pf)(bot, message)
+	prefix = readjson("userdata/prefix.json")
+	if str(message.guild.id) not in prefix:
+		return commands.when_mentioned_or(pf)(bot, message)
+	server_prefix = prefix[str(message.guild.id)]
+	return commands.when_mentioned_or(server_prefix, pf)(bot, message)
+	
 bot = commands.Bot(command_prefix=get_prefix,status=nextcord.Status.idle,intents=intent)
 
 class HelpEmbed(nextcord.Embed):
@@ -98,7 +92,7 @@ class MyHelp(commands.HelpCommand):
 
     async def send_command_help(self, command):
         signature = self.get_command_signature(command) 
-        embed = HelpEmbed(title=signature, description=command.help or "N/A(unknown)")
+        embed = HelpEmbed(title=signature, description=command.help or "Không có mô tả")
 
         if cog := command.cog:
             embed.add_field(name="Danh mục", value=cog.qualified_name)
@@ -120,11 +114,11 @@ class MyHelp(commands.HelpCommand):
         await self.send(embed=embed)
 
     async def send_help_embed(self, title, description, commands):
-        embed = HelpEmbed(title=title, description=description or "N/A(unknown)")
+        embed = HelpEmbed(title=title, description=description or "Không có mô tả")
 
         if filtered_commands := await self.filter_commands(commands):
             for command in filtered_commands:
-                embed.add_field(name=self.get_command_signature(command), value=command.help or "N/A(unknown)")
+                embed.add_field(name=self.get_command_signature(command), value=command.help or "Không có mô tả")
            
         await self.send(embed=embed)
 
@@ -133,7 +127,7 @@ class MyHelp(commands.HelpCommand):
         await self.send_help_embed(title, group.help, group.commands)
 
     async def send_cog_help(self, cog):
-        title = cog.qualified_name or "No"
+        title = cog.qualified_name or "none"
         await self.send_help_embed(f'{title}', cog.description, cog.get_commands())
 
     async def command_not_found(self,string):
@@ -179,7 +173,7 @@ activity = nextcord.Activity(type=nextcord.ActivityType.watching,name=f"{pf}help
 bot.activity = activity
 
 
-logger = logging.getLogger('discord')
+logger = logging.getLogger('nextcord')
 logger.setLevel(logging.DEBUG)
 handler = logging.FileHandler(filename='discord.log',
                               encoding='utf-8',
@@ -1286,12 +1280,15 @@ async def on_command(ctx):
 					logem.add_field(name="Chi tiết:",value=f"**{user}** đã dùng lệnh **{commandname}** trong kênh {channellog}",inline=False)
 					await channel.send(embed=logem)
 
-
-
-
 for filename in os.listdir('./cogs'):
     if filename.endswith('.py'):
         bot.load_extension(f'cogs.{filename[:-3]}')
 
+from dashboard.main import start
 
-bot.run(Token)
+if __name__ == "__main__":
+	bot.run(Token)
+	bot.ipc.start()
+	start()
+
+

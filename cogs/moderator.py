@@ -1,10 +1,12 @@
 import func
+from func import readjson,dumpjson
 from humanfriendly import parse_timespan
 from nextcord.utils import utcnow
 from nextcord.ext import commands
-from nextcord import Member
+from nextcord import Member,Embed
 from datetime import timedelta
 from nextcord.ext.commands import BotMissingPermissions,bot_has_permissions,has_permissions,MissingPermissions
+from nextcord.ext.commands import BucketType as cdtype
 
 class Moderator(commands.Cog):
 	def __init__(self,bot):

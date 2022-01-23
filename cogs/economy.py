@@ -33,7 +33,7 @@ class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 	@commands.command(aliases=['money', 'cash', 'balance', 'tien'],description="Xem ví tiền của bản thân hoặc người khác")
 	async def bal(self,ctx, mem: nextcord.Member = None):
 		id = str(ctx.author.id)
-		if id not in self.cashdata:
+		if id not in cashdata:
 			await ctx.send('Bạn chưa mở tài khoản!Hãy dùng lệnh {}motaikhoan để mở tài khoản!'.format(ctx.prefix))
 		elif mem == None:
 			id = str(ctx.author.id)

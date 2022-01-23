@@ -303,3 +303,52 @@ async def reset(ctx, y=None):
         with open("userdata/ticket.json", "w") as f:
             json.dump(counter, f)
         await ctx.send("Đã reset thành công!")
+
+	@commands.command(aliases=["canhbao"])
+	@has_permissions(kick_members=True )
+	async def warn(self,ctx,user:Member,*,reason:str):
+		data = readjson("userdata/warn.json")
+		if str(ctx.guild.id) not in data:
+			data[str(ctx.guild.id)] = {}
+			dumpjson("userdata/warn.json",data)
+		if str(ctx.author.id) not in data[str(ctx.guild.id)]:
+			data[str(ctx.guild.id)][str(ctx.author.id)] = {}
+			data[str(ctx.guild.id)][str(ctx.author.id)]["count"] = {}
+			dumpjson("userdata/warn.json", data)
+		userdata = data[str(ctx.guild.id)][str(ctx.author.id)]
+		userdata["count"]["count"] = 
+		userdata["count"]["reason"] = reason
+		dumpjson("userdata/warn.json",userdata)
+		count = int(userdata["count"])
+		em = Embed(title="Đã thêm cảnh báo!")
+		em.add_field(name=f"Lý do cảnh báo: {reason}", value=f"Tổng số lần cảnh báo: {count}\nBạn muốn xem danh sách cảnh báo?Dùng {ctx.prefix}warnings", inline=False)
+		em.set_footer(text=f"Được cảnh báo bởi {ctx.author}",icon_url=ctx.author.avatar)
+		em.set_author(name=user,icon_url=user.avatar)
+		await ctx.send(embed=em)
+		log = readjson("userdata/logchannel.json")
+		if str(ctx.guild.id) in log:
+			logem = Embed(title="Đã có người được thêm cảnh báo!")
+			logem.add_field(name=f"Lý do: {reason}", value=f"Cảnh báo bởi: {ctx.author.mention}({ctx.author})\nNgười bị cảnh báo {user.mention}({user})", inline=False)
+			channelid = log[str(ctx.guild.id)]
+			channel = await self.bot.get_channel(int(channelid))
+			await channel.send(embed=logem)
+
+	@commands.command()
+	@commands.cooldown(1,5,cdtype.user)
+	async def warnings(self,ctx,member:Member = None):
+		if member == None:
+			member = ctx.author
+		warns = readjson("userdata/warn.json")
+		if str(ctx.guild.id) not in warns:
+			warns[str(ctx.guild.id)] = {}
+		if str(ctx.author.id) not in warns[str(ctx.guild.id)]:
+			warns[str(ctx.guild.id)][str(ctx.author.id)] = {}
+		dumpjson("userdata/warn.json",warns)
+		userdata = warns[str(ctx.guild.id)][str(ctx.author.id)]
+		warnlist = []
+		for count in range(len(userdata["count"])):
+			for reason in range(len(userdata["count"]["reason"])):
+				warnlist.append(f"{count}.{reason}")
+		warnem = Embed(title="Danh sách cảnh báo",description="\n".join(warnlist))
+		await ctx.send(embed=warnem)
+		

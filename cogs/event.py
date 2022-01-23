@@ -74,6 +74,10 @@ class Event(commands.Cog):
 					await voice.disconnect()
 				if not voice.is_connected():
 					break
+		memberlist = after.channel.members
+		memberlist.remove(self.bot.user)
+		if memberlist is None:
+			await voice.disconnect()
 
 			
 

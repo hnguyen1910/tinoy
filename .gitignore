@@ -1,7 +1,7 @@
-keepalive.py
 .replit
 pyproject.toml
 poetry.lock
 .pyc
 .env
 *.pyc
+discord.log

@@ -22,3 +22,5 @@ t!mute/unmute
                                                   __/ |
                                                  |___/
 ```
+
+# And goodbye!

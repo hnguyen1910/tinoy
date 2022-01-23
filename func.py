@@ -1,5 +1,10 @@
 import json
 from humanfriendly import parse_timespan
+from nextcord.ext import commands
+import os,dotenv
+
+dotenv.load_dotenv()
+pf = os.getenv("prefix")
 
 def readjson(filepath,name="json"):
 	with open(filepath,"r") as f:
@@ -31,3 +36,4 @@ class convert():
 def dumpjson(filepath,object):
 	with open(filepath,"w") as f:
 		json.dump(object,f)
+

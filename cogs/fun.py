@@ -1,6 +1,8 @@
 import random
 import datetime
 import nextcord
+import requests
+import json
 from nextcord.ext import commands
 from nextcord import Member,Embed,Color
 from asyncio import sleep
@@ -80,11 +82,23 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 		listfordes.remove(f"{ctx.author.name}#{ctx.author.discriminator}")
 		embed.description = "\n".join(listfordes) or "Không có ai cùng tag với bạn cả"
 		await ctx.send(embed=embed)
+
+	@commands.command()
+	async def meme(self,ctx):
+		url = "https://meme-api.herokuapp.com/gimme"
+		api = requests.request("GET",url)
+		j = api.json()
+		poster = j["author"]
+		memeurl = j["url"]
+		title = j["title"]
+		subreddit = j["subreddit"]
+		link = j["postLink"]
+		memeem = Embed(title=title,description=f"[Link]({link})")
+		memeem.set_image(url=memeurl)
+		memeem.set_author(name=poster)
+		memeem.set_footer(text=f"Reddit:{subreddit} | API: {url}")
+		await ctx.send(embed=memeem)
 			
-
-		
-		
-
 
 def setup(bot):
 	bot.add_cog(Fun(bot))
