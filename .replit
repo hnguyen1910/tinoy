@@ -1,1 +1,1 @@
-run = "python3 run.py"
+run = "python3 main.py"

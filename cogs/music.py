@@ -131,6 +131,8 @@ class YTDLSource(nextcord.PCMVolumeTransformer):
             duration.append('{} giây'.format(seconds))
 
         return ', '.join(duration)
+			
+
 
 
 class Song:
@@ -469,6 +471,15 @@ class Music(commands.Cog):
         if ctx.voice_client:
             if ctx.voice_client.channel != ctx.author.voice.channel:
                 raise commands.CommandError('Bot đang ở trong một kênh đàm thoại khác rồi.')
+						
 
+    @commands.command()
+    async def stream(self, ctx, *, url):
+
+        async with ctx.typing():
+            player = await YTDLSource.from_url(url, loop=self.bot.loop, stream=True)
+            ctx.voice_client.play(player, after=lambda e: print(f'Player error: {e}') if e else None)
+
+        await ctx.send(f'Now playing: {player.title}')
 def setup(bot):
 	bot.add_cog(Music(bot))

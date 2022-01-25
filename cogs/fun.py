@@ -2,14 +2,18 @@ import random
 import datetime
 import nextcord
 import requests
+import datetime
 import json
 from nextcord.ext import commands
 from nextcord import Member,Embed,Color
 from asyncio import sleep
+from cogs.event import event
 
 class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 	def __init__(self,bot):
 		self.bot = bot
+		self.bot.snipe = {}
+
 	@commands.command(aliases=['love'],description="Hai bạn có yêu nhau không?? ❤️")
 	async def ship(self,ctx,member: Member = None,member2: Member = None):
 		if member == None:
@@ -98,7 +102,64 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 		memeem.set_author(name=poster)
 		memeem.set_footer(text=f"Reddit:{subreddit} | API: {url}")
 		await ctx.send(embed=memeem)
+		
+	@event()
+	async def on_message_delete(self,ctx):
+		time1 = ctx.created_at
+		time2 = datetime.datetime.utcnow()
+		time0 = time2 - time1
+		if ctx.attachments:
+			image = ctx.attachments[0]
+			self.bot.snipe[str(ctx.channel.id)] = ctx.content,ctx.author,time0,image.proxy_url,ctx.id
+		else:
+			self.bot.snipe[str(ctx.channel.id)] = ctx.content,ctx.author,time0,ctx.id
 			
+	@commands.command()
+	async def snipe(self,ctx):
+		have_image = False
+		try:
+			try:
+				content, author, time, image,id= self.bot.snipe[str(ctx.channel.id)]
+				have_image= True
+			except:
+				content,author,time,id = self.bot.snipe[str(ctx.channel.id)]
+		except:
+			return await ctx.send("Không tìm thấy tin nhắn hay hình ảnh đã xoá nào ở đây cả ")
+		if have_image == True:
+			snem = Embed(title="Tin nhắn đã xoá gần nhất trong kênh này(có ảnh)",description=f"{content}\n[Link ảnh]({image})")
+			snem.set_footer(text="Yêu cầu bởi {0.author} | ID tin nhắn: {1} | ID người gửi {2}".format(ctx,id,author.id),icon_url=ctx.author.avatar)
+			snem.set_author(name=f"Gửi bởi {author} lúc {time}", icon_url=author.avatar)
+			snem.set_image(url=image)		
+		else:
+			snem = Embed(title="Tin nhắn đã xoá gần nhất trong kênh này",description=content)
+			snem.set_footer(text="Yêu cầu bởi {0.author} | ID tin nhắn: {1} | ID người gửi {2}".format(ctx,id,author.id),icon_url=ctx.author.avatar)
+			snem.set_author(name=f"Gửi bởi {author} lúc {time}", icon_url=author.avatar)
+
+	@commands.group()
+	async def keobuabao(self,ctx):
+		if ctx.invoked_subcommand is None:
+			await ctx.send("Có hai cách chơi:\n-r(bot chọn giùm bạn)\n-p <player1> <player2>(bạn và đối thủ tự chọn)")
+
+	@keobuabao.command()
+	async def r(self,ctx):
+		list= ["kéo ✌️","búa ✊","bao✋"]
+		k = random.choice(list)
+		await ctx.send(f"{ctx.author.mention} đã ra **{k}**")
+
+	@keobuabao.command()
+	async def p(self,ctx,player1:Member,player2:Member):
+		pem = Embed(title="Chọn thứ bạn muốn ra")
+		pem.set_footer(text="✌️:kéo | ✊:búa | ✋:bao")
+		pem.set_author(name=f"Yêu cầu từ server {ctx.guild.name}",icon_url=ctx.guild.icon)
+		def check(reaction,user):
+			return user
+		
+		try:
+			mes1 = await player1.send(f"{player1.mention}",embed=pem)
+		except:
+			pass
+			
+		
 
 def setup(bot):
 	bot.add_cog(Fun(bot))

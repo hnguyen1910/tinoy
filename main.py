@@ -9,6 +9,7 @@ import nextcord
 import contextlib
 import datetime
 import youtube_dl
+import inspect
 from nextcord.ext import commands,ipc
 from nextcord.ext.commands import has_permissions, has_role, command, MissingPermissions, MissingRole, MissingRequiredArgument
 from coolerconsole import Console as cons
@@ -47,8 +48,15 @@ def get_prefix(bot, message):
 		return commands.when_mentioned_or(pf)(bot, message)
 	server_prefix = prefix[str(message.guild.id)]
 	return commands.when_mentioned_or(server_prefix, pf)(bot, message)
-	
-bot = commands.Bot(command_prefix=get_prefix,status=nextcord.Status.idle,intents=intent)
+
+class Tinoy(commands.Bot):
+	def __init__(self,*args,**kwargs):
+		super().__init__(*args,**kwargs)
+
+		
+	async def on_ready(self):
+		print("OK")
+
 
 class HelpEmbed(nextcord.Embed):
     def __init__(self, **kwargs):
@@ -139,13 +147,10 @@ class MyHelp(commands.HelpCommand):
             await self.send(content=str(f'Lệnh **{command.qualified_name}** không có lệnh con'))
         else:
             await self.send(content=str(f'Không tìm thấy lệnh con nào của **{command.qualified_name}** tên là **{string}**'))
-
-    
         
+bot = Tinoy(command_prefix=get_prefix,intents=intent,		status=nextcord.Status.idle)
 
 bot.help_command = MyHelp()
-
-
 
 
 def not_everyone(ctx):
@@ -168,7 +173,7 @@ def get_guilds_count(bot):
 	
 guildcount = get_guilds_count(bot)
 
-activity = nextcord.Activity(type=nextcord.ActivityType.watching,name=f"{pf}help | {guildcount}")
+activity = nextcord.Activity(type=nextcord.ActivityType.watching,name=f"{pf}help | Online (: ")
 
 bot.activity = activity
 
@@ -1047,41 +1052,7 @@ async def log_channel(ctx, channel: discord.TextChannel):
 
 
 
-snipe1 = {}
 
-
-@bot.event
-async def on_message_delete(ctx):
-    snipe1[ctx.channel.id] = (ctx.content, ctx.author, ctx.created_at,ctx.channel)
-
-
-@bot.command()
-async def snipe(ctx, hi=None):
-    try:
-        content, author, time, channel = snipe1[ctx.channel.id]
-    except:
-        await ctx.send("Không tim thấy tin nhắn đã xoá nào ở kênh này")
-    if hi is None:
-        snipeem = Embed(description=f" {content}", timestamp=time)
-        snipeem.set_author(name=author, icon_url=author.avatar)
-        snipeem.set_footer(text=f"Tin nhắn này được gửi ở kênh {channel}")
-        await ctx.send(embed=snipeem)
-    elif hi == "image" or hi == "hinhanh":
-        async for message in ctx.channel.history(limit=100):
-            if message.attachments == []:
-                pass
-            else:
-                if message.author.id == bot.user.id:
-                    return
-                else:
-                    snipeem = Embed(timestamp=time)
-                    snipeem.set_author(name=message.author,
-                                       icon_url=message.author.avatar)
-                    snipeem.set_footer(
-                        text=f"Tin nhắn này được gửi ở kênh {message.channel}")
-                    snipeem.set_image(url=message.attachments[0].url)
-                    await ctx.send(embed=snipeem)
-                    return
 
 
 
@@ -1283,12 +1254,13 @@ async def on_command(ctx):
 for filename in os.listdir('./cogs'):
     if filename.endswith('.py'):
         bot.load_extension(f'cogs.{filename[:-3]}')
+import dashboard
+import threading
 
-from dashboard.main import start
+#for _ in threading.enumerate():
+#	print(_.name)
+
 
 if __name__ == "__main__":
+	dashboard.start()
 	bot.run(Token)
-	bot.ipc.start()
-	start()
-
-

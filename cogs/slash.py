@@ -7,10 +7,6 @@ class Slash(commands.Cog):
 		self.bot = bot
 
 	guildsid = 916933498500153414
-
-	@user_command(guild_ids=[guildsid])
-	async def test(self,interaction:Interaction,user):
-		await interaction.response.send_message("Testing "+user.mention)
 		
 	@slash_command(description="Lặp lại bất cứ thứ gì mà bạn nói :v")
 	async def repeat(self,interaction:Interaction,message):
@@ -20,6 +16,10 @@ class Slash(commands.Cog):
 	async def ping(self,interaction:Interaction):
 		latency = round(self.bot.latency * 1000)
 		await interaction.send("Pong!!! \n"+str(latency)+"ms" )
+		
+	@slash_command(name="whatttttt",description="UwU lệnh gì đây")
+	async def hidden(self,inter:Interaction):
+		await inter.send("ÓwÒ Bạn đã tìm ra lệnh hidden của bot vì tin nhắn này chỉ có bạn thấy thôi :D",ephemeral=True)
 		
 
 def setup(bot):
