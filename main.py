@@ -49,13 +49,7 @@ def get_prefix(bot, message):
 	server_prefix = prefix[str(message.guild.id)]
 	return commands.when_mentioned_or(server_prefix, pf)(bot, message)
 
-class Tinoy(commands.Bot):
-	def __init__(self,*args,**kwargs):
-		super().__init__(*args,**kwargs)
 
-		
-	async def on_ready(self):
-		print("OK")
 
 
 class HelpEmbed(nextcord.Embed):
@@ -148,7 +142,7 @@ class MyHelp(commands.HelpCommand):
         else:
             await self.send(content=str(f'Không tìm thấy lệnh con nào của **{command.qualified_name}** tên là **{string}**'))
         
-bot = Tinoy(command_prefix=get_prefix,intents=intent,		status=nextcord.Status.idle)
+bot = commands.Bot(command_prefix=get_prefix,intents=intent,		status=nextcord.Status.idle)
 
 bot.help_command = MyHelp()
 
@@ -753,7 +747,7 @@ async def reminder(ctx, time, *, reminder):
     embed.set_footer(
         text="Nếu có lỗi hay bug gì,hãy dùng lệnh {}report bug để báo cáo".
         format(pf),
-        icon_url=ctx.author.avatar_url)
+        icon_url=ctx.author.avatar)
     seconds = 0
     if reminder is None:
         embed.add_field(name='Lỗi lỗi!',
@@ -1252,8 +1246,20 @@ async def on_command(ctx):
 					await channel.send(embed=logem)
 
 for filename in os.listdir('./cogs'):
-    if filename.endswith('.py'):
-        bot.load_extension(f'cogs.{filename[:-3]}')
+	if filename.endswith('.py'):
+		try:
+			bot.load_extension(f'cogs.{filename[:-3]}')
+			print(f"Đã cài {filename[:-3]}")
+		except Exception as e:
+			print(f"Đã có lỗi xảy ra | {e}")
+			ans = input("Bạn có muốn raise lỗi?")
+			if str(ans) == "y":
+				raise e 
+				print("Đã raise lỗi")
+			else:
+				pass
+
+
 import dashboard
 import threading
 

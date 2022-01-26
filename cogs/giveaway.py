@@ -1,6 +1,7 @@
 import datetime
 import random
 import os
+import nextcord
 from asyncio import sleep
 from nextcord import Embed,Color
 from nextcord.ext import commands
@@ -71,6 +72,26 @@ class Giveaway(commands.Cog):
 			await ctx.send('Có vẻ như bạn đã ghi sai gì đó,hãy nhớ là: \n **Cú pháp:** '+ctx.prefix+'ga <thoigian> <songuoithang><phanthuong> \n **Lưu ý:** <thoigian> phải là một số + [s,m,h,d],chữ khác và những kí tự khác sẽ dẫn đến lỗi này \n Mong bạn sài bot vui vẻ')
 		else:
 			raise error
+
+	@giveaway.command(aliases=["rr"])
+	async def reroll(self,ctx,id,channel:nextcord.TextChannel=None):
+		if channel is None:
+			channel = ctx.channel
+		try:
+			message=await channel.fetch_message(id)
+		except:
+			return await ctx.send("Đã xảy ra lỗi,có thể bạn đã nhập sai ID tin nhắn hoặc tin nhắn ấy không ở trong kênh này.")
+		for reaction in message.reactions:
+			if str(reaction.emoji) == "🎉":
+				users = await reaction.users().flatten()
+				users.remove(self.bot.user)
+				uhwinner = random.choice(users)
+				winner = uhwinner.mention
+				link = message.jump_url
+				em = Embed(description=f"[Link tới tin nhắn]({link})")
+				em.set_author(name=f"Reroll bởi {ctx.author}",icon_url=ctx.author.avatar)
+				em.set_footer(text="Reroll lúc",icon_url=ctx.guild.icon)
+				await ctx.send(f"Người thắng mới là: {winner}",embed=em)
 
 def setup(bot):
 	bot.add_cog(Giveaway(bot))

@@ -2,7 +2,7 @@ import json
 from humanfriendly import parse_timespan
 from nextcord.ext import commands
 import os,dotenv
-
+import nextcord
 dotenv.load_dotenv()
 pf = os.getenv("prefix")
 
@@ -37,3 +37,8 @@ def dumpjson(filepath,object):
 	with open(filepath,"w") as f:
 		json.dump(object,f)
 
+def make_custom_id(name,id) -> str:
+	return f"Tinoy-{name}-{id}"
+
+def addview(item,timeout:float=180):
+	view = nextcord.ui.View(timeout=timeout).add_item(item)

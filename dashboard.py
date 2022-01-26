@@ -30,6 +30,7 @@ discord = DiscordOAuth2Session(app)
 async def home():
 	logged = ""
 	if await discord.authorized:
+		logged = True
 		mem = await discord.fetch_user()
 		cash = readjson("userdata/cash.json")
 		try:
@@ -37,7 +38,8 @@ async def home():
 		except:
 			cash[str(mem.id)] = 0
 			money = cash[str(mem.id)]
-	return await render_template("index.html",logged=logged,balance=money)
+		return await render_template("index.html",logged=logged,balance=money)
+	return await render_template("index.html",logged=logged)
 
 
 class bot():

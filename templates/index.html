@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en-US">
+	<head>
+		<title>My website</title>
+		<link rel="stylesheet" type="text/css" href="./css/index.css">
+	</head>
+	<body>
+		<div class="header">
+			<nav>
+				<img src="https://replit.com/@hnguyen1910/tinoy#templates/images/botavatar.png" class="logo">
+				<ul>
+					<li><a href="/about">Thông tin</a></li>
+					{% if logged %}
+					<li><a href="/logout">Đăng xuất</a</li>
+					{% else %}
+					<li><a href="/login">Đăng nhập</a></li>
+					{% endif %}
+				</ul>
+			</nav>
+		</div>
+	</body>
+</html>
