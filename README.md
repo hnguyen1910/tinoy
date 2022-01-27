@@ -1,3 +1,4 @@
+[![Được làm với Nextcord](https://custom-icon-badges.herokuapp.com/badge/-Được%20làm%20với%20Nextcord-0d1620?logo=nextcord)](https://github.com/nextcord/nextcord "Powered by Nextcord Python API Wrapper")
 # Tinoy
 ### A discord bot
 ##### My prefix is : t!
@@ -22,5 +23,4 @@ t!mute/unmute
                                                   __/ |
                                                  |___/
 ```
-
-# And goodbye!
+And goodbye!
