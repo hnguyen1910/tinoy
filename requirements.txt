@@ -80,7 +80,7 @@ pafy @ file:///home/runner/.cache/pypoetry/artifacts/eb/ff/7d/aa9c61abc7ab89c10f
 parso==0.5.2
 pastel==0.2.1
 pexpect==4.8.0
-Pillow==8.3.2
+Pillow==9.0.0
 pipreqs-amasad==0.4.10
 pkginfo==1.7.1
 platformdirs==2.3.0
