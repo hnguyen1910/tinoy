@@ -114,5 +114,7 @@ class Other(commands.Cog):
 		transem.set_footer(text=f'Được dịch từ *{text}*')
 		await ctx.send(embed=transem)
 
+	
+
 def setup(bot):
 	bot.add_cog(Other(bot))

@@ -157,6 +157,7 @@ cashdata = {}
 @bot.event
 async def on_ready():
 	print('Bot đang đăng nhập vào {0.user}\n==========================='.format(bot))
+	bot.start_time = datetime.datetime.utcnow()
 
 def get_guilds_count(bot):
 	counter = 0

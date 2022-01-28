@@ -1,3 +1,11 @@
 #run = "poetry install"
-run= "python3 main.py"
+run= ["python -m poetry install && python main.py"]
+language = "python3"
+onBoot = "echo Đang boot máy"
+entrypoint = "main.py"
+
+[packager]
 language = "python"
+
+[packager.future]
+guessImports = true
