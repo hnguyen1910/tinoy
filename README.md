@@ -1,8 +1,9 @@
 [![Được làm với Nextcord](https://custom-icon-badges.herokuapp.com/badge/-Được%20làm%20với%20Nextcord-0d1620?logo=nextcord)](https://github.com/nextcord/nextcord "Powered by Nextcord Python API Wrapper")
 [![Mời tôi!](https://custom-icon-badges.herokuapp.com/badge/-Mời%20tôi%20vào%20server%20của%20bạn-0d1620?logo=discord)](https://discord.com/oauth2/authorize?client_id=906191476113961071&permissions=8&scope=bot%20applications.commands)
+[![status](https://img.shields.io/uptimerobot/status/m790488484-dce97bfeeb6dc61b49274a44?color=40bd02&label=T%C3%ACnh%20tr%E1%BA%A1ng&style=flat-square)
 # Tinoy
-### A discord bot
-##### My prefix is : t!
+## A discord bot
+#### My prefix is : t!
 (If you don't like it,you can change it!)
 ##### [Invite me](https://discord.com/oauth2/authorize?client_id=906191476113961071&permissions=8&scope=bot%20applications.commands)
 
