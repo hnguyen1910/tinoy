@@ -19,7 +19,7 @@ os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "true"
 
 app.config["DISCORD_CLIENT_ID"] = os.getenv("client_id")
 app.config["DISCORD_CLIENT_SECRET"] = os.getenv("client_secret")
-app.config["DISCORD_REDIRECT_URI"] ="https://32391589.hnguyen1910.repl.co/callback/"
+app.config["DISCORD_REDIRECT_URI"] ="https://tinoy.hnguyen1910.repl.co/callback/"
 app.config["DISCORD_BOT_TOKEN"] = os.getenv("Token")
 
 discord = DiscordOAuth2Session(app)

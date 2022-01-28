@@ -8,6 +8,7 @@ from nextcord.ext import commands
 from nextcord import Member,Embed,Color
 from asyncio import sleep
 from cogs.event import event
+import func
 
 class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 	def __init__(self,bot):
@@ -106,13 +107,18 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 	@event()
 	async def on_message_delete(self,ctx):
 		time1 = ctx.created_at
-		time2 = datetime.datetime.utcnow()
-		time0 = time2 - time1
+		time9 = time1.tzinfo
+		time2 = datetime.datetime.now(time9)
+		time3= time2 - time1
+		time4 = round(time3.total_seconds())
+		time5 = func.convert.parse_duration(time4)	
+		time0 = str(time5) + " trước"
 		if ctx.attachments:
 			image = ctx.attachments[0]
 			self.bot.snipe[str(ctx.channel.id)] = ctx.content,ctx.author,time0,image.proxy_url,ctx.id
 		else:
 			self.bot.snipe[str(ctx.channel.id)] = ctx.content,ctx.author,time0,ctx.id
+
 			
 	@commands.command()
 	async def snipe(self,ctx):
@@ -124,16 +130,19 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 			except:
 				content,author,time,id = self.bot.snipe[str(ctx.channel.id)]
 		except:
-			return await ctx.send("Không tìm thấy tin nhắn hay hình ảnh đã xoá nào ở đây cả ")
+			await ctx.send("Không tìm thấy tin nhắn hay hình ảnh đã xoá nào ở đây cả ")
+			return
 		if have_image == True:
-			snem = Embed(title="Tin nhắn đã xoá gần nhất trong kênh này(có ảnh)",description=f"{content}\n[Link ảnh]({image})")
-			snem.set_footer(text="Yêu cầu bởi {0.author} | ID tin nhắn: {1} | ID người gửi {2}".format(ctx,id,author.id),icon_url=ctx.author.avatar)
+			snem = Embed(description=f"{content}\n[Link ảnh]({image})")
+			snem.set_footer(text=" | ID tin nhắn: {0}\nID người gửi {1}".format(id,author.id))
 			snem.set_author(name=f"Gửi bởi {author} lúc {time}", icon_url=author.avatar)
-			snem.set_image(url=image)		
+			snem.set_image(url=image)	
+			await ctx.send(embed=snem)
 		else:
-			snem = Embed(title="Tin nhắn đã xoá gần nhất trong kênh này",description=content)
-			snem.set_footer(text="Yêu cầu bởi {0.author} | ID tin nhắn: {1} | ID người gửi {2}".format(ctx,id,author.id),icon_url=ctx.author.avatar)
-			snem.set_author(name=f"Gửi bởi {author} lúc {time}", icon_url=author.avatar)
+			snem = Embed(description=content)
+			snem.set_footer(text="ID tin nhắn: {0}\nID người gửi {1}".format(id,author.id))
+			snem.set_author(name=f"Gửi bởi {author} vào {time}", icon_url=author.avatar)
+			await ctx.send(embed=snem)
 
 	@commands.group()
 	async def keobuabao(self,ctx):

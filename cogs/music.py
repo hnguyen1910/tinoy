@@ -235,12 +235,11 @@ class VoiceState:
 
             await self.next.wait()
 
-    def play_next_song(self, error=None):
+    def play_next_song(self,error=None):
         if error:
             raise VoiceError(str(error))
 
         self.next.set()
-
     def skip(self):
         self.skip_votes.clear()
 
