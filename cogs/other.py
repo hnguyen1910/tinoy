@@ -40,7 +40,7 @@ class Other(commands.Cog):
 				try:
 					convert = BytesIO(await r.read())
 					evalue = convert.getvalue()
-					if r.status in range(200,200):
+					if r.status == 200:
 						try:
 							emoji = await guild.create_custom_emoji(name=name,image=evalue)
 							await ctx.send(f"👍 | Đã thêm emoji thành công!Nó đây: {emoji}")
@@ -48,7 +48,7 @@ class Other(commands.Cog):
 							return await ctx.send(f"Hình như emoji của server đã đầy rồi :/ \nLỗi nè:{e}")
 						await cs.close()
 					else:
-						await ctx.send(f"Link website không thể xử lý | Phản hồi: {r.status}")
+						await ctx.send("Không thể xử lý link :/")				
 				except nextcord.HTTPException as e:
 						await ctx.send(f"Link này bị gì ấy | {e}")
 

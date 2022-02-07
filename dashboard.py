@@ -19,12 +19,14 @@ os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "true"
 
 app.config["DISCORD_CLIENT_ID"] = os.getenv("client_id")
 app.config["DISCORD_CLIENT_SECRET"] = os.getenv("client_secret")
-app.config["DISCORD_REDIRECT_URI"] ="https://tinoy.hnguyen1910.repl.co/callback/"
+app.config["DISCORD_REDIRECT_URI"] =os.getenv("redirect_url")
 app.config["DISCORD_BOT_TOKEN"] = os.getenv("Token")
 
 discord = DiscordOAuth2Session(app)
 
-
+@app.template_filter("up")
+async def up_case(value):
+	return value.upper()
 
 @app.route("/")
 async def home():
@@ -69,23 +71,36 @@ async def callback():
 @app.route("/check/")
 @requires_authorization
 async def check():
-	user = discord.fetch_user()
+	user = await discord.fetch_user()
 	return redirect(url_for("home"))
 
 @app.route("/logout/")
 async def logout():
 	discord.revoke()
-	return redirect(url_for("dashboard"))
+	return redirect(url_for("home"))
+
+@app.route("/codes/32391589/")
+async def secret():
+	return "👍"
+
+@app.route("/invite/")
+async def invite():
+	return redirect("https://discord.com/api/oauth2/authorize?client_id=906191476113961071&permissions=8&redirect_uri=https%3A%2F%2Ftinoy.hnguyen1910.repl.co&response_type=code&scope=identify%20guilds%20bot%20applications.commands")
 
 def run():
-	app.run(host="0.0.0.0",port=8080)
+	app.run(host="0.0.0.0",port=8080,debug=True)
 
 def start():
 	Process(target=run).start()
 
-logger = logging.getLogger("Quart")
+logger = logging.getLogger("quart.serving")
 logger.setLevel(logging.DEBUG)
-file = logging.FileHandler("quart.log")
+file = logging.FileHandler("log/quart_debug.log")
 logger.addHandler(file)
+
+logger0 = logging.getLogger("quart.serving")
+logger0.setLevel(logging.ERROR)
+file = logging.FileHandler("log/quart_error.log")
+logger0.addHandler(file)
 
 

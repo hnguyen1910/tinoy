@@ -1,4 +1,5 @@
 import func
+import nextcord
 from func import readjson,dumpjson
 from humanfriendly import parse_timespan
 from nextcord.utils import utcnow
@@ -40,6 +41,22 @@ class Moderator(commands.Cog):
 			await ctx.send("Bạn ít nhất phải có quyền **Kick members** để mute mọi người")
 		else:
 			raise error
+
+	@commands.command()
+	@commands.cooldown(1,30,cdtype.user)
+	@has_permissions(ban_members=True)
+	@bot_has_permissions(kick_members=True)
+	async def kick(self,ctx,member:nextcord.Member,*,reason):
+		await member.kick(reason=reason)
+		kickem = Embed(title=f"Bạn đã bị đá khỏi server {ctx.guild}",timestamp=utcnow())
+		kickem.set_author(name=self.bot.user,icon_url=self.bot.user.avatar)
+		kickem.set_footer(icon_url=ctx.guild.name)
+		await member.send(embed=kickem)
+		await ctx.send(f"{member} đã bị kick khỏi server! 😑")
+		logid = readjson("userdata/logchannel.json")
+		if str(ctx.guild.id) in logid:
+			logchannel = ctx.guild.get_channel(int(logid[str(ctx.guild.id)]))
+			
 
 
 

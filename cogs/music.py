@@ -453,12 +453,12 @@ class Music(commands.Cog):
         source = nextcord.PCMVolumeTransformer(nextcord.FFmpegPCMAudio(f"tts-{authorid}.mp3"))
         await ctx.author.voice.channel.connect()
         ctx.voice_client.play(source)
-        msg = await ctx.send("Đang phát văn bản...")
         with audioread.audio_open(f"tts-{authorid}.mp3") as f:
             duration = f.duration
         await sleep(duration)
         os.unlink(f"tts-{authorid}.mp3")
-        await msg.edit(content="Đã phát xong!")
+
+    
 
     @_join.before_invoke
     @_play.before_invoke

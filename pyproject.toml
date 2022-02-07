@@ -31,6 +31,9 @@ quart = "^0.16.2"
 pip = "^21.3.1"
 nextcord-ext-ipc = "^2.2.1"
 Quart-Discord = "^2.1.4"
+opencv-python = "^4.5.5"
+Pillow = "^9.0.0"
+nextcord-ext-menus = "^1.5.0"
 
 
 [tool.poetry.dev-dependencies]

@@ -10,7 +10,7 @@ import contextlib
 import datetime
 import youtube_dl
 import inspect
-from nextcord.ext import commands,ipc
+from nextcord.ext import commands,ipc,tasks
 from nextcord.ext.commands import has_permissions, has_role, command, MissingPermissions, MissingRole, MissingRequiredArgument
 from coolerconsole import Console as cons
 from googlesearch import search
@@ -146,6 +146,11 @@ bot = commands.Bot(command_prefix=get_prefix,intents=intent,		status=nextcord.St
 
 bot.help_command = MyHelp()
 
+activities = None
+
+@tasks.loop(seconds=10)
+async def change_status():
+	await bot.change_presence()
 
 def not_everyone(ctx):
     return not any(m in ctx.message.content for m in ["@here", "@everyone"])
@@ -157,20 +162,14 @@ cashdata = {}
 @bot.event
 async def on_ready():
 	print('Bot đang đăng nhập vào {0.user}\n==========================='.format(bot))
-	bot.start_time = datetime.datetime.utcnow()
+	bot.on_time = nextcord.utils.utcnow()
 
-def get_guilds_count(bot):
-	counter = 0
-	for _ in range(len(bot.guilds)):
-		counter += 1
-	if counter != 0:
-		return counter
-	
-guildcount = get_guilds_count(bot)
 
 activity = nextcord.Activity(type=nextcord.ActivityType.watching,name=f"{pf}help | Online (: ")
 
 bot.activity = activity
+
+
 
 
 logger = logging.getLogger('nextcord')
@@ -214,9 +213,10 @@ async def infobot(ctx):
                     value='{0.user}'.format(bot),
                     inline=False)
     inbot.add_field(name='Được tạo ra vào ngày?',
-                    value='20/11/2021',
+                    value=str(nextcord.utils.format_dt(bot.user.created_at,"f")),
                     inline=False)
-    inbot.add_field(name='Bởi?', value='<@834446726445269090>', inline=False)
+    app = await bot.application_info()
+    inbot.add_field(name='Bởi?', value=app.owner, inline=False)
     await ctx.send(embed=inbot)
 
 
@@ -878,14 +878,13 @@ async def guessthenumber(ctx, limit: int, timeout: int):
                 reaction, user = await bot.wait_for('reaction_add',
                                                     check=check,
                                                     timeout=60)
+                if str(reaction.emoji) == "✅":
+                    await ctx.channel.purge()
+                else:
+                    await mes.clear_reactions()
+                    break
             except asyncio.TimeoutError:
                 await ctx.send('Đã hết thời gian :/')
-            if str(reaction.emoji) == "✅":
-                await ctx.channel.purge
-            else:
-                await mes.clear_reactions()
-                await mes.edit(content='OK')
-            break
         elif guess < gtn:
             await response.reply('Cao hơn')
         elif guess > gtn:
@@ -1151,6 +1150,8 @@ async def on_message_edit(ctx, now):
         logc = json.load(f)
     if ctx.author.bot is True:
         return
+    elif ctx.content == now.content:
+        return
     elif str(ctx.guild.id) in logc:
         channelid = int(logc[str(ctx.guild.id)])
         logchannel = bot.get_channel(channelid)
@@ -1253,8 +1254,8 @@ for filename in os.listdir('./cogs'):
 			print(f"Đã cài {filename[:-3]}")
 		except Exception as e:
 			print(f"Đã có lỗi xảy ra | {e}")
-			ans = input("Bạn có muốn raise lỗi?")
-			if str(ans) == "y":
+			ans = input("Bạn có muốn raise lỗi? ")
+			if str(ans.lower()) == "y":
 				raise e 
 				print("Đã raise lỗi")
 			else:
@@ -1264,9 +1265,42 @@ for filename in os.listdir('./cogs'):
 import dashboard
 import threading
 
-#for _ in threading.enumerate():
-#	print(_.name)
 
+
+@bot.command()
+@commands.is_owner()
+async def load_cogs(ctx,*,cogs:str):
+		if cogs == "all":
+			for filename in os.listdir('./cogs'):
+				if filename.endswith('.py'):
+					try:
+						bot.load_extension(f'cogs.{filename[:-3]}')
+						await ctx.send(f"Đã cài {filename[:-3]}")
+					except Exception as e:
+						await ctx.send("Lỗi :/")
+		list = cogs.split(" ")
+		for item in list:
+			try:
+				bot.load_extension(f"cogs.{item}")
+				await ctx.send(f"✅| Đã load cog {item}")
+			except Exception as e:
+				await ctx.send(f"❌| Không thể load cog **{item}**\n{e} ")
+
+@bot.command()
+@commands.is_owner()
+async def unload_cogs(ctx,*,cogs:str):
+		list = cogs.split(" ")
+		for item in list:
+			try:
+				bot.unload_extension(f"cogs.{item}")
+				await ctx.send(f"✅| Đã unload cog {item}")
+			except Exception as e:
+				await ctx.send(f"❌| Không thể unload cog **{item}**\n{e} ")
+
+@bot.command()
+@commands.is_owner()
+async def reload_cogs():
+	pass
 
 if __name__ == "__main__":
 	dashboard.start()
