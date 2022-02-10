@@ -1,9 +1,13 @@
 <!DOCTYPE html>
 <html lang="en-US">
 <head>
-	<title>My website</title>
+<meta charset="utf-8">
+<meta name="description" content="Một con bot toẹt dời">
+<title>My website</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+<link rel="icon" href="https://cdn.discordapp.com/attachments/919907064774545439/936468640881053716/IMG_0505.png" type="image/png">
+
 	<link rel="stylesheet" type="text/css" href="index.css">
 	<style>
 
@@ -77,21 +81,26 @@
 	</style>
 </head>
 <body>
-
-	<div class="header">
-		<nav>
-			<img src="https://cdn.discordapp.com/attachments/919907064774545439/936468640881053716/IMG_0505.png" class="logo">
-				<ul class="nav-link">
-					<li><a href="/about">Thông tin</a></li>
-					<li><a href="/invite">Mời tôi</a></li>
+<img src="https://cdn.discordapp.com/attachments/919907064774545439/936468640881053716/IMG_0505.png" class="logo">
+<div class="header">
+	<nav class="nav-link">
+		<ul>
+<li><a  href="/about">Thông tin</a></li>
+<li><a href="/invite" class="nav-link">Mời tôi</a></li>
 					{% if logged %}
-					<li class="btn"><a href="/logout">Đăng xuất</a></li>
+<li><a href="/logout" class="btn">Đăng xuất</a></li>
+
 					{% else %}
-					<li class="btn"><a href="/login">Đăng nhập</a></li>
+<li><a href="/login" class="btn">Đăng nhập</a></li>
 					{% endif %}
-				</ul>
-			</nav>
+
+			</ul>
+		</nav>
+	{% if logged %}
+	<h2 style="color:#ffffff;">Xin chào {{user}},bạn đang có {{balance}} Ticoins</h2>
+	{% endif %}
 	</div>
+	
 
 	</body>
 </html>

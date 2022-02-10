@@ -8,28 +8,37 @@ import cv2
 import func
 from asyncio import sleep
 
-class Confirm(menus.Menu):
+class Confirm(menus.ButtonMenu):
     def __init__(self, msg):
-        super().__init__(timeout=30.0, delete_message_after=True)
+        super().__init__(timeout=15.0, delete_message_after=True)
         self.msg = msg
         self.result = None
 
     async def send_initial_message(self, ctx, channel):
-        return await channel.send(self.msg)
+        return await channel.send(self.msg, view=self)
 
-    @menus.button('\N{WHITE HEAVY CHECK MARK}')
-    async def do_confirm(self, payload):
+    @nextcord.ui.button(emoji="\N{WHITE HEAVY CHECK MARK}")
+    async def do_confirm(self, button, interaction):
         self.result = True
         self.stop()
 
-    @menus.button('\N{CROSS MARK}')
-    async def do_deny(self, payload):
+    @nextcord.ui.button(emoji="\N{CROSS MARK}")
+    async def do_deny(self, button, interaction):
         self.result = False
         self.stop()
 
     async def prompt(self, ctx):
-        await self.start(ctx, wait=True)
+        await menus.Menu.start(self, ctx, wait=True)
         return self.result
+
+
+class Source(menus.ListPageSource):
+	def __init__(self,data):
+		super().__init__(data,per_page=4)
+
+	async def format_page(self,menu,entries):
+		return nextcord.Embed(description="\n".join(entries))
+
 
 class Drop(nextcord.ui.Select):
 		def __init__(self):
@@ -62,13 +71,26 @@ class Test(commands.Cog,command_attrs=dict(hidden=True)):
 
 	@commands.command()
 	async def test_menus(self,ctx):
-		get = Confirm("Bạn có muốn xoá tin nhắn này không?")
-		r = await get.prompt(ctx)
-		if r is True:
-			get.stop()
+		get = await Confirm("Bạn có muốn xoá tin nhắn này không?").prompt(ctx)
+		if get:
+			await ctx.send(f"Ok,{get}")
 		else:
-			await ctx.send("Ok")
+			await ctx.send(f"Nope,{get}")
 
+	@commands.command()
+	async def test_menus2(self,ctx,*,data:str=None):
+		if data is not None:
+			data = func.str_to_list(data,key=" ")
+		if data is None:
+			data = ["E","X","A","M","P","L","E"]
+		if "-r" in data:
+			data.remove("-r")
+			d = func.list_to_str_ns(data)
+			data = func.str_to_list_char(d)
+		menu = menus.ButtonMenuPages(source=Source(data),delete_message_after=True)
+		await menu.start(ctx=ctx)
+		
+			
 def setup(bot):
 	bot.add_cog(Test(bot))
 		

@@ -167,7 +167,18 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 			mes1 = await player1.send(f"{player1.mention}",embed=pem)
 		except:
 			pass
-			
+
+	@commands.command()
+	async def choose(self,ctx,soluong,*,choices:str):
+		try:
+			soluong = int(soluong)
+		except:
+			await ctx.send("Lỗi,vui lòng nhập số chứ không phải là chữ")
+			return 
+		choices = func.str_to_list(choices,",")
+		k = random.choices(choices,k=soluong)
+		ak = ",".join(k)
+		await ctx.send(f"Tôi chọn {ak}")
 		
 
 def setup(bot):

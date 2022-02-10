@@ -79,6 +79,14 @@ class Event(commands.Cog):
 		if memberlist is None:
 			await voice.disconnect()
 
+	@event()
+	async def on_command(self,ctx):
+		help_command = self.bot.get_command("help")
+		if ctx.command == help_command:
+			return
+		if "-h" in ctx.message.content:
+			await ctx.send_help(ctx.command)
+
 			
 
 def setup(bot):

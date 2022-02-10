@@ -10,7 +10,8 @@ import contextlib
 import datetime
 import youtube_dl
 import inspect
-from nextcord.ext import commands,ipc,tasks
+import test
+from nextcord.ext import commands,ipc,tasks,menus
 from nextcord.ext.commands import has_permissions, has_role, command, MissingPermissions, MissingRole, MissingRequiredArgument
 from coolerconsole import Console as cons
 from googlesearch import search
@@ -29,7 +30,7 @@ from asyncio import sleep
 from nextcord import ButtonStyle as buttontype
 from dotenv import load_dotenv
 from cogs.economy import Economy
-from func import readjson
+from func import readjson 
 savecash = Economy.savecash
 
 load_dotenv()
@@ -56,14 +57,14 @@ class HelpEmbed(nextcord.Embed):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.timestamp = datetime.datetime.utcnow()
-        text = "Dùng t!help [tên lệnh] để xem chi tiết về lệnh hoặc t!help [tên danh mục] để xem chi tiết về danh mục đó | <> là bắt buộc"" | [] là tuỳ chọn"
+        text = "Dùng t!help [tên lệnh] và t!<tên lệnh> -h để xem chi tiết về lệnh hoặc t!help [tên danh mục] để xem chi tiết về danh mục đó | <> là bắt buộc"" | [] là tuỳ chọn"
         self.set_footer(text=text)
         self.color = discord.Color.blurple()
 
 
 class MyHelp(commands.HelpCommand):
     def __init__(self):
-        super().__init__(command_attrs={"help": "Lệnh help của bot","cooldown": None,"aliases": ['commands',"Help","Commands"]})
+        super().__init__(command_attrs=dict(help="Lệnh trợ giúp của Tinoy",aliases=["commands","Command","Help"],extras=dict(cooldown=commands.cooldown(1,10,commands.BucketType.user))))
     
     async def send(self, **kwargs):
         await self.get_destination().send(**kwargs)
@@ -141,16 +142,37 @@ class MyHelp(commands.HelpCommand):
             await self.send(content=str(f'Lệnh **{command.qualified_name}** không có lệnh con'))
         else:
             await self.send(content=str(f'Không tìm thấy lệnh con nào của **{command.qualified_name}** tên là **{string}**'))
+
+
+class Tinoy(commands.Bot):
+	def __init__(self,prefix,*args,**kwargs):
+		super().__init__(command_prefix=prefix,*args,**kwargs)
+		self.ipc = ipc.Server(self,host="0.0.0.0",port=8081,secret_key="tinoy")
+		self.ipc_client = ipc.Client(secret_key="tinoy")
+		
+
+	async def on_ipc_ready(self):
+		print("Ipc đang chạy...")
+
+	async def on_ipc_error(self,endpoint,error):
+		print(f"{endpoint} đã xảy ra lỗi: {error}")
+
+
         
-bot = commands.Bot(command_prefix=get_prefix,intents=intent,		status=nextcord.Status.idle)
+bot = Tinoy(prefix=get_prefix,intents=intent,status=nextcord.Status.idle)
 
 bot.help_command = MyHelp()
 
 activities = None
 
-@tasks.loop(seconds=10)
+@tasks.loop(hours=24)
 async def change_status():
-	await bot.change_presence()
+	activity = nextcord.Activity(type=nextcord.ActivityType.watching,name=f"{pf}help | {bot.guild_count} servers,{bot.user_count} users")
+	await bot.change_presence(activity=activity)
+
+@change_status.before_loop
+async def wait0():
+	await bot.wait_until_ready()
 
 def not_everyone(ctx):
     return not any(m in ctx.message.content for m in ["@here", "@everyone"])
@@ -158,17 +180,23 @@ def not_everyone(ctx):
 
 cashdata = {}
 
+@tasks.loop(hours=1)
+async def ipc_update():
+	bot.ipc.update_endpoints()
+
+@ipc_update.before_loop
+async def wait():
+	await bot.wait_until_ready()
 
 @bot.event
 async def on_ready():
+	bot.guild_count =await bot.ipc_client.request("get_guild_count")
+	bot.user_count =  await bot.ipc_client.request("get_user_count")
+	change_status.start()
+	ipc_update.start()
 	print('Bot đang đăng nhập vào {0.user}\n==========================='.format(bot))
 	bot.on_time = nextcord.utils.utcnow()
-
-
-activity = nextcord.Activity(type=nextcord.ActivityType.watching,name=f"{pf}help | Online (: ")
-
-bot.activity = activity
-
+	
 
 
 
@@ -1302,6 +1330,9 @@ async def unload_cogs(ctx,*,cogs:str):
 async def reload_cogs():
 	pass
 
+
 if __name__ == "__main__":
+	#a()
 	dashboard.start()
+	bot.ipc.start()
 	bot.run(Token)

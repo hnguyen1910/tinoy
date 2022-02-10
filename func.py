@@ -92,3 +92,19 @@ def generate_frame(image, new_width=70):
 		os.system('cls' if os.name == 'nt' else 'clear')
 		"""
 	return "`" + ascii_image + "`"
+
+def str_to_list(data:str,key):
+	afterconv = data.split(key)
+	return afterconv
+
+def str_to_list_char(data:str):
+	list_char = []
+	list_char[:0] = data
+	return list_char
+
+def list_to_str(data:list):
+	afterconv = " ".join(map(str,data))
+	return afterconv
+
+def list_to_str_ns(data:list):
+	afterconv = "".join(map(str,data))
