@@ -89,6 +89,11 @@ class Test(commands.Cog,command_attrs=dict(hidden=True)):
 			data = func.str_to_list_char(d)
 		menu = menus.ButtonMenuPages(source=Source(data),delete_message_after=True)
 		await menu.start(ctx=ctx)
+
+	@commands.command()
+	async def test_ipc(self,ctx,ipc,id:int):
+		i = await self.bot.ipc_client.request(ipc,id=id)
+		await ctx.send(i)
 		
 			
 def setup(bot):

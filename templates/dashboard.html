@@ -7,7 +7,26 @@
   <title>Dashboard</title>
 </head>
 <body>
-
-	p
+	<h1>Chào mừng {{user}} đến với trang chỉ huy!</h1>
+	<h2>ID của bạn là: {{user.id}}</h2>
+<br>
+<div>
+	<h2>Hãy chọn một server để quản lý!</h2>
+	<section>
+		{% for guild in guilds %}
+		<div>
+			<a href="/manage/{{guild.id}}">
+				{% if guild.icon is not none %}
+				<img src="{{guild.icon_url}}" class="{{guild.classcolor}}"/>
+				{% else %}
+				<img src="https://cdn.discordapp.com/attachments/919907064774545439/936468640881053716/IMG_0505.png" class="{{guild.classcolor}}"/>
+				{% endif %}
+			</a>
+		</div>
+		{{guild.name}}
+	</section>
+	{% endfor %}
+</div>
+<br />
 </body>
 </html>

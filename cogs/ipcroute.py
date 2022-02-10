@@ -29,6 +29,17 @@ class IpcRoutes(commands.Cog):
 			guilds.append(guild.id)
 		return guilds
 
+	@ipc.server.route()
+	async def get_guild_data(self,id:int):
+		guild = self.bot.get_guild(id)
+		if guild is None:
+			return None
+		guild_data = {
+			"name":guild.name,
+			"id":guild.id
+		}
+		return guild_data
+
 
 def setup(bot):
 	bot.add_cog(IpcRoutes(bot))

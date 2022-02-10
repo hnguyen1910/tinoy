@@ -58,7 +58,7 @@ async def manage():
 	user = await discord.fetch_user()
 	guilds = []
 	for guild in userguilds:
-		if guild.permissions.manage_server or guild.permissions.administrator:
+		if guild.permissions.manage_guild or guild.permissions.administrator:
 			guild.classcolor = "greenborder" if guild.id in guildids else "redborder"
 			guilds.append(guild)
 	guilds.sort(key=lambda x:x.classcolor == "redborder")
@@ -139,10 +139,26 @@ async def post():
             return await render_template("admin.html")
     return await render_template('login.html', error=error)
 
-
-
-
-
+@app.route("/manage/<int:guild_id>",methods=["GET","POST"])
+@requires_authorization
+async def manage_guild(guild_id):
+	user = await discord.fetch_user()
+	if request.method == "GET":
+		guild = await ipc_client.request("get_guild_data",id=guild_id)
+		if guild is None:
+			clientid = os.getenv("client_id")
+			redirecturl = os.getenv("redirect_url")
+			url = f"https://discord.com/oauth2/authorize?client_id={clientid}&scope=bot%20applications.commands&permissions=8&guild_id={guild_id}&response_type=code&redirect_uri={redirecturl}"
+			return redirect(url)
+		return await render_template("server.html",guildname=guild["name"],guild=guild,user=user)
+	else:
+		guild = await ipc_client.request("get_guild_data",id=guild_id)
+		if guild is None:
+			url = f"https://discord.com/oauth2/authorize?client_id={clientid}&scope=bot%20applications.commands&permissions=8&guild_id={guild_id}&response_type=code&redirect_uri={redirecturl}"
+			return redirect(url)
+		return await render_template("server.html",guildname=guild["name"],guild=guild)
+		
+	
 
 @app.errorhandler(400)
 async def _400(e):
