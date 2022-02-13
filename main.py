@@ -1331,8 +1331,8 @@ async def reload_cogs():
 	pass
 
 
+
 if __name__ == "__main__":
-	#a()
-	dashboard.start()
+	bot.loop.create_task(dashboard.app.run_task(host="0.0.0.0",port=8080,debug=True))
 	bot.ipc.start()
 	bot.run(Token)

@@ -1,4 +1,5 @@
 from nextcord.ext import commands,ipc
+import func
 
 class IpcRoutes(commands.Cog):
 	def __init__(self,bot:commands.Bot):
@@ -30,10 +31,15 @@ class IpcRoutes(commands.Cog):
 		return guilds
 
 	@ipc.server.route()
-	async def get_guild_data(self,id:int):
-		guild = self.bot.get_guild(id)
+	async def get_guild_data(self,data):
+		guild = self.bot.get_guild(data.guild_id)
 		if guild is None:
 			return None
+		data = func.readjson("userdata/prefix.json")
+		if str(guild.id) not in data:
+			prefix = "t!"
+		else:
+			prefix= str(data[str(guild.id)])
 		guild_data = {
 			"name":guild.name,
 			"id":guild.id

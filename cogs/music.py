@@ -438,8 +438,6 @@ class Music(commands.Cog):
     @commands.command()
     @commands.cooldown(1,5,commands.BucketType.user)
     async def tts(self,ctx,lang,*,text):
-        if len(text) >= 1000:
-            return await ctx.send("Không được vượt quá 1000 chữ")
         authorid = ctx.author.id
         if not ctx.voice_state.voice:
             await ctx.invoke(self._join)
@@ -451,7 +449,6 @@ class Music(commands.Cog):
             return await ctx.send(f"Ngôn ngữ bạn vừa nhập không hợp lệ! | {e}")
         audio.save(f"tts-{authorid}.mp3")
         source = nextcord.PCMVolumeTransformer(nextcord.FFmpegPCMAudio(f"tts-{authorid}.mp3"))
-        await ctx.author.voice.channel.connect()
         ctx.voice_client.play(source)
         with audioread.audio_open(f"tts-{authorid}.mp3") as f:
             duration = f.duration

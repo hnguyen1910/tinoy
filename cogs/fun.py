@@ -4,16 +4,22 @@ import nextcord
 import requests
 import datetime
 import json
-from nextcord.ext import commands
+import os
+from nextcord.ext import commands,tasks
 from nextcord import Member,Embed,Color
 from asyncio import sleep
 from cogs.event import event
 import func
+import aiohttp
 
 class Fun(commands.Cog,description="Những lệnh vui nhộn"):
-	def __init__(self,bot):
+	def __init__(self,bot:commands.Bot):
 		self.bot = bot
+		self.session = aiohttp.ClientSession()
 		self.bot.snipe = {}
+
+	def cog_unload(self):
+		self.bot.loop.create_task(self.session.close())
 
 	@commands.command(aliases=['love'],description="Hai bạn có yêu nhau không?? ❤️")
 	async def ship(self,ctx,member: Member = None,member2: Member = None):
@@ -179,6 +185,23 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 		k = random.choices(choices,k=soluong)
 		ak = ",".join(k)
 		await ctx.send(f"Tôi chọn {ak}")
+
+	@commands.command()
+	async def gif(self,ctx,*,search=None):
+		apikey = os.getenv("gipfy_api")
+		embed = Embed(color=Color.random())
+		if search is None:
+			url = f"https://api.giphy.com/v1/gifs/random?api_key={apikey}"
+			async with self.session.get(url) as response:
+				data = json.loads(await response.text())
+				embed.set_image(url=data['data']['images']['original']['url'])
+		else:
+			search.replace(' ', '+')
+			async with self.session.get('http://api.giphy.com/v1/gifs/search?q=' + search + '&api_key=' + apikey + '&limit=10') as response:
+				data = json.loads(await response.text())
+				gif_choice = random.randint(0, 9)
+				embed.set_image(url=data['data'][gif_choice]['images']['original']['url'])
+		await ctx.send(embed=embed)
 		
 
 def setup(bot):
