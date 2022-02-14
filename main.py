@@ -1330,9 +1330,7 @@ async def unload_cogs(ctx,*,cogs:str):
 async def reload_cogs():
 	pass
 
-
-
 if __name__ == "__main__":
-	bot.loop.create_task(dashboard.app.run_task(host="0.0.0.0",port=8080,debug=True))
+	bot.loop.create_task(dashboard.app.run_task(host="0.0.0.0",port=8080,debug=False))
 	bot.ipc.start()
 	bot.run(Token)
