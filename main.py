@@ -32,6 +32,7 @@ from dotenv import load_dotenv
 from cogs.economy import Economy
 from func import readjson 
 savecash = Economy.savecash
+import aiosqlite
 
 load_dotenv()
 
@@ -41,14 +42,27 @@ apikey = None
 
 intent = nextcord.Intents.all()
 
-def get_prefix(bot, message):
+async def get_prefix(bot, message):
 	if not message.guild:
 		return commands.when_mentioned_or(pf)(bot, message)
-	prefix = readjson("userdata/prefix.json")
-	if str(message.guild.id) not in prefix:
-		return commands.when_mentioned_or(pf)(bot, message)
-	server_prefix = prefix[str(message.guild.id)]
-	return commands.when_mentioned_or(server_prefix, pf)(bot, message)
+	db = bot.db
+	async with db.cursor() as cursor:
+			await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(message.guild.id,))
+			data = await cursor.fetchone()
+			if data:
+				prefix = data[0]
+				return commands.when_mentioned_or(pf,prefix)(bot,message)
+			else:
+				await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES(?,?)",("t!",message.guild.id,))
+				await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(message.guild.id,))
+				await db.commit()
+				data = await cursor.fetchone()
+				if data:
+					prefix = data[0]
+					return commands.on_mentioned_or(pf,prefix)(bot,message)
+				else:
+					return commands.on_mentioned_or(pf)(bot,message)
+				
 
 
 
@@ -149,8 +163,6 @@ class Tinoy(commands.Bot):
 		super().__init__(command_prefix=prefix,*args,**kwargs)
 		self.ipc = ipc.Server(self,host="0.0.0.0",port=8081,secret_key="tinoy")
 		self.ipc_client = ipc.Client(secret_key="tinoy")
-		
-
 	async def on_ipc_ready(self):
 		print("Ipc đang chạy...")
 
@@ -188,8 +200,17 @@ async def ipc_update():
 async def wait():
 	await bot.wait_until_ready()
 
+async def create_table(name,value):
+	async with aiosqlite.connect(f"databases/main.sqlite") as db:
+		async with db.cursor() as cursor:
+			await cursor.execute(f"CREATE TABLE IF NOT EXISTS {name} ({value})")
+		await db.commit()
+		return
+
 @bot.event
 async def on_ready():
+	bot.db  = await aiosqlite.connect("databases/main.sqlite")
+	await create_table("prefixes","prefix TEXT,guild INTEGER")
 	bot.guild_count =await bot.ipc_client.request("get_guild_count")
 	bot.user_count =  await bot.ipc_client.request("get_user_count")
 	change_status.start()
@@ -745,18 +766,23 @@ async def removem_error(ctx, error):
 @bot.command(aliases=['prefix'])
 @has_permissions(kick_members=True)
 async def setprefix(ctx, *, newprefix):
-    id = str(ctx.guild.id)
-    with open('userdata/prefix.json', 'r') as f:
-        prefix = json.load(f)
-    if id not in prefix:
-        prefix[id] = newprefix
-    elif id in prefix:
-        prefix[id] = newprefix
-    server_prefix = prefix[id]
-    with open('userdata/prefix.json', 'w') as f:
-        json.dump(prefix, f)
-    await ctx.send('{} là prefix mới của server!'.format(server_prefix))
+	db = bot.db
+	async with db.cursor() as cursor:
+			await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(ctx.guild.id,))
+			data = await cursor.fetchone()
+			if data:
+				await cursor.execute("UPDATE prefixes SET prefix = ? WHERE guild = ?",(newprefix,ctx.guild.id,))
+				await ctx.send('{} là prefix mới của server!'.format(newprefix))
+			else:
+				await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES (?,?)",(newprefix,ctx.guild.id))
+				await ctx.send('{} là prefix mới của server!'.format(newprefix))
+	await db.commit()
+				
 
+@bot.event
+async def on_disconnect():
+	db = bot.db.prefixes
+	await db.close()
 
 @bot.command()
 async def daily(ctx):

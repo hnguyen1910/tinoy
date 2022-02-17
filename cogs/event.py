@@ -87,7 +87,9 @@ class Event(commands.Cog):
 		if "-h" in ctx.message.content:
 			await ctx.send_help(ctx.command)
 
-			
-
+	@event()
+	async def on_disconnect(self):
+		await self.bot.db.close()
+	
 def setup(bot):
 	bot.add_cog(Event(bot))
