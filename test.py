@@ -1,8 +1,5 @@
-from cogs.ipcroute import IpcRoutes
-from main import Tinoy
+print("running in Test mode...")
 
-routes = IpcRoutes(Tinoy)
-
-def a():
-	print(routes.get_guild_count())
-
+import nextcord
+print(nextcord.__version__)
+print(nextcord.version_info)

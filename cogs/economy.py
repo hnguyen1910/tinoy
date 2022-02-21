@@ -2,10 +2,12 @@ import os
 import json
 import random
 import nextcord
+from aiosqlite import connect
 from asyncio import sleep
 from nextcord.ext import commands
 from random import randint,choice
 from nextcord import Embed,Color
+import func
 
 
 
@@ -23,6 +25,7 @@ class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 	@commands.Cog.listener()
 	async def on_ready(self):
 		global cashdata
+		await func.create_table("money"," user INTEGER money_count INTEGER")
 		try:
 			with open('userdata/cash.json') as f:
 				cashdata = json.load(f)

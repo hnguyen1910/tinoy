@@ -1,22 +1,57 @@
+"""
+_____Docs_______
+Chứa những function cần thiết
+"""
+
 import json
 from humanfriendly import parse_timespan
 from nextcord.ext import commands
 import os,dotenv
 import nextcord
+import aiosqlite
 dotenv.load_dotenv()
 pf = os.getenv("prefix")
 import aiohttp
 
+
+
+async def create_table(name,value):
+	"""
+	Tạo table mới nếu chưa có (Tạo cho file main.sqlite)
+	"""
+	async with aiosqlite.connect(f"databases/{name}.sqlite") as db:
+		async with db.cursor() as cursor:
+			await cursor.execute(f"CREATE TABLE IF NOT EXISTS {name} ({value})")
+		await db.commit()
+		return
+
+
 def readjson(filepath,name="json"):
+	"""
+	Trả lại một json.load() của filepath bạn đã cho
+	"""
 	with open(filepath,"r") as f:
 		name = json.load(f)
 		return name
 
 def in_math(ctx):
+	"""
+	Kiếm tra xem có +,-,x,: trong message.content không
+	"""
 	return any(m in ctx.message.content for m in ["+","-","x",":"])
 
-class convert():
+class convert:
+	"""
+	Một class dùng để chuyển hoá các kiểu
+	"""
 	def time(time):
+		"""
+		Chuyển đổi thời gian từ thời gian viết tắt sang giây
+		VD:
+		1m = 60 (giây)
+		2s = 2 (giây)
+		...
+		"""
 		time = time.lower()
 		afterconv = parse_timespan(time)
 		return afterconv

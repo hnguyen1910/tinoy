@@ -202,6 +202,15 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 				gif_choice = random.randint(0, 9)
 				embed.set_image(url=data['data'][gif_choice]['images']['original']['url'])
 		await ctx.send(embed=embed)
+				
+	@commands.command(aliases=['av', 'ava'])
+	async def avatar(self,ctx, user:nextcord.User = None):
+		member = await commands.MemberConverter.convert(ctx,user)
+		if member: pass
+		else: pass
+		await ctx.send("Đang thử nghiệm lệnh...")
+		
+
 		
 
 def setup(bot):

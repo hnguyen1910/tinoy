@@ -45,8 +45,8 @@ intent = nextcord.Intents.all()
 async def get_prefix(bot, message):
 	if not message.guild:
 		return commands.when_mentioned_or(pf)(bot, message)
-	db = bot.db
-	async with db.cursor() as cursor:
+	async with aiosqlite.connect("databases/prefixes.sqlite") as db:
+		async with db.cursor() as cursor:
 			await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(message.guild.id,))
 			data = await cursor.fetchone()
 			if data:
@@ -59,9 +59,9 @@ async def get_prefix(bot, message):
 				data = await cursor.fetchone()
 				if data:
 					prefix = data[0]
-					return commands.on_mentioned_or(pf,prefix)(bot,message)
+					return commands.when_mentioned_or(pf,prefix)(bot,message)
 				else:
-					return commands.on_mentioned_or(pf)(bot,message)
+					return commands.when_mentioned_or(pf)(bot,message)
 				
 
 
@@ -200,24 +200,26 @@ async def ipc_update():
 async def wait():
 	await bot.wait_until_ready()
 
-async def create_table(name,value):
-	async with aiosqlite.connect(f"databases/main.sqlite") as db:
-		async with db.cursor() as cursor:
-			await cursor.execute(f"CREATE TABLE IF NOT EXISTS {name} ({value})")
-		await db.commit()
-		return
+import func
 
 @bot.event
 async def on_ready():
-	bot.db  = await aiosqlite.connect("databases/main.sqlite")
-	await create_table("prefixes","prefix TEXT,guild INTEGER")
+	await func.create_table("prefixes","prefix TEXT,guild INTEGER")
 	bot.guild_count =await bot.ipc_client.request("get_guild_count")
 	bot.user_count =  await bot.ipc_client.request("get_user_count")
-	change_status.start()
-	ipc_update.start()
+	if not change_status.is_running:
+		change_status.start()
+	if not ipc_update.is_running:
+		ipc_update.start()
 	print('Bot đang đăng nhập vào {0.user}\n==========================='.format(bot))
 	bot.on_time = nextcord.utils.utcnow()
 	
+@bot.event
+async def on_disconnect():
+	bot.on_time = None
+	change_status.stop()
+	ipc_update.stop()
+
 
 
 
@@ -252,21 +254,21 @@ async def commandslist(ctx):
 	for command in bot.commands:
 		list.append(command.name)
 
+	list.sort()
+
 	await ctx.send("\n".join(list))
 
 @bot.command()
 async def infobot(ctx):
-    inbot =Embed(title='Một số thông tin về bot',
-                          color=discord.Color.red())
-    inbot.add_field(name='Tên của bot',
-                    value='{0.user}'.format(bot),
-                    inline=False)
-    inbot.add_field(name='Được tạo ra vào ngày?',
-                    value=str(nextcord.utils.format_dt(bot.user.created_at,"f")),
-                    inline=False)
-    app = await bot.application_info()
-    inbot.add_field(name='Bởi?', value=app.owner, inline=False)
-    await ctx.send(embed=inbot)
+	inbot =Embed(title='Một số thông tin về bot',color=Color.red())
+	inbot.add_field(name='Tên của bot',value='{0.user}'.format(bot),inline=False)
+	inbot.add_field(name='Được tạo ra vào ngày?',value=str(nextcord.utils.format_dt(bot.user.created_at,"f")),inline=False)
+	on = round((nextcord.utils.utcnow() - bot.on_time).total_seconds())
+	ontime = func.convert.parse_duration(on)
+	inbot.add_field(name="Thời gian bot đã online",value=ontime,inline=False)
+	app = await bot.application_info()
+	inbot.add_field(name='Bởi?', value= f"{app.owner} ({app.owner.mention})", inline=False)
+	await ctx.send(embed=inbot)
 
 
 #MODERATOR COMMAND!!
@@ -274,44 +276,9 @@ async def infobot(ctx):
 
 
 #INFO COMMAND!!
-@bot.command(aliases=['av', 'ava'])
-async def avatar(ctx, member:Member = None):
-    if member == None:
-        member = ctx.author
-
-    memberAvatar = member.avatar
-
-    avaembed = Embed(title=str('Avatar của ' + member.name))
-    avaembed.set_image(url=memberAvatar)
-    await ctx.send(embed=avaembed)
 
 
-@bot.command(aliases=['svinfo', 'infoserver', 'infosv', 'server'])
-async def serverinfo(ctx):
-    svembed = Embed(title='Thông tin về server',
-                            color=Color.random())
-    svembed.add_field(name='Tên của server',
-                      value=ctx.message.guild.name,
-                      inline=False)
-    svembed.add_field(name='Tổng số vai trò',
-                      value=len(ctx.message.guild.roles),
-                      inline=False)
-    svembed.add_field(name='Số thành viên hiện tại',
-                      value=ctx.message.guild.member_count,
-                      inline=False)
-    svembed.add_field(name='Tổng số kênh',
-                      value=len(ctx.message.guild.channels),
-                      inline=False)
-    svembed.add_field(name='Owner',
-                      value=(ctx.message.guild.owner),
-                      inline=False)
-    svembed.add_field(name='Tổng số emoji',
-                      value=len(ctx.message.guild.emojis),
-                      inline=False)
-    svembed.add_field(name='Yêu cầu bởi',
-                      value=str(ctx.message.author.mention),
-                      inline=False)
-    await ctx.send(embed=svembed)
+
 
 
 #MATH COMMAND!!!
@@ -766,8 +733,8 @@ async def removem_error(ctx, error):
 @bot.command(aliases=['prefix'])
 @has_permissions(kick_members=True)
 async def setprefix(ctx, *, newprefix):
-	db = bot.db
-	async with db.cursor() as cursor:
+	async with aiosqlite.connect("databases/prefixes.sqlite") as db:
+		async with db.cursor() as cursor:
 			await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(ctx.guild.id,))
 			data = await cursor.fetchone()
 			if data:
@@ -776,13 +743,7 @@ async def setprefix(ctx, *, newprefix):
 			else:
 				await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES (?,?)",(newprefix,ctx.guild.id))
 				await ctx.send('{} là prefix mới của server!'.format(newprefix))
-	await db.commit()
-				
-
-@bot.event
-async def on_disconnect():
-	db = bot.db.prefixes
-	await db.close()
+		await db.commit()
 
 @bot.command()
 async def daily(ctx):
@@ -1343,20 +1304,30 @@ async def load_cogs(ctx,*,cogs:str):
 @bot.command()
 @commands.is_owner()
 async def unload_cogs(ctx,*,cogs:str):
-		list = cogs.split(" ")
-		for item in list:
-			try:
-				bot.unload_extension(f"cogs.{item}")
-				await ctx.send(f"✅| Đã unload cog {item}")
-			except Exception as e:
-				await ctx.send(f"❌| Không thể unload cog **{item}**\n{e} ")
+	list = cogs.split(" ")
+	for item in list:
+		try:
+			bot.unload_extension(f"cogs.{item}")
+			await ctx.send(f"✅| Đã unload cog {item}")
+		except Exception as e:
+			await ctx.send(f"❌| Không thể unload cog **{item}**\n{e} ")
 
 @bot.command()
 @commands.is_owner()
-async def reload_cogs():
-	pass
+async def reload_cogs(ctx,*,cogs:str):
+	list = cogs.split(" ")
+	for item in list:
+		try:
+			bot.reload_extension(f"cogs.{item}")
+			await ctx.send(f"✅| Đã reload cog {item}")
+		except Exception as e:
+			await ctx.send(f"❌| Không thể reload cog **{item}**\n{e} ")
 
+from multiprocessing import Process
+
+import asyncio
 if __name__ == "__main__":
-	bot.loop.create_task(dashboard.app.run_task(host="0.0.0.0",port=8080,debug=False))
+	bot.loop.create_task(dashboard.app.run_task())
 	bot.ipc.start()
 	bot.run(Token)
+

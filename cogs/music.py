@@ -437,14 +437,14 @@ class Music(commands.Cog):
 
     @commands.command()
     @commands.cooldown(1,5,commands.BucketType.user)
-    async def tts(self,ctx,lang,*,text):
+    async def tts(self,ctx,*,text):
         authorid = ctx.author.id
         if not ctx.voice_state.voice:
             await ctx.invoke(self._join)
         if ctx.voice_state.is_playing:
             return await ctx.send("Hãy chờ tui nói xong cái kia đã")
         try:
-            audio = gTTS(text,lang=lang,lang_check=True)		
+            audio = gTTS(text,lang="vi",lang_check=True)		
         except ValueError as e:
             return await ctx.send(f"Ngôn ngữ bạn vừa nhập không hợp lệ! | {e}")
         audio.save(f"tts-{authorid}.mp3")
@@ -455,11 +455,30 @@ class Music(commands.Cog):
         await sleep(duration)
         os.unlink(f"tts-{authorid}.mp3")
 
-    
+    @commands.command()
+    async def playaudio(self,ctx,audioname=None):
+        if audioname is None:
+            a_list = []
+            for file in os.listdir("audio/"):
+                file= str(file)
+                a_list.append(file[:-4])
+            await ctx.send("Các file audio hiện có: `{}`".format("`,`".join(a_list)))
+            return
+        if not ctx.voice_state.voice:
+            await ctx.invoke(self._join)
 
+        for file in os.listdir("audio/"):
+            if file[:-4] == audioname:
+                source = nextcord.PCMVolumeTransformer(nextcord.FFmpegPCMAudio(f"audio/{file}"))
+                ctx.voice_client.play(source)
+				
+
+				
+	
     @_join.before_invoke
     @_play.before_invoke
     @tts.before_invoke
+    @playaudio.before_invoke
     async def ensure_voice_state(self, ctx: commands.Context):
         if not ctx.author.voice or not ctx.author.voice.channel:
             raise commands.CommandError('Bạn chưa kết nối vào kênh đàm thoại nào cả.')
@@ -469,13 +488,5 @@ class Music(commands.Cog):
                 raise commands.CommandError('Bot đang ở trong một kênh đàm thoại khác rồi.')
 						
 
-    @commands.command()
-    async def stream(self, ctx, *, url):
-
-        async with ctx.typing():
-            player = await YTDLSource.from_url(url, loop=self.bot.loop, stream=True)
-            ctx.voice_client.play(player, after=lambda e: print(f'Player error: {e}') if e else None)
-
-        await ctx.send(f'Now playing: {player.title}')
 def setup(bot):
 	bot.add_cog(Music(bot))

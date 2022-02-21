@@ -1,5 +1,6 @@
 import json
 import requests
+import nextcord
 from googletrans import Translator
 from nextcord import Embed,Color
 from nextcord.ext import commands
@@ -7,11 +8,11 @@ from asyncio import sleep
 from nextcord.ext.commands import Cog
 event = Cog.listener
 from func import readjson
-
+import aiosqlite
 
 
 class Event(commands.Cog):
-	def __init__(self,bot):
+	def __init__(self,bot:commands.Bot):
 		self.bot = bot
 
 	@commands.Cog.listener()
@@ -59,7 +60,15 @@ class Event(commands.Cog):
 				await ctx.channel.send(text.text)
 				
 	@event()
-	async def on_voice_state_update(self, member, before, after):
+	async def on_voice_state_update(self, member:nextcord.Member, before, after):
+		if member == self.bot.user:
+			if not member.voice.self_mute or not member.voice.mute:
+				voice_client = after.channel.guild.voice_client
+				if not voice_client:
+					return
+				channelid = voice_client.channel.id
+				await voice_client.main_ws.voice_state(after.channel.guild.id,channelid,self_mute=True)
+				
 		if not member == self.bot.user:
 			return
 		elif before.channel is None:
@@ -74,10 +83,10 @@ class Event(commands.Cog):
 					await voice.disconnect()
 				if not voice.is_connected():
 					break
-		memberlist = after.channel.members
-		memberlist.remove(self.bot.user)
-		if memberlist is None:
-			await voice.disconnect()
+				memberlist = after.channel.members
+				memberlist.remove(self.bot.user)
+				if memberlist is None:
+					await voice.disconnect()
 
 	@event()
 	async def on_command(self,ctx):
@@ -88,8 +97,22 @@ class Event(commands.Cog):
 			await ctx.send_help(ctx.command)
 
 	@event()
-	async def on_disconnect(self):
-		await self.bot.db.close()
+	async def on_guild_join(self,guild):
+		self.bot.guild_count += 1
+		self.bot.user_count += 1
+		async with aiosqlite.connect("databases/prefixes.sqlite") as db:
+			async with db.cursor() as cursor:
+				await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES(?,?)",("t!",guild.id))
+			await db.commit()
+
+	@event()
+	async def on_guild_remove(self,guild):
+		self.bot.guild_count -= 1
+		self.bot.user_count -= 1
+		async with aiosqlite.connect("databases/prefixes.sqlite") as db:
+			async with db.cursor() as cursor:
+				await cursor.execute("DELETE FROM prefixes WHERE guild = ?",(guild.id,))
+			await db.commit()
 	
 def setup(bot):
 	bot.add_cog(Event(bot))

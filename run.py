@@ -1,6 +1,6 @@
 import os
-from main import bot
-
-bot.run(os.environ["Token"])
-
-os.system("python3 main.py")
+answer = input("Go into test mode?")
+if answer == "y":
+	os.system("python test.py")
+else:
+	os.system("python main.py")

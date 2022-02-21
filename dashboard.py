@@ -187,7 +187,9 @@ async def _400(e):
 	<h1>400 Bad Request</h1>
 	""",400
 
-
+from multiprocessing import Process
+def run():
+	Process(target=app.run(host="0.0.0.0",port=8080,debug=True)).start()
 
 logger = logging.getLogger("quart.serving")
 logger.setLevel(logging.DEBUG)

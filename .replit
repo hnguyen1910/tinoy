@@ -1,5 +1,5 @@
 #run = "poetry install"
-run= "python main.py"
+run= "python run.py"
 language = "python"
 onBoot = "echo Đang boot máy"
 entrypoint = "main.py"

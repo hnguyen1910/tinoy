@@ -7,6 +7,7 @@ from PIL import Image
 import cv2
 import func
 from asyncio import sleep
+from youtube_dl import YoutubeDL
 
 class Confirm(menus.ButtonMenu):
     def __init__(self, msg):
@@ -94,6 +95,21 @@ class Test(commands.Cog,command_attrs=dict(hidden=True)):
 	async def test_ipc(self,ctx,ipc,id:int):
 		i = await self.bot.ipc_client.request(ipc,id=id)
 		await ctx.send(i)
+
+	@commands.command()
+	async def play_livestream(self,ctx,url):
+		FFMPEG_OPTIONS = {'before_options': '-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 5', 'options': '-vn'}
+		YDL_OPTIONS = {'format': 'bestaudio/best', 'noplaylist':'True'}
+		voice = nextcord.utils.get(self.bot.voice_clients, guild=ctx.guild)
+		if voice is None:
+			if ctx.author.voice is not None:
+				await ctx.author.voice.channel.connect()
+				voice = nextcord.utils.get(self.bot.voice_clients, guild=ctx.guild)
+		with YoutubeDL(YDL_OPTIONS) as ydl:
+			info = ydl.extract_info(url, download=False)
+			I_URL = info['formats'][0]['url']
+			source = await nextcord.FFmpegOpusAudio.from_probe(I_URL, **FFMPEG_OPTIONS)
+			voice.play(source)
 		
 			
 def setup(bot):
