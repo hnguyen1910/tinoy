@@ -60,14 +60,14 @@ class Event(commands.Cog):
 				await ctx.channel.send(text.text)
 				
 	@event()
-	async def on_voice_state_update(self, member:nextcord.Member, before, after):
+	async def on_voice_state_update(self, member, before, after):
 		if member == self.bot.user:
-			if not member.voice.self_mute or not member.voice.mute:
-				voice_client = after.channel.guild.voice_client
-				if not voice_client:
-					return
-				channelid = voice_client.channel.id
-				await voice_client.main_ws.voice_state(after.channel.guild.id,channelid,self_mute=True)
+			if member.voice:
+				if not member.voice.self_mute or not member.voice.mute:
+					voice_client = after.channel.guild.voice_client
+					if voice_client:
+						channelid = voice_client.channel.id
+						await voice_client.main_ws.voice_state(after.channel.guild.id,channelid,self_mute=True)
 				
 		if not member == self.bot.user:
 			return

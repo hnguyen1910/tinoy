@@ -10,7 +10,6 @@ import contextlib
 import datetime
 import youtube_dl
 import inspect
-import test
 from nextcord.ext import commands,ipc,tasks,menus
 from nextcord.ext.commands import has_permissions, has_role, command, MissingPermissions, MissingRole, MissingRequiredArgument
 from coolerconsole import Console as cons
@@ -163,11 +162,25 @@ class Tinoy(commands.Bot):
 		super().__init__(command_prefix=prefix,*args,**kwargs)
 		self.ipc = ipc.Server(self,host="0.0.0.0",port=8081,secret_key="tinoy")
 		self.ipc_client = ipc.Client(secret_key="tinoy")
+
+	async def on_ready(self):
+		await func.create_table("prefixes","prefix TEXT,guild INTEGER")
+		self.guild_count =await bot.ipc_client.request("get_guild_count")
+		self.user_count =  await bot.ipc_client.request("get_user_count")
+		change_status.start()
+		ipc_update.start()
+		print('Bot đang đăng nhập vào {0.user}\n==========================='.format(bot))
+		self.on_time = nextcord.utils.utcnow()
+
 	async def on_ipc_ready(self):
 		print("Ipc đang chạy...")
 
 	async def on_ipc_error(self,endpoint,error):
 		print(f"{endpoint} đã xảy ra lỗi: {error}")
+
+	@property
+	async def get_activity(self):
+		return None
 
 
         
@@ -177,10 +190,10 @@ bot.help_command = MyHelp()
 
 activities = None
 
+
 @tasks.loop(hours=24)
 async def change_status():
-	activity = nextcord.Activity(type=nextcord.ActivityType.watching,name=f"{pf}help | {bot.guild_count} servers,{bot.user_count} users")
-	await bot.change_presence(activity=activity)
+	await bot.change_presence(activity=nextcord.Activity(type=nextcord.ActivityType.watching,name=f"{pf}help | {bot.guild_count} servers,{bot.user_count} users"))
 
 @change_status.before_loop
 async def wait0():
@@ -188,6 +201,7 @@ async def wait0():
 
 def not_everyone(ctx):
     return not any(m in ctx.message.content for m in ["@here", "@everyone"])
+
 
 
 cashdata = {}
@@ -202,24 +216,16 @@ async def wait():
 
 import func
 
-@bot.event
-async def on_ready():
-	await func.create_table("prefixes","prefix TEXT,guild INTEGER")
-	bot.guild_count =await bot.ipc_client.request("get_guild_count")
-	bot.user_count =  await bot.ipc_client.request("get_user_count")
-	if not change_status.is_running:
-		change_status.start()
-	if not ipc_update.is_running:
-		ipc_update.start()
-	print('Bot đang đăng nhập vào {0.user}\n==========================='.format(bot))
-	bot.on_time = nextcord.utils.utcnow()
-	
+
+
+
+
+
 @bot.event
 async def on_disconnect():
 	bot.on_time = None
 	change_status.stop()
 	ipc_update.stop()
-
 
 
 
@@ -258,19 +264,24 @@ async def commandslist(ctx):
 
 	await ctx.send("\n".join(list))
 
+from psutil import virtual_memory as ram
 @bot.command()
 async def infobot(ctx):
 	inbot =Embed(title='Một số thông tin về bot',color=Color.red())
+	inbot.set_author(name=bot.user,icon_url=bot.user.avatar)
+	inbot.add_field(name="Phiên bản Bot",value="0.1.1",inline=False)
 	inbot.add_field(name='Tên của bot',value='{0.user}'.format(bot),inline=False)
-	inbot.add_field(name='Được tạo ra vào ngày?',value=str(nextcord.utils.format_dt(bot.user.created_at,"f")),inline=False)
+	inbot.add_field(name="Ping",value=f"{round(bot.latency * 1000)}ms",inline=False)
+
 	on = round((nextcord.utils.utcnow() - bot.on_time).total_seconds())
 	ontime = func.convert.parse_duration(on)
 	inbot.add_field(name="Thời gian bot đã online",value=ontime,inline=False)
+	inbot.add_field(name="Tổng người dùng",value=bot.user_count,inline=False)
+	inbot.add_field(name="Tổng máy chủ",value=bot.guild_count,inline=False)
+	inbot.add_field(name="RAM",value=f"{ram().percent}%")
 	app = await bot.application_info()
 	inbot.add_field(name='Bởi?', value= f"{app.owner} ({app.owner.mention})", inline=False)
 	await ctx.send(embed=inbot)
-
-
 #MODERATOR COMMAND!!
 
 
@@ -312,6 +323,7 @@ async def codebimat(ctx, code: str):
 
 
 #HELP COMMANDS!!!
+
 
 
 @bot.command(aliases=['speak', 's'])
@@ -1327,7 +1339,18 @@ from multiprocessing import Process
 
 import asyncio
 if __name__ == "__main__":
-	bot.loop.create_task(dashboard.app.run_task())
+	bot.loop.create_task(dashboard.app.run_task(host="0.0.0.0",port=8080))
 	bot.ipc.start()
-	bot.run(Token)
+	bot.run(Token,reconnect=True)
+	try:
+		bot.run(Token)
+	except Exception as e:
+		text = e.text
+		if str(429) in text:
+			print("Không thể chạy được bot")
+			api = requests.head("https://discord.com/api/v1")
+			time = int(api.headers["Retry-After"])
+			print(f"Vui lòng chờ {time} giây")
+			asyncio.run(asyncio.sleep(time))
+			bot.run(Token)
 

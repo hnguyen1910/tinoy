@@ -1,10 +1,10 @@
-2022-02-21 14:58:50,322:DEBUG:nextcord.client: on_message has successfully been registered as an event
-2022-02-21 14:58:50,323:DEBUG:nextcord.client: on_member_join has successfully been registered as an event
-2022-02-21 14:58:50,326:DEBUG:nextcord.client: on_message_delete has successfully been registered as an event
-2022-02-21 14:58:50,326:DEBUG:nextcord.client: on_message_edit has successfully been registered as an event
-2022-02-21 14:58:50,327:DEBUG:nextcord.client: on_message has successfully been registered as an event
-2022-02-21 14:58:50,327:DEBUG:nextcord.client: on_command has successfully been registered as an event
-2022-02-21 14:58:50,328:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Emotes
-2022-02-21 14:58:50,329:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Giveaway
-2022-02-21 14:58:50,331:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Hook
-2022-02-21 14:58:50,537:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Other
+2022-02-23 12:46:55,282:DEBUG:nextcord.client: on_message has successfully been registered as an event
+2022-02-23 12:46:55,284:DEBUG:nextcord.client: on_member_join has successfully been registered as an event
+2022-02-23 12:46:55,287:DEBUG:nextcord.client: on_message_delete has successfully been registered as an event
+2022-02-23 12:46:55,287:DEBUG:nextcord.client: on_message_edit has successfully been registered as an event
+2022-02-23 12:46:55,287:DEBUG:nextcord.client: on_message has successfully been registered as an event
+2022-02-23 12:46:55,287:DEBUG:nextcord.client: on_command has successfully been registered as an event
+2022-02-23 12:46:55,289:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Emotes
+2022-02-23 12:46:55,290:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Giveaway
+2022-02-23 12:46:55,292:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Hook
+2022-02-23 12:46:55,645:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Other

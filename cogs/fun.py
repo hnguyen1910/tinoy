@@ -205,7 +205,7 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 				
 	@commands.command(aliases=['av', 'ava'])
 	async def avatar(self,ctx, user:nextcord.User = None):
-		member = await commands.MemberConverter.convert(ctx,user)
+		member = await commands.MemberConverter.convert(ctx,user.ì)
 		if member: pass
 		else: pass
 		await ctx.send("Đang thử nghiệm lệnh...")

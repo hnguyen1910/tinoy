@@ -8,7 +8,7 @@ import cv2
 import func
 from asyncio import sleep
 from youtube_dl import YoutubeDL
-
+import requests
 class Confirm(menus.ButtonMenu):
     def __init__(self, msg):
         super().__init__(timeout=15.0, delete_message_after=True)
@@ -53,11 +53,10 @@ class DropView(View):
 		super().__init__()
 		self.add_item(Drop())
 
+import aiohttp
 class Test(commands.Cog,command_attrs=dict(hidden=True)):
 	def __init__(self,bot):
 		self.bot = bot
-
-			
 
 	@commands.command()
 	async def menu(self,ctx):
@@ -110,7 +109,26 @@ class Test(commands.Cog,command_attrs=dict(hidden=True)):
 			I_URL = info['formats'][0]['url']
 			source = await nextcord.FFmpegOpusAudio.from_probe(I_URL, **FFMPEG_OPTIONS)
 			voice.play(source)
-		
+
+
+	@commands.command()
+	async def request_api(self,ctx,*,link:str):
+		headers = {
+			"User-Agent": "Tinoy (google.com)"
+		}
+		body = {"message":link}
+		url = "https://anti-fish-beta.bitflow.dev/check"
+		async with aiohttp.ClientSession() as session:
+			async with session.post(url,data=body,headers=headers) as r:
+				if r.status == 404:
+					return
+				elif r.status in range(200,299):
+					txt = await r.text()
+					await ctx.send(txt)
+				else:
+					txt = await r.text()
+					await ctx.send(r)
+	
 			
 def setup(bot):
 	bot.add_cog(Test(bot))

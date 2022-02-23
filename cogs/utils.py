@@ -137,7 +137,10 @@ class Utils(commands.Cog):
 		if message.author == self.bot.user:
 			return
 		if str(message.channel.id) in stickdata:
-			stickmes = await message.channel.fetch_message(int(stickdata[str(message.channel.id)]))
+			try:
+				stickmes = await message.channel.fetch_message(int(stickdata[str(message.channel.id)]))
+			except:
+				del stickdata[str(message.channel.id)]
 			oldstickmes = stickmes
 			newstickmes = await message.channel.send(f"{oldstickmes.content}")
 			await oldstickmes.delete()
