@@ -178,9 +178,8 @@ class Tinoy(commands.Bot):
 	async def on_ipc_error(self,endpoint,error):
 		print(f"{endpoint} đã xảy ra lỗi: {error}")
 
-	@property
-	async def get_activity(self):
-		return None
+	async def on_webserver_run(self):
+		print("Webserver Online!")
 
 
         
@@ -202,7 +201,13 @@ async def wait0():
 def not_everyone(ctx):
     return not any(m in ctx.message.content for m in ["@here", "@everyone"])
 
-
+async def web():
+	import aiohttp
+	async with aiohttp.ClientSession() as cs:
+		async with cs.get("https://tinoy.tins.ml/") as r:
+			if r.status != 200:
+				em = nextcord.Embed(title="WEBSITE GET ERROR",description=f"Status code: {r.status}\nReason:{r.reason}",timestamp=nextcord.utils.utcnow())
+			await bot.ipc_client.request("send_logs",embed=em)
 
 cashdata = {}
 
@@ -267,9 +272,10 @@ async def commandslist(ctx):
 from psutil import virtual_memory as ram
 @bot.command()
 async def infobot(ctx):
-	inbot =Embed(title='Một số thông tin về bot',color=Color.red())
+	app = await bot.application_info()
+	inbot =Embed(title='Một số thông tin về bot',color=Color.red(),description=f"**Owner**: [{app.owner}](https://discordapp.com/users/{app.owner.id})")
 	inbot.set_author(name=bot.user,icon_url=bot.user.avatar)
-	inbot.add_field(name="Phiên bản Bot",value="0.1.1",inline=False)
+	inbot.add_field(name="Phiên bản Bot",value=bot.version,inline=False)
 	inbot.add_field(name='Tên của bot',value='{0.user}'.format(bot),inline=False)
 	inbot.add_field(name="Ping",value=f"{round(bot.latency * 1000)}ms",inline=False)
 
@@ -279,8 +285,7 @@ async def infobot(ctx):
 	inbot.add_field(name="Tổng người dùng",value=bot.user_count,inline=False)
 	inbot.add_field(name="Tổng máy chủ",value=bot.guild_count,inline=False)
 	inbot.add_field(name="RAM",value=f"{ram().percent}%")
-	app = await bot.application_info()
-	inbot.add_field(name='Bởi?', value= f"{app.owner} ({app.owner.mention})", inline=False)
+
 	await ctx.send(embed=inbot)
 #MODERATOR COMMAND!!
 
@@ -1274,23 +1279,6 @@ async def on_command(ctx):
 					logem.add_field(name="Chi tiết:",value=f"**{user}** đã dùng lệnh **{commandname}** trong kênh {channellog}",inline=False)
 					await channel.send(embed=logem)
 
-for filename in os.listdir('./cogs'):
-	if filename.endswith('.py'):
-		try:
-			bot.load_extension(f'cogs.{filename[:-3]}')
-			print(f"Đã cài {filename[:-3]}")
-		except Exception as e:
-			print(f"Đã có lỗi xảy ra | {e}")
-			ans = input("Bạn có muốn raise lỗi? ")
-			if str(ans.lower()) == "y":
-				raise e 
-				print("Đã raise lỗi")
-			else:
-				pass
-
-
-import dashboard
-import threading
 
 
 
@@ -1326,31 +1314,42 @@ async def unload_cogs(ctx,*,cogs:str):
 
 @bot.command()
 @commands.is_owner()
-async def reload_cogs(ctx,*,cogs:str):
-	list = cogs.split(" ")
-	for item in list:
+async def reload_cogs(ctx):
+	error = 0
+	list_error = []
+	for file in os.listdir("./cogs"):
+		if file.endswith(".py"):
+			try:
+				bot.reload_extension(f"cogs.{file[:-3]}")
+			except commands.ExtensionNotLoaded as e:
+				error += 1
+				list_error.append(e.n)
+	errorem = Embed(title="Các lỗi đã gặp:",description="\n".join(list_error))
+	if list_error is None:
+		await ctx.send("Đã reload thành công tất cả các cog")
+		return
+	await ctx.send(f"Đã reload các cog,phát hiện {error} lỗi",embed=errorem)
+
+
+#import dashboard
+
+noask = True
+for filename in os.listdir('./cogs'):
+	if filename.endswith('.py'):
 		try:
-			bot.reload_extension(f"cogs.{item}")
-			await ctx.send(f"✅| Đã reload cog {item}")
+			bot.load_extension(f'cogs.{filename[:-3]}')
+			print(f"Đã cài {filename[:-3]}")
 		except Exception as e:
-			await ctx.send(f"❌| Không thể reload cog **{item}**\n{e} ")
+			if noask is None:
+				print(f"Đã có lỗi xảy ra | {e}")
+				ans = input("Bạn có muốn raise lỗi? ")
+				if str(ans.lower()) == "y":
+					raise e 
+				else:
+					pass
 
-from multiprocessing import Process
-
-import asyncio
 if __name__ == "__main__":
-	bot.loop.create_task(dashboard.app.run_task(host="0.0.0.0",port=8080))
+	bot.version = "0.1.1"
+	#dashboard.run(bot)
 	bot.ipc.start()
 	bot.run(Token,reconnect=True)
-	try:
-		bot.run(Token)
-	except Exception as e:
-		text = e.text
-		if str(429) in text:
-			print("Không thể chạy được bot")
-			api = requests.head("https://discord.com/api/v1")
-			time = int(api.headers["Retry-After"])
-			print(f"Vui lòng chờ {time} giây")
-			asyncio.run(asyncio.sleep(time))
-			bot.run(Token)
-

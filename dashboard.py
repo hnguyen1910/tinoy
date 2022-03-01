@@ -11,6 +11,7 @@ from nextcord.ext import ipc
 import asyncio
 from threading import Thread
 from main import bot
+import aiosqlite
 
 
 dotenv.load_dotenv()
@@ -136,13 +137,28 @@ async def _404_handler(e):
 async def error_404():
 	return await render_template("404.html"),404
 
-@app.route("/manage/<int:guild_id>")
+@app.route("/manage/<int:guild_id>",methods=["GET","POST"])
 @requires_authorization
 async def manage_guild(guild_id):
+	if request.method == "POST":
+		if (await request.form)["newprefix"] is not None:
+			user =await discord.fetch_user()
+			guild = await ipc_client.request(endpoint="get_guild_data",guild_id=guild_id)
+			newprefix = (await request.form)["newprefix"]
+			async with aiosqlite.connect("databases/prefixes.sqlite") as db:
+				async with db.cursor() as cs:
+					await cs.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild_id,))
+					data = await cs.fetchone()
+					if data:
+						await cs.execute("UPDATE prefixes SET prefix = ? WHERE guild = ?",(newprefix,guild_id,))
+					else:
+						await cs.execute("INSERT INTO prefixes (prefix,guild) VALUES (?,?)",(newprefix,guild_id,))
+				await db.commit()
+			return await render_template("server.html",guildname=guild["name"],guild=guild,user=user,message="Đã cập nhật prefix thành {}".format(newprefix))
 	user = await discord.fetch_user()
 	guild = await ipc_client.request(endpoint="get_guild_data",guild_id=guild_id)
 	if guild is None:
-		return redirect(f"https://discord.com/api/oauth2/authorize?client_id=906191476113961071&permissions=8&guild_id={guild_id}&redirect_uri=https%3A%2F%2Ftinoy.hnguyen1910.repl.co%2Fcallback%2F&response_type=code&scope=bot%20applications.commands")
+		return redirect(f"https://discord.com/api/oauth2/authorize?client_id=906191476113961071&permissions=8&guild_id={guild_id}&redirect_uri=https%3A%2F%2Ftinoy.tins.ml%2Fcallback%2F&response_type=code&scope=bot%20applications.commands")
 	return await render_template("server.html",guildname=guild["name"],guild=guild,user=user)
 	
 @app.before_request
@@ -187,9 +203,19 @@ async def _400(e):
 	<h1>400 Bad Request</h1>
 	""",400
 
+
+
+
 from multiprocessing import Process
-def run():
-	Process(target=app.run(host="0.0.0.0",port=8080,debug=True)).start()
+import main
+def run(bot:main.Tinoy):
+	bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
+	asyncio.run(bot.on_webserver_run())
+
+
+				
+
+
 
 logger = logging.getLogger("quart.serving")
 logger.setLevel(logging.DEBUG)

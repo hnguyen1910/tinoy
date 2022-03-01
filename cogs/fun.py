@@ -6,11 +6,14 @@ import datetime
 import json
 import os
 from nextcord.ext import commands,tasks
-from nextcord import Member,Embed,Color
+from nextcord import Member,Embed,Color,File
 from asyncio import sleep
 from cogs.event import event
 import func
 import aiohttp
+from PIL import Image,ImageFont,ImageDraw
+import textwrap
+from test import Act
 
 class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 	def __init__(self,bot:commands.Bot):
@@ -21,6 +24,8 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 	def cog_unload(self):
 		self.bot.loop.create_task(self.session.close())
 
+
+		
 	@commands.command(aliases=['love'],description="Hai bạn có yêu nhau không?? ❤️")
 	async def ship(self,ctx,member: Member = None,member2: Member = None):
 		if member == None:
@@ -209,7 +214,32 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 		if member: pass
 		else: pass
 		await ctx.send("Đang thử nghiệm lệnh...")
+
+	@commands.group()
+	async def dog(self,ctx):
+		if ctx.invoked_subcommand is None:
+			await ctx.send_help(ctx.command)
 		
+	@dog.command(name="speak")
+	async def dog_speak(self,ctx,*,msg):
+		font = ImageFont.truetype("PatrickHand-Regular.ttf", 50)
+		img = Image.open("image/dog.jpeg")
+		cx, cy = (350, 230)
+		lines = textwrap.wrap(msg, width=20)
+		w, h = font.getsize(msg)
+		y_offset = (len(lines)*h)/2
+		y_text = cy-(h/2) - y_offset
+		for line in lines:
+			draw = ImageDraw.Draw(img)
+			w, h = font.getsize(line)
+			draw.text((cx-(w/2), y_text), line, (0, 0, 0), font=font)
+			img.save(f"image/users/dog-{ctx.author.id}.jpg")
+			y_text += h
+		with open(f"image/users/dog-{ctx.author.id}.jpg", "rb") as f:
+			img = File(f)
+			await ctx.send(file=img)
+			import os
+			os.unlink(f"image/users/dog-{ctx.author.id}.jpg")
 
 		
 

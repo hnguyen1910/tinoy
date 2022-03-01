@@ -13,6 +13,9 @@ dotenv.load_dotenv()
 pf = os.getenv("prefix")
 import aiohttp
 
+class Error(Exception):
+	def __init__(self):
+		raise self
 
 
 async def create_table(name,value):
@@ -24,6 +27,11 @@ async def create_table(name,value):
 			await cursor.execute(f"CREATE TABLE IF NOT EXISTS {name} ({value})")
 		await db.commit()
 		return
+
+def format_emoji(emoji:nextcord.Emoji):
+	"""Định dạng lại emoji thành dạng bot có thể gửi
+	"""
+	return f"<:{emoji.name}:{emoji.id}>"
 
 
 def readjson(filepath,name="json"):
@@ -143,3 +151,21 @@ def list_to_str(data:list):
 
 def list_to_str_ns(data:list):
 	afterconv = "".join(map(str,data))
+
+import aiosqlite
+async def get_prefix(guild_id):
+	async with aiosqlite.connect("databases/prefixes.sqlite") as db:
+			async with db.cursor() as cursor:
+				await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild_id,))
+				data = await cursor.fetchone()
+				if data:
+					return data[0]
+				else:
+					await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES(?,?)",("t!",guild_id,))
+					await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild_id))
+					data = await cursor.fetchone()
+					if data:
+						return data[0]
+					else:
+						pass
+						

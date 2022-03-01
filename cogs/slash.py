@@ -80,8 +80,10 @@ class Slash(commands.Cog):
 
 	@slash_command(guild_ids=[guildsid])
 	async def love(self,interaction:Interaction,member:nextcord.Member):
-		await interaction.response.send_message(f"Bạn yêu {member.name}!")
-		
+		if await self.bot.is_owner(interaction.user):
+			await interaction.response.send_autocomplete(["hello","my","friend"])
+		else:
+			await interaction.response.send_message(f"Bạn yêu {member.name}!")
 
 def setup(bot):
 	bot.add_cog(Slash(bot))

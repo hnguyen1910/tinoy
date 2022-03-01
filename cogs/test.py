@@ -6,6 +6,7 @@ from nextcord.ui import View
 from PIL import Image
 import cv2
 import func
+from test import Act
 from asyncio import sleep
 from youtube_dl import YoutubeDL
 import requests
@@ -114,20 +115,16 @@ class Test(commands.Cog,command_attrs=dict(hidden=True)):
 	@commands.command()
 	async def request_api(self,ctx,*,link:str):
 		headers = {
-			"User-Agent": "Tinoy (google.com)"
+			"User-Agent": "Tinoy (google.com)",
+			"Content-type":"application/json", 
+			"Accept":"application/json"
 		}
-		body = {"message":link}
+		body = {"message":str(link)}
 		url = "https://anti-fish-beta.bitflow.dev/check"
-		async with aiohttp.ClientSession() as session:
-			async with session.post(url,data=body,headers=headers) as r:
-				if r.status == 404:
-					return
-				elif r.status in range(200,299):
-					txt = await r.text()
-					await ctx.send(txt)
-				else:
-					txt = await r.text()
-					await ctx.send(r)
+		api = requests.post(url,data=body,headers=headers)
+		await ctx.send(str(api.content))
+
+
 	
 			
 def setup(bot):

@@ -17,9 +17,13 @@
 		<div>
 			<a href="/manage/{{guild.id}}">
 				{% if guild.icon is not none %}
-				<img src="{{guild.icon_url}}" class="{{guild.classcolor}}"/>
+				<figure class="image is-128x128"
+					<img src="{{guild.icon_url}}" class="{{guild.classcolor}} is-rounded"/>
+				</figure>
 				{% else %}
-				<img src="https://cdn.discordapp.com/attachments/919907064774545439/936468640881053716/IMG_0505.png" class="{{guild.classcolor}}"/>
+				<figure class="image is-128x128">
+					<img src="https://cdn.discordapp.com/attachments/919907064774545439/936468640881053716/IMG_0505.png" class="{{guild.classcolor}} is-rounded"/>
+				</figure>
 				{% endif %}
 			</a>
 		</div>

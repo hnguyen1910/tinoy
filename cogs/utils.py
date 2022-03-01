@@ -125,7 +125,7 @@ class Utils(commands.Cog):
 		if str(ctx.channel.id) in stickdata:
 			await ctx.send("Đã có tin nhắn được stick trong kênh này,vui lòng xoá nó bằng lệnh t!stick remove")
 		elif str(ctx.channel.id) not in stickdata:
-			stickmes = await ctx.send(f"__**Đây là tin nhắn đã bị stick trong kênh này:**__\n{message}")
+			stickmes = await ctx.send(f"__**Đây là tin nhắn đã bị stick trong kênh này:**__\n\n{message}")
 			stickdata[str(ctx.channel.id)] = stickmes.id
 			with open("userdata/stick.json","w") as f:
 				json.dump(stickdata,f)
@@ -138,10 +138,9 @@ class Utils(commands.Cog):
 			return
 		if str(message.channel.id) in stickdata:
 			try:
-				stickmes = await message.channel.fetch_message(int(stickdata[str(message.channel.id)]))
+				oldstickmes = await message.channel.fetch_message(int(stickdata[str(message.channel.id)]))
 			except:
 				del stickdata[str(message.channel.id)]
-			oldstickmes = stickmes
 			newstickmes = await message.channel.send(f"{oldstickmes.content}")
 			await oldstickmes.delete()
 			stickdata[str(message.channel.id)] = newstickmes.id
@@ -160,7 +159,6 @@ class Utils(commands.Cog):
 			json.dump(stickdata,f)
 		await ctx.send("Đã xoá tin nhắn được stick trong kênh")
 
-	
 
 def setup(bot):
 	bot.add_cog(Utils(bot))
