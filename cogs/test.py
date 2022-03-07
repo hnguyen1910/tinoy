@@ -4,7 +4,6 @@ from nextcord.ext import commands,menus
 from nextcord import SelectOption
 from nextcord.ui import View
 from PIL import Image
-import cv2
 import func
 from test import Act
 from asyncio import sleep

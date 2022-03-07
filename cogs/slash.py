@@ -70,20 +70,8 @@ class Slash(commands.Cog):
 	async def hidden(self,inter:Interaction):
 		await inter.send("ÓwÒ Bạn đã tìm ra lệnh hidden của bot vì tin nhắn này chỉ có bạn thấy thôi :D",ephemeral=True)
 
-	@slash_command(description="Chỉ dùng để test",guild_ids=[guildsid])
-	async def test(self,interaction:Interaction,number:str=SlashOption(description="Hãy chọn một số!",choices=["1","2","3","4","5"]),hidden:str=SlashOption(description="Nếu bạn muốn tin nhắn này được ẩn,chọn Có",choices=["có","không"],required=False)):
-		if hidden is None:
-			hidden = "không"
-		list = {"có":True,"không":False}
-		hidden = list.get(hidden)
-		await interaction.response.send_message(f"Số bạn chọn là : {number}",ephemeral=hidden)
 
-	@slash_command(guild_ids=[guildsid])
-	async def love(self,interaction:Interaction,member:nextcord.Member):
-		if await self.bot.is_owner(interaction.user):
-			await interaction.response.send_autocomplete(["hello","my","friend"])
-		else:
-			await interaction.response.send_message(f"Bạn yêu {member.name}!")
+
 
 def setup(bot):
 	bot.add_cog(Slash(bot))

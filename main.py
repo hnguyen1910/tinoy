@@ -189,6 +189,10 @@ bot.help_command = MyHelp()
 
 activities = None
 
+try:
+	asyncio.run(bot.delete_unknown_application_commands)
+except:
+	pass
 
 @tasks.loop(hours=24)
 async def change_status():
@@ -923,24 +927,6 @@ async def guessthenumber(ctx, limit: int, timeout: int):
             await response.reply('Thấp hơn')
 
 
-@bot.command()
-@commands.bot_has_permissions(kick_members=True)
-@has_permissions(ban_members=True)
-async def kick(ctx, member: discord.Member, *, reason):
-    await member.kick(reason=reason)
-    kickem = Embed(title='Đã kick {}({}) ra khỏi server!\nLý do: {}'.format(
-        member.mention, member, reason))
-    kickem.set_footer(
-        text='Đã kick vào lúc {} UTC'.format(datetime.datetime.utcnow()))
-    await ctx.send(embed=kickem)
-
-
-@kick.error
-async def kick_error(ctx, error):
-    if isinstance(error, commands.BotMissingPermissions):
-        await ctx.send('Muốn t kick ai đó thì đưa quyền cho t trc đã')
-    else:
-        raise error
 
 
 @bot.command(hidden=True)
@@ -1333,7 +1319,8 @@ async def reload_cogs(ctx):
 
 #import dashboard
 
-noask = True
+noask = None
+
 for filename in os.listdir('./cogs'):
 	if filename.endswith('.py'):
 		try:
@@ -1347,9 +1334,21 @@ for filename in os.listdir('./cogs'):
 					raise e 
 				else:
 					pass
+import flask
+flask_app = flask.Flask(__name__)
+
+@flask_app.route("/")
+def hello():
+	return """Hello World"""
+
+import threading
+def run():
+	flask_app.run(host="0.0.0.0",port=8080)
+#import dashboard
 
 if __name__ == "__main__":
 	bot.version = "0.1.1"
-	#dashboard.run(bot)
+	#threading.Thread(target=run).start()
+#	dashboard.run(bot)
 	bot.ipc.start()
 	bot.run(Token,reconnect=True)

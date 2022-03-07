@@ -17,9 +17,14 @@ class Moderator(commands.Cog):
 	@bot_has_permissions(moderate_members=True)
 	@has_permissions(kick_members=True)
 	async def mute(self,ctx,member:Member,time,*,reason=None):
+		if member.timeout is not None:
+			await ctx.send("{} đã bị mute sẵn rồi!".format(member.mention))
+			return
 		second = func.convert.time(time)
 		timefortimeout = utcnow() + timedelta(seconds=second)
+
 		await member.edit(timeout=timefortimeout,reason=reason)
+		reason = reason if reason is not None else "không có lý do nào cả"
 		time = func.convert.timecall(time)
 		await ctx.send(f"Đã bịt miệng {member.mention} vì **{reason}**!Tôi sẽ tháo nó ra vào {time}")
 
@@ -29,7 +34,11 @@ class Moderator(commands.Cog):
 	@bot_has_permissions(moderate_members=True)
 	@has_permissions(kick_members=True)
 	async def unmute(self,ctx,member:Member,*,reason=None):
+		if member.timeout is None:
+			await ctx.send("{} không bị mute :/".format(member.mention))
+			return
 		await member.edit(timeout=None,reason=reason)
+		reason = reason if reason is not None else "không có lý do nào cả"
 		await ctx.send(f"Đã gỡ bịt miệng cho {member.mention} vì **{reason}**")
 
 	@mute.error
@@ -39,6 +48,8 @@ class Moderator(commands.Cog):
 			await ctx.send("Bot thiếu quyền **Moderate Members** rồi :v")
 		elif isinstance(error,MissingPermissions):
 			await ctx.send("Bạn ít nhất phải có quyền **Kick members** để mute mọi người")
+		elif isinstance(error.__cause__,nextcord.Forbidden):
+			await ctx.send("Bot đã thiếu quyền **Moderate Members**,hoặc role của bot thấp hơn role của người cần mute,unmute!")
 		else:
 			raise error
 
@@ -53,9 +64,7 @@ class Moderator(commands.Cog):
 		kickem.set_footer(icon_url=ctx.guild.name)
 		await member.send(embed=kickem)
 		await ctx.send(f"{member} đã bị kick khỏi server! 😑")
-		logid = readjson("userdata/logchannel.json")
-		if str(ctx.guild.id) in logid:
-			logchannel = ctx.guild.get_channel(int(logid[str(ctx.guild.id)]))
+			
 			
 
 

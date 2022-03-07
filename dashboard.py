@@ -12,6 +12,7 @@ import asyncio
 from threading import Thread
 from main import bot
 import aiosqlite
+import flask
 
 
 dotenv.load_dotenv()
@@ -204,13 +205,16 @@ async def _400(e):
 	""",400
 
 
-
+app_du_phong = flask.Flask(__name__)
 
 from multiprocessing import Process
 import main
+from errors import WebServerError
+def run_du_phong(bot):
+	bot.loop.create_task(app_du_phong.run_task(host="0.0.0.0",port=8080,debug=True))
 def run(bot:main.Tinoy):
-	bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
-	asyncio.run(bot.on_webserver_run())
+	pass
+#	bot.loop.create_task(app.run(host="0.0.0.0",port=8080,debug=True))
 
 
 				

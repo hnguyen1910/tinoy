@@ -241,6 +241,11 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 			import os
 			os.unlink(f"image/users/dog-{ctx.author.id}.jpg")
 
+	@dog.command(name="pic")
+	async def dog_pic(self,ctx):
+		pass
+
+
 		
 
 def setup(bot):
