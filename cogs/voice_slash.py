@@ -139,7 +139,7 @@ class Voice_Slash(commands.Cog):
 		self.bot = bot
 		self.bot_voices = {}
 
-	for_test = [916933498500153414]
+	for_test = [916933498500153414,905031872084574238]
 
 	def get_bot_voice(self,inter:nextcord.Interaction):
 		voice = self.bot_voices.get(inter.guild.id)

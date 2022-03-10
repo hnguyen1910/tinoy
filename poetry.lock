@@ -407,7 +407,7 @@ python-versions = ">=3.7"
 
 [[package]]
 name = "nextcord"
-version = "2.0.0a8"
+version = "2.0.0a9"
 description = "A Python wrapper for the Discord API forked from discord.py"
 category = "main"
 optional = false
@@ -732,7 +732,7 @@ python-versions = "*"
 [metadata]
 lock-version = "1.1"
 python-versions = "^3.8"
-content-hash = "dad745033812e46dd1fd408e034ecb5bf96e230a0f718c852b0447fc847c6ecd"
+content-hash = "30a0eb13d60f94dfde9decef3232805cc7f0b06ae097888c91c158695f6f4efc"
 
 [metadata.files]
 aiofiles = [
@@ -1151,7 +1151,7 @@ multidict = [
     {file = "multidict-6.0.2.tar.gz", hash = "sha256:5ff3bd75f38e4c43f1f470f2df7a4d430b821c4ce22be384e1459cb57d6bb013"},
 ]
 nextcord = [
-    {file = "nextcord-2.0.0a8.tar.gz", hash = "sha256:2bdbe393168516af01490309d680f8885cb13b765d0677c0f578471f52ebe1b2"},
+    {file = "nextcord-2.0.0a9.tar.gz", hash = "sha256:d31431007c340082eeb717fd6aa94b665efbec529d2418af5ee1ecddb5299e80"},
 ]
 nextcord-ext-ipc = [
     {file = "nextcord-ext-ipc-2.2.1.tar.gz", hash = "sha256:45ca974f96359b88deb1a84e7f346eaccb4fd0e9741139cc8baf2205c6bb7432"},

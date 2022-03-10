@@ -39,6 +39,8 @@ class Giveaway(commands.Cog):
 			await ctx.send("Thời gian giveaway tối thiểu là trên 5s,nếu dưới 5s sao tui pick ga đc >:(")
 		elif seconds > 2592000:
 			return await ctx.send("Thời gian giveaway tối đa là 30d")
+		if ctx.message.attachments:
+			giveawayembed.set_image(url=ctx.message.attachments[0].proxy_url)
 		msg = await ctx.send(embed=giveawayembed)
 		await msg.add_reaction("🎉")
 		await sleep(seconds)

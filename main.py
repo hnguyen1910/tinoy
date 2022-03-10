@@ -164,6 +164,7 @@ class Tinoy(commands.Bot):
 		self.ipc_client = ipc.Client(secret_key="tinoy")
 
 	async def on_ready(self):
+		await self.delete_unknown_application_commands()
 		await func.create_table("prefixes","prefix TEXT,guild INTEGER")
 		self.guild_count =await bot.ipc_client.request("get_guild_count")
 		self.user_count =  await bot.ipc_client.request("get_user_count")
@@ -189,10 +190,6 @@ bot.help_command = MyHelp()
 
 activities = None
 
-try:
-	asyncio.run(bot.delete_unknown_application_commands)
-except:
-	pass
 
 @tasks.loop(hours=24)
 async def change_status():
@@ -1197,7 +1194,7 @@ async def askgoogle(ctx, *,tukhoa):
 
 afklog = {}
 afkfile =  "userdata/afk.json"
-
+import errors
 
 @bot.command()
 @commands.cooldown(1,10,commands.BucketType.user)
@@ -1210,7 +1207,7 @@ async def afk(ctx,*,reason="afk"):
 		with open(afkfile,"w") as f:
 			json.dump(afklog,f)
 		try:
-			cur_nick = ctx.author.nick
+			cur_nick = str(ctx.author.display_name).replace("[AFK]","",1)
 			await ctx.author.edit(nick=f"{cur_nick}")
 		except Exception as e:
 			print(e)
@@ -1221,7 +1218,7 @@ async def afk(ctx,*,reason="afk"):
 		with open(afkfile,"w")as f:
 			json.dump(afklog,f)
 		try:
-			cur_nick = ctx.author.nick
+			cur_nick = ctx.author.display_name
 			await ctx.author.edit(nick=f"[AFK] {cur_nick}")
 		except Exception as e:
 			print(e)
@@ -1237,11 +1234,10 @@ async def on_message(message):
 		with open(afkfile,"w") as f:
 			json.dump(afklog,f)
 		try:
-			cur_nick = message.author.nick
+			cur_nick = str(message.author.display_name).replace("[AFK]","",1)
 			await message.author.edit(nick=f" {cur_nick}")
 		except Exception as e:
-			print(e)
-			print(f"Thiếu quyền tại guild {message.guild.name} ID:{message.guild.id}")
+			raise errors.LowPermission(message.channel)
 		await message.channel.send(f"Chào mừng trở lại discord {message.author.mention}",delete_after=3)
 	for member in message.mentions:
 		if str(member.id) != str(message.author.id):
@@ -1317,7 +1313,6 @@ async def reload_cogs(ctx):
 	await ctx.send(f"Đã reload các cog,phát hiện {error} lỗi",embed=errorem)
 
 
-#import dashboard
 
 noask = None
 
@@ -1335,20 +1330,47 @@ for filename in os.listdir('./cogs'):
 				else:
 					pass
 import flask
+from flask import session
 flask_app = flask.Flask(__name__)
 
+flask_app.secret_key = "tinoy"
+@flask_app.before_request
+def get():
+	try:
+		session["tr"] += 1
+	except:
+		session["tr"] = 0
+		session["tr"] += 1
+
+@flask_app.before_first_request
+def get2():
+	session["tr"] = 0
+	session["ot"] =datetime.datetime.utcnow()
+	
 @flask_app.route("/")
 def hello():
-	return """Hello World"""
+	try:
+		return flask.render_template("on_build.html",total_request=session["tr"],on_time=session["ot"])
+	except:
+		session["ot"] = datetime.datetime.utcnow()
+		return flask.render_template("on_build.html",total_request=session["tr"],on_time=session["ot"])
+
+
 
 import threading
 def run():
-	flask_app.run(host="0.0.0.0",port=8080)
-#import dashboard
+	flask_app.run(host="0.0.0.0",port=8080,threaded=True)
+
 
 if __name__ == "__main__":
 	bot.version = "0.1.1"
-	#threading.Thread(target=run).start()
-#	dashboard.run(bot)
+	threading.Thread(target=run).start()
+	try:
+		import dashboard
+		dashboard.run(bot)
+	except Exception as e:
+		import sys
+		open("log/quart_error.log","w").write(str(sys.exc_info()) or "import error")
+
 	bot.ipc.start()
 	bot.run(Token,reconnect=True)

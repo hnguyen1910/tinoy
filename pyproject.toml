@@ -29,7 +29,7 @@ gTTS = "^2.2.3"
 quart = "^0.16.2"
 pip = "^21.3.1"
 nextcord-ext-ipc = "^2.2.1"
-Pillow = ">=8.3.1,<=9.0.0"
+Pillow = ">=8.3.1"
 nextcord-ext-menus = "^1.5.0"
 quart-discord-any = {extras = ["nextcord"], version = "^2.2.1-beta.3"}
 pysqlite3 = "^0.4.6"

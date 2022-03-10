@@ -1,3 +1,6 @@
+import nextcord
+import asyncio
+
 class MainError(Exception):
 	def __init__(self,message):
 		self.mess = message
@@ -14,4 +17,25 @@ class WebServerError(MainError):
 	pass
 
 class VoiceError(Exception):
+	pass
+
+
+class ContextError(nextcord.DiscordException):
+	def __init__(self,ctx:nextcord.ext.commands.Context,message:str=None):
+		self.msg = message
+		self._ctx = ctx
+		super().__init__(message)
+		asyncio.run(self.send_error)
+
+	def __str__(self):
+		return f"Đã có lỗi xảy ra: {self.msg}"
+
+	async def send_error(self):
+		await self._ctx.send(f"Đã có lỗi xảy ra: {self.msg}")
+
+class LowPermission(ContextError):
+	async def send_error(self):
+		await self._ctx.send(f"Bot thiếu quyền hoặc role của bot thấp hơn role của người dùng")
+
+class MissingPermission(LowPermission):
 	pass

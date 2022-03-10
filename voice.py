@@ -12,11 +12,11 @@ from gtts import gTTS
 FFMPEG_OPTIONS = {'before_options': '-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 5','options': '-vn',}
 
 class Source(nextcord.PCMVolumeTransformer):
-	def __init__(self,ctx,source:nextcord.FFmpegPCMAudio,*,volume:float=1.0):
+	def __init__(self,source:nextcord.FFmpegPCMAudio,*,volume:float=1.0,ctx,inter):
 		super().__init__(source, volume)
-		self.requester = ctx.author
-		self.channel = ctx.channel
-		self._ctx = ctx
+		self.requester = ctx.author or inter.user
+		self.channel = ctx.channel or inter.channel
+		self.type = "ctx" if ctx else "interaction"
 
 	def __str__(self):
 		return f"{self.requester} đã dùng lệnh voice trong kênh {self.channel}"
@@ -26,7 +26,7 @@ class Source(nextcord.PCMVolumeTransformer):
 		import os
 		file = random.choice(os.listdir("audio/"))
 		source = nextcord.FFmpegPCMAudio(f"audio/{file}")
-		return cls(ctx,source)
+		return cls(source,ctx=ctx)
 
 	@classmethod
 	def create_source_from_file(cls,ctx,file_path):
@@ -286,4 +286,5 @@ class Voice(commands.Cog):
 				raise commands.CommandError('Bot đang ở trong một kênh đàm thoại khác rồi')
 
 def setup(bot):
-	bot.add_cog(Voice(bot))
+	pass
+#	bot.add_cog(Voice(bot))
