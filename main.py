@@ -62,142 +62,32 @@ async def get_prefix(bot, message):
 				else:
 					return commands.when_mentioned_or(pf)(bot,message)
 				
-
-
-
-
-class HelpEmbed(nextcord.Embed):
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        self.timestamp = datetime.datetime.utcnow()
-        text = "Dùng t!help [tên lệnh] và t!<tên lệnh> -h để xem chi tiết về lệnh hoặc t!help [tên danh mục] để xem chi tiết về danh mục đó | <> là bắt buộc"" | [] là tuỳ chọn"
-        self.set_footer(text=text)
-        self.color = discord.Color.blurple()
-
-
-class MyHelp(commands.HelpCommand):
-    def __init__(self):
-        super().__init__(command_attrs=dict(help="Lệnh trợ giúp của Tinoy",aliases=["commands","Command","Help"],extras=dict(cooldown=commands.cooldown(1,10,commands.BucketType.user))))
-    
-    async def send(self, **kwargs):
-        await self.get_destination().send(**kwargs)
-
-    async def send_bot_help(self, mapping):
-        ctx = self.context
-        embed = HelpEmbed(title=f"{ctx.me.display_name} Help")
-        embed.set_thumbnail(url=ctx.me.avatar)
-        usable = 0 
-
-        for cog, commands in mapping.items(): 
-            if filtered_commands := await self.filter_commands(commands): 
-
-                amount_commands = len(filtered_commands)
-                usable += amount_commands
-                if cog: 
-                    name = cog.qualified_name
-                    description = cog.description or "N/A(unknown)"
-                else:
-                    name = "Nope"
-                    description = "Lệnh nhưng chưa được xếp vào danh mục riêng"
-
-                embed.add_field(name=f"{name} [{amount_commands}]", value=description)
-
-        embed.description = f"{len(bot.commands)} lệnh | {usable} cái dùng được" 
-
-        await self.send(embed=embed)
-
-    async def send_command_help(self, command):
-        signature = self.get_command_signature(command) 
-        embed = HelpEmbed(title=signature, description=command.help or "Không có mô tả")
-
-        if cog := command.cog:
-            embed.add_field(name="Danh mục", value=cog.qualified_name)
-
-        can_run = "Không"
-
-        with contextlib.suppress(commands.CommandError):
-            if await command.can_run(self.context):
-                can_run = "Có"
-            
-        embed.add_field(name="Dùng được không?", value=can_run)
-
-        if command._buckets and (cooldown := command._buckets._cooldown): 
-            embed.add_field(
-                name="Thời gian chờ",
-                value=f"{cooldown.rate} lần mỗi {cooldown.per:.0f} giây",
-            )
-
-        await self.send(embed=embed)
-
-    async def send_help_embed(self, title, description, commands):
-        embed = HelpEmbed(title=title, description=description or "Không có mô tả")
-
-        if filtered_commands := await self.filter_commands(commands):
-            for command in filtered_commands:
-                embed.add_field(name=self.get_command_signature(command), value=command.help or "Không có mô tả")
-           
-        await self.send(embed=embed)
-
-    async def send_group_help(self, group):
-        title = self.get_command_signature(group)
-        await self.send_help_embed(title, group.help, group.commands)
-
-    async def send_cog_help(self, cog):
-        title = cog.qualified_name or "none"
-        await self.send_help_embed(f'{title}', cog.description, cog.get_commands())
-
-    async def command_not_found(self,string):
-        await self.send(content=str(f'Không tìm thấy lệnh **{string}** trong danh sách lệnh'))
-
-
-    async def subcommand_not_found(self,command, string):
-        if command.commands is None:
-            await self.send(content=str(f'Lệnh **{command.qualified_name}** không có lệnh con'))
-        else:
-            await self.send(content=str(f'Không tìm thấy lệnh con nào của **{command.qualified_name}** tên là **{string}**'))
-
-
-class Tinoy(commands.Bot):
-	def __init__(self,prefix,*args,**kwargs):
-		super().__init__(command_prefix=prefix,*args,**kwargs)
-		self.ipc = ipc.Server(self,host="0.0.0.0",port=8081,secret_key="tinoy")
-		self.ipc_client = ipc.Client(secret_key="tinoy")
-
-	async def on_ready(self):
-		await self.delete_unknown_application_commands()
-		await func.create_table("prefixes","prefix TEXT,guild INTEGER")
-		self.guild_count =await bot.ipc_client.request("get_guild_count")
-		self.user_count =  await bot.ipc_client.request("get_user_count")
-		change_status.start()
-		ipc_update.start()
-		print('Bot đang đăng nhập vào {0.user}\n==========================='.format(bot))
-		self.on_time = nextcord.utils.utcnow()
-
-	async def on_ipc_ready(self):
-		print("Ipc đang chạy...")
-
-	async def on_ipc_error(self,endpoint,error):
-		print(f"{endpoint} đã xảy ra lỗi: {error}")
-
-	async def on_webserver_run(self):
-		print("Webserver Online!")
-
-
+from src import Tinoy
         
 bot = Tinoy(prefix=get_prefix,intents=intent,status=nextcord.Status.idle)
 
-bot.help_command = MyHelp()
 
 activities = None
 
 
-@tasks.loop(hours=24)
-async def change_status():
-	await bot.change_presence(activity=nextcord.Activity(type=nextcord.ActivityType.watching,name=f"{pf}help | {bot.guild_count} servers,{bot.user_count} users"))
-
-@change_status.before_loop
-async def wait0():
-	await bot.wait_until_ready()
+@bot.command()
+@commands.is_owner()
+async def reload_cogs(ctx):
+	error = 0
+	list_error = []
+	for file in os.listdir("./cogs"):
+		if file.endswith(".py"):
+			try:
+				bot.reload_extension(f"cogs.{file[:-3]}")
+			except commands.ExtensionNotLoaded as e:
+				error += 1
+				list_error.append(e.__cause__)
+	if list_error is not None:
+		errorem = Embed(title="Các lỗi đã gặp:",description="\n".join(list_error))
+	if error == 0:
+		await ctx.send("Đã reload thành công tất cả các cog")
+		return
+	await ctx.send(f"Đã reload các cog,phát hiện {error} lỗi",embed=errorem)
 
 def not_everyone(ctx):
     return not any(m in ctx.message.content for m in ["@here", "@everyone"])
@@ -212,13 +102,7 @@ async def web():
 
 cashdata = {}
 
-@tasks.loop(hours=1)
-async def ipc_update():
-	bot.ipc.update_endpoints()
 
-@ipc_update.before_loop
-async def wait():
-	await bot.wait_until_ready()
 
 import func
 
@@ -226,12 +110,12 @@ import func
 
 
 
-
 @bot.event
 async def on_disconnect():
+	bot.bot_update.stop()
 	bot.on_time = None
-	change_status.stop()
-	ipc_update.stop()
+	bot.change_status.stop()
+
 
 
 
@@ -278,6 +162,8 @@ async def infobot(ctx):
 	inbot.set_author(name=bot.user,icon_url=bot.user.avatar)
 	inbot.add_field(name="Phiên bản Bot",value=bot.version,inline=False)
 	inbot.add_field(name='Tên của bot',value='{0.user}'.format(bot),inline=False)
+	inbot.add_field(name="Ngày sinh", value=nextcord.utils.format_dt(bot.user.created_at), inline=False)
+	inbot.add_field(name="Nơi sinh", value="Việt Nam (Vietnamese) 🇻🇳", inline=False)
 	inbot.add_field(name="Ping",value=f"{round(bot.latency * 1000)}ms",inline=False)
 
 	on = round((nextcord.utils.utcnow() - bot.on_time).total_seconds())
@@ -1264,55 +1150,6 @@ async def on_command(ctx):
 
 
 
-@bot.command()
-@commands.is_owner()
-async def load_cogs(ctx,*,cogs:str):
-		if cogs == "all":
-			for filename in os.listdir('./cogs'):
-				if filename.endswith('.py'):
-					try:
-						bot.load_extension(f'cogs.{filename[:-3]}')
-						await ctx.send(f"Đã cài {filename[:-3]}")
-					except Exception as e:
-						await ctx.send("Lỗi :/")
-		list = cogs.split(" ")
-		for item in list:
-			try:
-				bot.load_extension(f"cogs.{item}")
-				await ctx.send(f"✅| Đã load cog {item}")
-			except Exception as e:
-				await ctx.send(f"❌| Không thể load cog **{item}**\n{e} ")
-
-@bot.command()
-@commands.is_owner()
-async def unload_cogs(ctx,*,cogs:str):
-	list = cogs.split(" ")
-	for item in list:
-		try:
-			bot.unload_extension(f"cogs.{item}")
-			await ctx.send(f"✅| Đã unload cog {item}")
-		except Exception as e:
-			await ctx.send(f"❌| Không thể unload cog **{item}**\n{e} ")
-
-@bot.command()
-@commands.is_owner()
-async def reload_cogs(ctx):
-	error = 0
-	list_error = []
-	for file in os.listdir("./cogs"):
-		if file.endswith(".py"):
-			try:
-				bot.reload_extension(f"cogs.{file[:-3]}")
-			except commands.ExtensionNotLoaded as e:
-				error += 1
-				list_error.append(e.n)
-	errorem = Embed(title="Các lỗi đã gặp:",description="\n".join(list_error))
-	if list_error is None:
-		await ctx.send("Đã reload thành công tất cả các cog")
-		return
-	await ctx.send(f"Đã reload các cog,phát hiện {error} lỗi",embed=errorem)
-
-
 
 noask = None
 
@@ -1355,7 +1192,9 @@ def hello():
 		session["ot"] = datetime.datetime.utcnow()
 		return flask.render_template("on_build.html",total_request=session["tr"],on_time=session["ot"])
 
-
+@flask_app.route("/invite/")
+def invite_me():
+	return flask.redirect("https://discord.com/oauth2/authorize?client_id=906191476113961071&permissions=8&scope=bot%20applications.commands")
 
 import threading
 def run():

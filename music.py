@@ -470,7 +470,109 @@ class Music(commands.Cog):
                 source = nextcord.PCMVolumeTransformer(nextcord.FFmpegPCMAudio(f"audio/{file}"))
                 ctx.voice_client.play(source)
 				
+	@nextcord.slash_command(guild_ids=for_test)
+	async def join(self,inter):
+		bot_voice = self.get_bot_voice(inter)
+		await self.check_before(inter)
+		if not bot_voice.voice:
+			bot_voice.voice = await inter.user.voice.channel.connect()
+			await inter.send(f"Đã vào kênh #{inter.user.voice.channel}")
 
+	@nextcord.slash_command(guild_ids=for_test)
+	async def play_test(self,inter):
+		bot_voice = self.get_bot_voice(inter)
+		await self.check_before(inter)
+		if not bot_voice.voice:
+			await self.join(inter)
+		source = Source.create_random_source(inter)
+		song = Song(source)
+		try:
+			await bot_voice.songs.put(song)
+		except Exception as e:
+			await inter.send(e)
+		await inter.send("Tesstttt")
+
+	@nextcord.slash_command(name="volume",guild_ids=for_test)
+	async def _volume(self,inter,volume:int):
+		bot_voice = self.get_bot_voice(inter)
+		if not bot_voice.is_playing:
+			await inter.send("Không có âm thanh nào được bật cả")
+			return
+		if 0 > volume > 100:
+			await inter.send("Âm lượng phải là số từ 0 đến 100")
+			return
+		bot_voice.volume = volume / 100
+		await inter.send("Âm lượng hiện tại đã được chỉnh thành {}%".format(volume))
+
+	@nextcord.slash_command(guild_ids=for_test)
+	async def skip(self,inter):
+		bot_voice = self.get_bot_voice(inter)
+		if not bot_voice.is_playing:
+			await inter.send("Không có gì đang phát cả")
+			return
+		voter = inter.user
+		if voter == bot_voice.current.requester:
+			await inter.send("Đã bỏ qua!")
+			bot_voice.skip()
+			return
+		elif voter.id not in bot_voice.skip_votes:
+			bot_voice.skip_votes.add(voter.id)
+			if len(bot_voice.skip_votes) >= 3:
+				await inter.send("Đã bỏ qua!")
+				bot_voice.skip()
+			else:
+				await inter.send("Đã thêm lượt bầu,hiện tại lượt bầu là {}/3".format(len(bot_voice.skip_voices)))
+				
+	@nextcord.slash_command(guild_ids=for_test)
+	async def tts(self,inter,text:str):
+		await self.check_before(inter)
+		bot_voice = self.get_bot_voice(inter)
+		authorid = inter.user.id
+		if not bot_voice.voice:
+			bot_voice.voice = await inter.user.voice.channel.connect()
+			await inter.send(f"Đã vào kênh #{inter.user.voice.channel}")
+		if bot_voice.voice.is_playing():
+			await inter.send("Hình như đang phát thứ gì khác rồi!")
+			return
+		from gtts import gTTS
+		import audioread
+		audio = gTTS(text,lang="vi",lang_check=True)
+		audio.save(f"databases/tts/tts-{authorid}.mp3")
+		source = Source.create_source_from_file(inter, f"databases/tts/tts-{authorid}.mp3")
+		song = Song(source)
+		await bot_voice.songs.put(song)
+		await inter.send("Đang phát TTS")
+		with audioread.audio_open(f"databases/tts/tts-{authorid}.mp3") as f:
+			duration = f.duration
+			await asyncio.sleep(duration)
+			os.unlink(f"databases/tts/tts-{authorid}.mp3")
+
+
+			
+	@nextcord.slash_command(guild_ids=for_test)
+	async def playaudio(self,inter,audioname:str=SlashOption(name="file",description="Chọn file để bật",choices=get_file(),required=True)):
+		await self.check_before(inter)
+		bot_voice = self.get_bot_voice(inter)
+		if not bot_voice.voice:
+			bot_voice.voice = await inter.user.voice.channel.connect()
+			await inter.send(f"Đã vào kênh #{inter.user.voice.channel}")
+		if bot_voice.voice.is_playing():
+			await inter.send("Hình như đang phát thứ gì khác rồi!")
+			return
+		for file in os.listdir("audio/"):
+			if file[:-4] == audioname:
+				source = Source.create_source_from_file(inter,f"audio/{file}")
+				song = Song(source)
+				await bot_voice.songs.put(song)
+				await inter.send(f"Đang phát {file[:-4]}")
+
+			
+	async def check_before(self,ctx):
+		if not ctx.user.voice or not ctx.user.voice.channel:
+			await ctx.send('Bạn chưa kết nối vào kênh đàm thoại nào cả.')
+		if ctx.guild.voice_client:
+			if ctx.guild.voice_client.channel != ctx.user.voice.channel:
+				await ctx.send('Bot đang ở trong một kênh đàm thoại khác')
 				
 	
     @_join.before_invoke

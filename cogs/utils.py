@@ -1,8 +1,13 @@
 import nextcord
 import json
+import datetime
 from nextcord.ext import commands
 from nextcord import Color,Embed,VerificationLevel,Status,TextChannel,VoiceChannel
 from nextcord.ext.commands import has_permissions,bot_has_permissions
+import googletrans
+from func import in_math
+from io import BytesIO
+from aiohttp import ClientSession
 
 class Utils(commands.Cog):
 	def __init__(self,bot):
@@ -115,7 +120,7 @@ class Utils(commands.Cog):
 	@commands.group(help="Stick tin nhắn của bạn")
 	async def stick(self,ctx):
 		if ctx.invoked_subcommand is None:
-			await ctx.send("Bấm t!help stick để xem chi tiết cách dùng")
+			await ctx.send_help(ctx.command)
 				
 	@stick.command(help="Thêm tin nhắn được stick vào kênh")
 	@has_permissions(manage_channels=True)
@@ -158,6 +163,66 @@ class Utils(commands.Cog):
 		with open("userdata/stick.json","w") as f:
 			json.dump(stickdata,f)
 		await ctx.send("Đã xoá tin nhắn được stick trong kênh")
+
+	@commands.command(aliases=['trans','dich'])
+	@commands.cooldown(1,5,commands.BucketType.user)
+	async def translate(self,ctx,lang,*,text):
+		trans = googletrans.Translator(raise_exception=True)
+		try:
+			k = trans.translate(text,dest=lang)
+		except Exception as e:
+			return await ctx.send('Bạn đã nhập sai ngôn ngữ! Để xem ngôn ngữ hỗ trợ,dùng lệnh {0.prefix}langlist | {1}'.format(ctx,e))
+		transem = nextcord.Embed(description=k.text,color=nextcord.Color.blue(),timestamp=datetime.datetime.utcnow())
+		transem.set_author(name=f'{ctx.author} đã dùng lệnh dịch!',icon_url=ctx.author.avatar)
+		transem.set_footer(text=f'Được dịch từ *{text}*')
+		await ctx.send(embed=transem)
+
+	@commands.command()
+	@commands.check(in_math)
+	async def math(self,ctx,num1:int,math,num2:int):
+		try:
+			num1 = int(num1)
+			num2 = int(num2)
+		except:
+			await ctx.send("Bạn đã nhập một số không hợp lệ,vui lòng thử lại")
+			return
+		if math == "+" :
+			kq = str(num1+num2)
+		elif math == "-":
+			kq = str(num1 - num2)
+		elif math == "x":
+			kq = str(num1 * num2)
+		elif math == ":":
+			kq = str(num1 / num2)
+		await ctx.send(f"Kết quả là: {kq}")
+	@math.error
+	async def math_error(self,ctx,error):
+		if isinstance(error,commands.errors.CheckFailure):
+			await ctx.send("Bạn đã nhập sai cú pháp hoặc phép tính!\nCú pháp: t!math <num1> <dấu> <num2>\n(Các dấu là : [+,-,x,:])")
+		else:
+			raise error
+
+	@commands.command(aliases=["stealemo","cuopemoji","cuopemo","emoadd"])
+	async def stealemoji(self,ctx,url,*,name):
+		guild = ctx.guild
+		async with ClientSession() as cs:
+			async with cs.get(url) as r:
+				try:
+					convert = BytesIO(await r.read())
+					evalue = convert.getvalue()
+					if r.status == 200:
+						try:
+							emoji = await guild.create_custom_emoji(name=name,image=evalue)
+							await ctx.send(f"👍 | Đã thêm emoji thành công!Nó đây: {emoji}")
+						except Exception as e:
+							return await ctx.send(f"Hình như emoji của server đã đầy rồi :/ \nLỗi nè:{e}")
+						await cs.close()
+					else:
+						await ctx.send("Không thể xử lý link :/")				
+				except nextcord.HTTPException as e:
+						await ctx.send(f"Link này bị gì ấy | {e}")
+
+
 
 
 def setup(bot):

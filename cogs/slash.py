@@ -1,13 +1,17 @@
 import nextcord
+import os
 from nextcord.ext import commands
 from nextcord import slash_command,SlashOption,Interaction,user_command,VerificationLevel,Status,VoiceChannel,TextChannel,Embed,Color
-from nextcord.interactions import Interaction as intcontext
+from dotenv import load_dotenv
+
+load_dotenv()
+
+for_test = ([int(guild_id) for guild_id in os.getenv("test_ids").split(",")] if os.getenv("test_ids",None) else nextcord.utils.MISSING)
 
 class Slash(commands.Cog):
 	def __init__(self,bot):
 		self.bot = bot
 
-	guildsid = 916933498500153414
 
 	@slash_command(name="server",description="Hiển thị thông tin về server")
 	async def server(self,ctx:Interaction):
@@ -41,14 +45,17 @@ class Slash(commands.Cog):
 		sve.add_field(name="📅 Được tạo vào:",value=str(nextcord.utils.format_dt(ctx.guild.created_at, style="R")),inline=False)
 		sve.add_field(name=f"👥 Tổng thành viên ({ctx.guild.member_count})",value=f"**{online_count}** Online\n**{boost_count}** nâng cấp (boost)",inline=False)
 		sve.add_field(name=f"#️⃣ Tổng số kênh ({len(ctx.guild.channels)})",value=f"**{text_count}** kênh chat | **{voice_count}** kênh thoại",inline=False)
-		sve.add_field(name=f"🎨 Tổng vai trò ({len(ctx.guild.roles)})", value=f"Nếu muốn xem danh sách các vai trò,dùng lệnh **/roles**", inline=False)
+		sve.add_field(name=f"🎨 Tổng vai trò ({len(ctx.guild.roles)})", value=f"Nếu muốn xem danh sách các vai trò,dùng lệnh **/roles all**", inline=False)
 		sve.add_field(name="👑 Sở hữu bởi:",value=f"{ctx.guild.owner.mention}({ctx.guild.owner})",inline=False)
 		sve.add_field(name="🌍 Những thứ khác:",value=f"Tổng số emoji: **{len(ctx.guild.emojis)}**\nCấp độ bảo mật: **{level_verify}**")
 		sve.set_footer(text=f"Yêu cầu bởi {ctx.user}",icon_url=ctx.user.display_avatar)
 		await ctx.send(embed=sve)
 
-	@slash_command(name="roles",description="Hiển thị tất cả các role của server")
-	async def roles(self,ctx:Interaction):
+	@slash_command(name="roles",force_global=True)
+	async def roles(self,inter):
+		pass
+	@roles.subcommand(name="all",description="Hiển thị tất cả các role của server ")
+	async def role_all(self,ctx:Interaction):
 		roles = []
 		for role in ctx.guild.roles:
 			roles.append(role.mention)
@@ -56,6 +63,19 @@ class Slash(commands.Cog):
 		stry = "\n".join(roles)
 		rolese = Embed(title=f"Các vai trò của server({len(ctx.guild.roles)} vai trò) ",description=stry)
 		await ctx.send(embed=rolese)
+
+	@roles.subcommand(name="search",description="Tìm kiếm một role nào đó")
+	async def role_search(self,inter:Interaction,search:str=SlashOption(name="search",description="Nhập từ khoá bạn đang tìm",required=True)):
+		_list = []
+		for role in inter.guild.roles:
+			if search.lower() in str(role.name).lower():
+				_list.append(role.mention)
+		if _list is not None:
+			_list.reverse()
+			em = Embed(title=f"Các role đã tìm được từ {search}",description="\n".join(_list))
+			await inter.send(embed=em)
+		else:
+			await inter.send(f"Tôi không tìm được gì từ {search} cả!")
 		
 	@slash_command(description="Lặp lại bất cứ thứ gì mà bạn nói :v")
 	async def repeat(self,interaction:Interaction,message):

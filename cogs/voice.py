@@ -8,15 +8,29 @@ import itertools
 import random
 from async_timeout import timeout
 from gtts import gTTS
+from nextcord import SlashOption
 
 FFMPEG_OPTIONS = {'before_options': '-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 5','options': '-vn',}
+for_test = ([int(guild_id) for guild_id in os.getenv("test_ids").split(",")] if os.getenv("test_ids",None) else nextcord.utils.MISSING)
+
+
+def get_file():
+		a_list = []
+		for file in os.listdir("audio/"):
+			file= str(file)
+			a_list.append(file[:-4])
+		return a_list
 
 class Source(nextcord.PCMVolumeTransformer):
-	def __init__(self,source:nextcord.FFmpegPCMAudio,*,volume:float=1.0,ctx,inter):
+	def __init__(self,ctx,source:nextcord.FFmpegPCMAudio,*,volume:float=1.0):
 		super().__init__(source, volume)
-		self.requester = ctx.author or inter.user
-		self.channel = ctx.channel or inter.channel
-		self.type = "ctx" if ctx else "interaction"
+		if type(ctx) == commands.Context:
+			self.requester = ctx.author
+		else:
+			self.requester = ctx.user
+		self.channel = ctx.channel
+		self.type = type(ctx)
+		self._ctx = ctx
 
 	def __str__(self):
 		return f"{self.requester} đã dùng lệnh voice trong kênh {self.channel}"
@@ -26,7 +40,7 @@ class Source(nextcord.PCMVolumeTransformer):
 		import os
 		file = random.choice(os.listdir("audio/"))
 		source = nextcord.FFmpegPCMAudio(f"audio/{file}")
-		return cls(source,ctx=ctx)
+		return cls(ctx,source)
 
 	@classmethod
 	def create_source_from_file(cls,ctx,file_path):
@@ -163,18 +177,6 @@ class Voice(commands.Cog):
 			ctx.voice.voice = await ctx.author.voice.channel.connect()
 			await ctx.send(f"Đã vào kênh #{ctx.author.voice.channel}")
 
-	@commands.command()
-	async def play_test(self,ctx):
-		if not ctx.voice.voice:
-			await ctx.invoke(self.join)
-		source = Source.create_random_source(ctx)
-		song = Song(source)
-		try:
-			await ctx.voice.songs.put(song)
-		except Exception as e:
-			await ctx.send(e)
-		await ctx.send("Tesstttt")
-
 	@commands.command(name="volume")
 	async def _volume(self,ctx,volume:int):
 		if not ctx.voice.is_playing:
@@ -244,7 +246,7 @@ class Voice(commands.Cog):
 		if not ctx.voice.voice:
 			await ctx.invoke(self.join)
 			return
-		if ctx.voice_state.is_playing:
+		if ctx.voice.voice.is_playing():
 			await ctx.send("Hãy chờ tui nói xong cái kia đã")
 			return
 		audio = gTTS(text,lang="vi",lang_check=True)
@@ -274,11 +276,131 @@ class Voice(commands.Cog):
 				song = Song(source)
 				await ctx.voice.songs.put(song)
 
+	@nextcord.slash_command(name="stop",description="Dừng và dọn danh sách phát")
+	async def stop_slash(self,inter):
+		bot_voice = self.get_bot_voice(inter)
+		bot_voice.songs.clear()
+		if bot_voice.is_playing:
+			bot_voice.voice.stop()
+		await inter.send("Đã dừng và dọn danh sách đài")
+				
+	@nextcord.slash_command(name="leave",description="dùng lệnh stop và rời kênh")
+	async def leave_slash(self,ctx):
+		bot_voice = self.get_bot_voice(ctx)
+		if not bot_voice.voice:
+			await ctx.send("Bot hiện chưa vào kênh nào cả!")
+			return
+		bot_voice.songs.clear()
+		if bot_voice.is_playing:
+			bot_voice.voice.stop()
+		await ctx.send("Đã dừng và dọn danh sách đài")
+		await bot_voice.stop()
+		del self.bot_voices[ctx.guild.id]
+	@nextcord.slash_command(name="join",description="Vào kênh của bạn")
+	async def join_slash(self,inter):
+		bot_voice = self.get_bot_voice(inter)
+		if await self.check_before(inter) is False:
+			return
+		if not bot_voice.voice:
+			bot_voice.voice = await inter.user.voice.channel.connect()
+			await inter.send(f"Đã vào kênh #{inter.user.voice.channel}")
+
+
+	@nextcord.slash_command(name="volume",description="Điều chỉnh tăng,giảm âm lượng đài phát")
+	async def _volume_slash(self,inter,volume:int):
+		bot_voice = self.get_bot_voice(inter)
+		if not bot_voice.is_playing:
+			await inter.send("Không có âm thanh nào được bật cả")
+			return
+		if 0 > volume > 100:
+			await inter.send("Âm lượng phải là số từ 0 đến 100")
+			return
+		bot_voice.volume = volume / 100
+		await inter.send("Âm lượng hiện tại đã được chỉnh thành {}%".format(volume))
+
+	@nextcord.slash_command(name="skip",description="Bỏ qua âm thanh hiện tại và phát âm thanh kế tiếp")
+	async def skip_slash(self,inter):
+		bot_voice = self.get_bot_voice(inter)
+		if not bot_voice.is_playing:
+			await inter.send("Không có gì đang phát cả")
+			return
+		voter = inter.user
+		if voter == bot_voice.current.requester:
+			await inter.send("Đã bỏ qua!")
+			bot_voice.skip()
+			return
+		elif voter.id not in bot_voice.skip_votes:
+			bot_voice.skip_votes.add(voter.id)
+			if len(bot_voice.skip_votes) >= 3:
+				await inter.send("Đã bỏ qua!")
+				bot_voice.skip()
+			else:
+				await inter.send("Đã thêm lượt bầu,hiện tại lượt bầu là {}/3".format(len(bot_voice.skip_voices)))
+				
+	@nextcord.slash_command(name="tts",description="Chuyển văn bản thành lời nói")
+	async def tts_slash(self,inter:nextcord.Interaction,text:str):
+		if await self.check_before(inter) is False:
+			return
+		bot_voice = self.get_bot_voice(inter)
+		authorid = inter.user.id
+		if not bot_voice.voice:
+			bot_voice.voice = await inter.user.voice.channel.connect()
+			try:
+				await inter.response.send_message(f"Đã vào kênh #{inter.user.voice.channel}")
+			except:
+				pass
+		if bot_voice.voice.is_playing():
+			await inter.send("Hình như đang phát thứ gì khác rồi!")
+			return
+		from gtts import gTTS
+		import audioread
+		audio = gTTS(text,lang="vi",lang_check=True)
+		audio.save(f"databases/tts/tts-{authorid}.mp3")
+		source = Source.create_source_from_file(inter, f"databases/tts/tts-{authorid}.mp3")
+		song = Song(source)
+		await bot_voice.songs.put(song)
+		await inter.send("Đang phát TTS")
+		with audioread.audio_open(f"databases/tts/tts-{authorid}.mp3") as f:
+			duration = f.duration
+			await asyncio.sleep(duration)
+			os.unlink(f"databases/tts/tts-{authorid}.mp3")
+
+
+			
+	@nextcord.slash_command(name="playaudio",description="Phát một trong những file âm thanh có sẵn")
+	async def playaudio_slash(self,inter:nextcord.Interaction,audioname:str=SlashOption(name="file",description="Chọn file để bật",choices=get_file(),required=True)):
+		check = await self.check_before(inter)
+		if check is False:
+			return
+		bot_voice = self.get_bot_voice(inter)
+		if not bot_voice.voice:
+			bot_voice.voice = await inter.user.voice.channel.connect()
+			await inter.send(f"Đã vào kênh #{inter.user.voice.channel}")
+		if bot_voice.voice.is_playing():
+			await inter.send("Hình như đang phát thứ gì khác rồi!")
+			return
+		for file in os.listdir("audio/"):
+			if file[:-4] == audioname:
+				source = Source.create_source_from_file(inter,f"audio/{file}")
+				song = Song(source)
+				await bot_voice.songs.put(song)
+				await inter.send(f"Đang phát {file[:-4]}")
+
+			
+	async def check_before(self,ctx):
+		if not ctx.user.voice or not ctx.user.voice.channel:
+			await ctx.send('Bạn chưa kết nối vào kênh đàm thoại nào cả.')
+			return False
+		if ctx.guild.voice_client:
+			if ctx.guild.voice_client.channel != ctx.user.voice.channel:
+				await ctx.send('Bot đang ở trong một kênh đàm thoại khác')
+				return False
+		return True
+				
 	@join.before_invoke
 	@playaudio.before_invoke
 	@tts.before_invoke
-	@play_test.before_invoke
-	async def check_before(self,ctx):
+	async def check_ctx(self,ctx):
 		if not ctx.author.voice or not ctx.author.voice.channel:
 			raise commands.CommandError('Bạn chưa kết nối vào kênh đàm thoại nào cả.')
 		if ctx.voice_client:
@@ -286,5 +408,4 @@ class Voice(commands.Cog):
 				raise commands.CommandError('Bot đang ở trong một kênh đàm thoại khác rồi')
 
 def setup(bot):
-	pass
-#	bot.add_cog(Voice(bot))
+	bot.add_cog(Voice(bot))

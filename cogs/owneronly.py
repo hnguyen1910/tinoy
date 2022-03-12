@@ -1,6 +1,7 @@
 import requests
 from nextcord.ext import commands
 from cogs.event import event
+from nextcord import Embed,Color
 
 class OwnerOnly(commands.Cog,command_attrs=dict(hidden=True)):
 	def __init__(self,bot):
@@ -15,6 +16,15 @@ class OwnerOnly(commands.Cog,command_attrs=dict(hidden=True)):
 		api = requests.request("POST",url,data=data,headers=head)
 		await ctx.send(f"{api.text or api.content} | {api.status_code}")
 
+	@commands.command(hidden=True)
+	@commands.is_owner()
+	async def listguild(self,ctx):
+		message = []
+		for guild in self.bot.guilds:
+			message.append(f"{guild.name}:  {guild.id}")
+			emguild = Embed(title="List Of Guilds",color=Color.random(),description="\n".join(message))
+		await ctx.send(embed=emguild)
+		
 	@commands.command()
 	@commands.is_owner()
 	async def toggle(self,ctx,*,command):
