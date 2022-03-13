@@ -1,11 +1,11 @@
 #run = "poetry install"
 run = "python main.py"
-language = "python"
+language = "python3"
 onBoot = "echo Đang boot máy"
 entrypoint = "main.py"
 
 [packager]
-language = "python"
+language = "python3"
 
 [packager.future]
 guessImports = true
