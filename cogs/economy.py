@@ -2,7 +2,7 @@ import os
 import json
 import random
 import nextcord
-from aiosqlite import connect
+import aiosqlite
 from asyncio import sleep
 from nextcord.ext import commands
 from random import randint,choice
@@ -15,134 +15,92 @@ import func
 class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 	def __init__(self, bot):
 		self.bot = bot
-		
-	cashdata = {}
 
 	def savecash():
-		with open("userdata/cash.json", "w+") as f:
-			json.dump(cashdata, f)
-
-	@commands.Cog.listener()
-	async def on_ready(self):
-		global cashdata
-
-		try:
-			with open('userdata/cash.json') as f:
-				cashdata = json.load(f)
-		except FileNotFoundError:
-			print('Lỗi hệ thống tiện tệ!\nLời nhắn: Cái file cash.json đâu rồi :/')
-			cashdata = {}
+		return
 		
 	@commands.command(aliases=['money', 'cash', 'balance', 'tien'],description="Xem ví tiền của bản thân hoặc người khác")
 	async def bal(self,ctx, mem: nextcord.Member = None):
-		id = str(ctx.author.id)
-		if id not in cashdata:
-			await ctx.send('Bạn chưa mở tài khoản!Hãy dùng lệnh {}motaikhoan để mở tài khoản!'.format(ctx.prefix))
-		elif mem == None:
-			id = str(ctx.author.id)
-			await ctx.send('💵 || Bạn đang có **{} Ticoin** trong tài khoản '.format(cashdata[id]))
+		if mem == None:
+			id = ctx.author.id
+			bal = await func.get_balance(id)
+			await ctx.send('💵 || Bạn đang có **{} Ticoin** trong tài khoản '.format(bal))
 		else:
-			id = str(mem.id)
-			await ctx.send('💵 || **{}** đang có **{} Ticoin** trong tài khoản '.format(mem.name, cashdata[id]))
-			
-	@commands.command(description="Dùng lệnh này để gia nhập vào nơi kì diệu của Ticoin")
-	async def motaikhoan(self,ctx):
-		id = str(ctx.author.id)
-		if id not in cashdata:
-			cashdata[id] = 0
-			message = await ctx.send('Đang mở tài khoản...')
-			await sleep(5)
-			await message.edit(content='Bạn đã mở tài khoản thành công!')
-			self.savecash()
-		else:
-			message1 = await ctx.send('Đang mở tài khoản...')
-			await sleep(5)
-			await message1.edit(content='Khoan đã,bạn đã có tài khoản rồi mà :/')
-			
+			id = mem.id
+			bal = await func.get_balance(id)
+			await ctx.send('💵 || **{}** đang có **{} Ticoin** trong tài khoản '.format(mem.name, bal))
+
 	@commands.command(aliases=['chuyentien', 'give'],description="Chuyển Ticoin cho người khác")
 	async def transfer(self,ctx, other: nextcord.Member, amounts: int):
-		this = str(ctx.author.id)
-		that = str(other.id)
-		if this not in cashdata:
-			await ctx.send('Bạn chưa mở tài khoản!Vui lòng mở bằng lệnh {}motaikhoan'.format(ctx.prefix))
-		elif that not in cashdata:
-			await ctx.send('Người bạn chuyển vẫn chưa mở tài khoản :/')
-		elif cashdata[this] < amounts:
+		this = ctx.author.id
+		that = other.id
+		mybal = await func.get_balance(this)
+		otherbal = await func.get_balance(that)
+		if mybal < amounts:
 			await ctx.send('Bạn không có đủ Ticoin để chuyển!')
+			return
 		else:
-			cashdata[this] -= amounts
-			cashdata[that] += amounts
+			await func.update_balance(this,int(mybal - amounts))
+			await func.update_balance(that,int(otherbal + amounts))
 			await ctx.send('💳 || Đã chuyển thành công **{} Ticoin** cho **{}**'.format(amounts, other.name))
-			self.savecash()
 			
 
 
 	@commands.command(aliases=['lamviec', 'dilam', 'lv', 'dl', 'kiemtien', 'kt'],description="Làm việc chăm chỉ để có Ticoin")
 	@commands.cooldown(1, 10, commands.BucketType.user)
 	async def work(self,ctx):
-		cashdata = self.cashdata
-		id = str(ctx.author.id)
-		if id not in cashdata:
-			await ctx.send('Bạn chưa có tài khoản!Hãy mở bằng lệnh {}motaikhoan'.format(ctx.prefix))
-		else:
-			listwork = [
-            'đi nhổ cỏ và được trả', 'đi chơi và lụm được',
-            'móc túi quần cũ và lấy được', 'đi làm việc và nhận được',
-            'đập ống heo và lấy được', 'đánh bài và thắng được',
-            'làm việc nhà và được mẹ thưởng'
-        ]
-			ranwork = choice(listwork)
-			ranmoney = randint(0, 100)
-			await ctx.send('Bạn đã {} {} Ticoin'.format(ranwork, ranmoney))
-			cashdata[id] += ranmoney
-			self.savecash()
+		id = ctx.author.id
+		mybal = await func.get_balance(id)
+		listwork = [ 'đi nhổ cỏ và được trả', 'đi chơi và lụm được','móc túi quần cũ và lấy được', 'đi làm việc và nhận được','đập ống heo và lấy được', 'đánh bài và thắng được','làm việc nhà và được mẹ thưởng']
+		ranwork = choice(listwork)
+		ranmoney = randint(0, 100)
+		await ctx.send('Bạn đã {} {} Ticoin'.format(ranwork, ranmoney))
+		await func.update_balance(id,int(mybal + ranmoney))
 			
 	@commands.command(aliases=['anxin', 'ax'],description="Không làm mà đòi có ăn thì đi ăn xin đi :))")
 	@commands.cooldown(1, 10, commands.BucketType.user)
 	async def beg(self,ctx):
-		cashdata = self.cashdata
-		id = str(ctx.author.id)
-		if id not in cashdata:
-			await ctx.send('Bạn chưa có tài khoản,vui lòng dùng lệnh {}motaikhoan để mở '.format(ctx.prefix))
+		id = ctx.author.id
+		mybal = await func.get_balance(id)
+		luckybag = ['normal', 'nothing','many',"ohno"]
+		choibeg = random.choices(luckybag, weights=[50,10,5,1],k=1)[0]
+		if choibeg == "normal":
+			ranbeg = randint(1, 100)
+			await ctx.send('Bạn đã đi ăn xin và nhận được {} Ticoin'.format(ranbeg))
+			await func.update_balance(id,int(mybal + ranbeg))
+		elif choibeg == "many":
+			begem = Embed(title='HẢO THẬT ĐẤY!')
+			begem.add_field(name='- - - - - - - - - -',value='Bạn đi ăn xin và gặp chủ bot và nhận được 1000 Ticoin!Cơ hội gặp là 10%,bạn rất may mắn đấy :D',inline=False)
+			await ctx.send('Hảo hán!', embed=begem)
+			await func.update_balance(id,int(mybal + 1000))
+		elif choibeg == "ohno":
+			ran = random.randint(0,100)
+			await ctx.send(f"Oh no,bạn đã bị cướp **{ran} Ticoin** trong lúc ăn xin rồi!")
+			await func.update_balance(id,int(mybal - ran))
 		else:
-			luckybag = ['normal', 'many', 'nothing']
-			choibeg = random.choices(luckybag, weights=[5,2,1],k=1)
-			if choibeg == "normal":
-				ranbeg = randint(1, 100)
-				await ctx.send('Bạn đã đi ăn xin và nhận được {} Ticoin'.format(ranbeg))
-				cashdata[id] += ranbeg
-				self.savecash()
-			elif choibeg == "many":
-				begem = Embed(title='HẢO THẬT ĐẤY!')
-				begem.add_field(name='- - - - - - - - - -',value='Bạn đi ăn xin và gặp chủ bot và nhận được 1000 Ticoin!Cơ hội gặp là 10%,bạn rất may mắn đấy :D',inline=False)
-				await ctx.send('Hảo hán!', embed=begem)
-				cashdata[id] += 1000
-				self.savecash()
-			else:
-				await ctx.send('Đỉnh cao của sự xui xẻo đây roài! Bạn đi ăn xin và thu về tay trắng :/')
+			await ctx.send('Đỉnh cao của sự xui xẻo đây roài! Bạn đi ăn xin và thu về tay trắng :/')
 
-	@commands.command(aliases=["chơi bài","cards"])
+	@commands.command(aliases=["chơi_bài","cards"])
 	async def choibai(self,ctx,tiencuoc=None):
+		id = ctx.author.id
+		bal = await func.get_balance(id)
 		if tiencuoc == "all":
-			if 10000 > cashdata[str(ctx.author.id)]:
-				tiencuoc = cashdata[str(ctx.author.id)]
+			if 10000 > bal:
+				tiencuoc = bal
 			else:
 				tiencuoc = 10000
-		if tiencuoc == None:
+		if tiencuoc is None:
 			tiencuoc = 1
-		id = str(ctx.author.id)
 		try:
 			tiencuoc = int(tiencuoc)
 		except:
 			await ctx.send("Bạn phải nhập một số tự nhiên hoặc 'all'" )
 			return
-		if id not in cashdata:
-			await ctx.send("Bạn chưa mở tài khoản :/ ")
-		elif tiencuoc > int(cashdata[id]):
+		if tiencuoc >= bal:
 			await ctx.send("Bạn làm gì có nhiều tiền như thế :v")
-		elif tiencuoc < 100:
+		elif tiencuoc <= 1:
 			await ctx.send("Cược ít quá,chơi lớn hơn đi :)")
-		elif tiencuoc > 10000:
+		elif tiencuoc >= 10000:
 			await ctx.send("Úi giồi ôi,cược nhiều quá sao tui trả nổi :/")
 		else:
 			me = []
@@ -212,7 +170,7 @@ class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 				return user == ctx.author and str(reaction.emoji) in ["👊","❌"]
 			reaction,user = await self.bot.wait_for("reaction_add",check=check)
 			if str(reaction.emoji) == "👊":
-				if int(tiencuoc) * 2 > cashdata[id]:
+				if int(tiencuoc) * 2 > bal:
 					await ctx.send("Rất tiếc...Bạn không đủ Ticoin để cược x2 ")
 				else:
 					tiencuoc = int(tiencuoc) * 2
@@ -223,16 +181,14 @@ class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 				embed1.add_field(name=f"Đối thủ:{sumd}",value=f"{dealer[0]},{dealer[1]},{dealer[2]}",inline=False)
 				embed1.add_field(name=f"Bạn:{summ}", value=f"{me[0]},{me[1]},{me[2]}", inline=False)
 				embed1.set_footer(text='Bạn đã thua trận đấu này')
-				cashdata[id] -= tiencuoc
-				self.savecash()
+				await func.update_balance(id, int(bal - tiencuoc))
 			elif summ > sumd:
 				embed1 = Embed(title="Nếu bạn tự tin,hãy cược x2 :Đ",color=Color.green())
 				embed1.set_author(name=f"{ctx.author} đã cược {tiencuoc} Ticoin để cờ bạc!",icon_url=ctx.author.avatar)
 				embed1.add_field(name=f"Đối thủ:{sumd}",value=f"{dealer[0]},{dealer[1]},{dealer[2]}")
 				embed1.add_field(name=f"Bạn:{summ}", value=f"{me[0]},{me[1]},{me[2]}", inline=False)
 				embed1.set_footer(text='Bạn đã thắng trận đấu này')
-				cashdata[id] += tiencuoc
-				self.savecash()
+				await func.update_balance(id,int(bal + tiencuoc))
 			elif summ == sumd:
 				embed1 = Embed(title="Nếu bạn tự tin,hãy cược x2 :Đ")
 				embed1.set_author(name=f"{ctx.author} đã cược {tiencuoc} Ticoin để cờ bạc!",icon_url=ctx.author.avatar)

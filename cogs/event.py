@@ -9,7 +9,7 @@ from nextcord.ext.commands import Cog
 event = Cog.listener
 from func import readjson
 import aiosqlite
-
+ 
 
 class Event(commands.Cog):
 	def __init__(self,bot:commands.Bot):
@@ -59,34 +59,7 @@ class Event(commands.Cog):
 				text = trans.translate(r,dest="vi")
 				await ctx.channel.send(text.text)
 				
-	@event()
-	async def on_voice_state_update(self, member, before, after):
-		if member == self.bot.user:
-			if member.voice:
-				if not member.voice.self_mute or not member.voice.mute:
-					voice_client = after.channel.guild.voice_client
-					if voice_client:
-						channelid = voice_client.channel.id
-						await voice_client.main_ws.voice_state(after.channel.guild.id,channelid,self_mute=True)
-				
-		if not member == self.bot.user:
-			return
-		elif before.channel is None:
-			voice = after.channel.guild.voice_client
-			time = 0
-			while True:
-				await sleep(1)
-				time = time + 1
-				if voice.is_playing() and not voice.is_paused():
-					time = 0
-				if time == 600:
-					await voice.disconnect()
-				if not voice.is_connected():
-					break
-				memberlist = after.channel.members
-				memberlist.remove(self.bot.user)
-				if memberlist is None:
-					await voice.disconnect()
+
 
 	@event()
 	async def on_command(self,ctx):

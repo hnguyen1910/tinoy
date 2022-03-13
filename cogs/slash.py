@@ -51,9 +51,10 @@ class Slash(commands.Cog):
 		sve.set_footer(text=f"Yêu cầu bởi {ctx.user}",icon_url=ctx.user.display_avatar)
 		await ctx.send(embed=sve)
 
-	@slash_command(name="roles",force_global=True)
+	@slash_command(name="roles")
 	async def roles(self,inter):
 		pass
+
 	@roles.subcommand(name="all",description="Hiển thị tất cả các role của server ")
 	async def role_all(self,ctx:Interaction):
 		roles = []

@@ -22,7 +22,7 @@ import src
 async def get_balance(user_id):
 	async with aiosqlite.connect("databases/economy.sqlite") as db:
 		async with db.cursor() as cs:
-			await cs.execute("SELECT count FROM economy WHERE user = ?",(user_id,))
+			await cs.execute("SELECT money_count FROM economy WHERE user_id = ?",(user_id,))
 			data = await cs.fetchone()
 			if data:
 				return int(data[0])
@@ -34,25 +34,25 @@ async def get_balance(user_id):
 async def create_new_account(user_id):
 	async with aiosqlite.connect("databases/economy.sqlite") as db:
 		async with db.cursor() as cs:
-			await cs.execute("SELECT count FROM economy WHERE user = ? ",(user_id,))
+			await cs.execute("SELECT money_count FROM economy WHERE user_id = ? ",(user_id,))
 			data = await cs.fetchone()
 			if data:
 				return
 			else:
-				await cs.execute("INSERT INTO economy (user,count) VALUES (?,?)",(user_id,0,))
+				await cs.execute("INSERT INTO economy (user_id,money_count) VALUES (?,?)",(user_id,0,))
 		await db.commit()
 
 		
 async def update_balance(user_id,new_amount):
 	async with aiosqlite.connect("databases/economy.sqlite") as db:
 		async with db.cursor() as cursor:
-			await cursor.execute("SELECT count FROM economy WHERE user = ?",(user_id,))
+			await cursor.execute("SELECT money_count FROM economy WHERE user_id = ?",(user_id,))
 			data = await cursor.fetchone()
 			if data:
-				await cursor.execute("UPDATE economy SET count = ? WHERE user = ?",(new_amount,user_id,))
+				await cursor.execute("UPDATE economy SET money_count = ? WHERE user_id = ?",(new_amount,user_id,))
 			else:
 				await create_new_account(user_id)
-				await cursor.execute("UPDATE economy SET count = ? WHERE user = ?",(new_amount,user_id,))
+				await cursor.execute("UPDATE economy SET money_count = ? WHERE user_id = ?",(new_amount,user_id,))
 		await db.commit()
 
 async def new_table(name,value):

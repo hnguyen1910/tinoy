@@ -407,5 +407,39 @@ class Voice(commands.Cog):
 			if ctx.voice_client.channel != ctx.author.voice.channel:
 				raise commands.CommandError('Bot đang ở trong một kênh đàm thoại khác rồi')
 
+	@commands.Cog.listener()
+	async def on_voice_state_update(self, member, before, after):
+
+		if not member == self.bot.user:
+			return
+		memberlist = after.channel.members
+		memberlist.remove(self.bot.user)
+		if memberlist is None:
+			bot_voice = self.bot_voices[member.guild.id]
+			if not bot_voice:
+				await after.channel.disconnect()
+				return
+			bot_voice.songs.clear()
+			if bot_voice.is_playing:
+				bot_voice.voice.stop()
+			await bot_voice.stop()
+			del self.bot_voices[member.guild.id]
+		if before.channel is None:
+			voice = after.channel.guild.voice_client
+			time = 0
+			while True:
+				await asyncio.sleep(1)
+				time = time + 1
+				if voice.is_playing() and not voice.is_paused():
+					time = 0
+				if time == 600:
+					await voice.disconnect()
+				if not voice.is_connected():
+					break
+				memberlist = after.channel.members
+				memberlist.remove(self.bot.user)
+				if memberlist is None:
+					await voice.disconnect()
+
 def setup(bot):
 	bot.add_cog(Voice(bot))

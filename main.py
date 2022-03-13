@@ -92,13 +92,13 @@ async def reload_cogs(ctx):
 def not_everyone(ctx):
     return not any(m in ctx.message.content for m in ["@here", "@everyone"])
 
-async def web():
+async def check_web(bot):
 	import aiohttp
 	async with aiohttp.ClientSession() as cs:
 		async with cs.get("https://tinoy.tins.ml/") as r:
 			if r.status != 200:
 				em = nextcord.Embed(title="WEBSITE GET ERROR",description=f"Status code: {r.status}\nReason:{r.reason}",timestamp=nextcord.utils.utcnow())
-			await bot.ipc_client.request("send_logs",embed=em)
+			await bot.get_channel(924299120225681438).send(em)
 
 cashdata = {}
 
@@ -252,12 +252,15 @@ async def purge_error(ctx, error):
 
 #MAIN COMMAND!!!
 import requests
+import sys
+import errors
 
 def check_ratelimit():
 	r = requests.head(url="https://discord.com/api/v1")
 	try:
 
 		cons.canhbao(f"Rồi xong! Bị rate limit rồi,thử lại sau{int(r.headers['Retry-After']) / 60} phút nhá")
+		raise errors.MustStop("Tự động out do ratelimit")
 
 	except:
 		print("Còn hên,chưa bị rate limit :D")
@@ -1199,6 +1202,7 @@ def invite_me():
 import threading
 def run():
 	flask_app.run(host="0.0.0.0",port=8080,threaded=True)
+	asyncio.run(check_web)
 
 
 if __name__ == "__main__":

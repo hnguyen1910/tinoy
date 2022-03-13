@@ -369,7 +369,7 @@ requests = ">=2.22.0"
 
 [[package]]
 name = "itsdangerous"
-version = "2.1.0"
+version = "2.1.1"
 description = "Safely pass data to untrusted environments and back."
 category = "main"
 optional = false
@@ -420,6 +420,17 @@ aiohttp = ">=3.8.0,<4.0.0"
 docs = ["sphinx (==4.0.2)", "sphinxcontrib_trio (==1.1.2)", "sphinxcontrib-websupport"]
 speed = ["orjson (>=3.5.4)", "aiodns (>=1.1)", "brotli", "cchardet"]
 voice = ["PyNaCl (>=1.3.0,<1.5)"]
+
+[[package]]
+name = "nextcord-ext-activities"
+version = "2022.2.26"
+description = "An nextcord extension that helps you to launch activities on Discord."
+category = "main"
+optional = false
+python-versions = "*"
+
+[package.dependencies]
+nextcord = "*"
 
 [[package]]
 name = "nextcord-ext-ipc"
@@ -732,7 +743,7 @@ python-versions = "*"
 [metadata]
 lock-version = "1.1"
 python-versions = "^3.8"
-content-hash = "30a0eb13d60f94dfde9decef3232805cc7f0b06ae097888c91c158695f6f4efc"
+content-hash = "77977cb5d50bab6b56a7095ee9b472188e3280fc8622ed289a4783245577fd7a"
 
 [metadata.files]
 aiofiles = [
@@ -1040,8 +1051,8 @@ imagekitio = [
     {file = "imagekitio-2.2.8.tar.gz", hash = "sha256:24d7572144e07e004722455e41a51d8b0db295de450db66fbe9b79f1f70f8923"},
 ]
 itsdangerous = [
-    {file = "itsdangerous-2.1.0-py3-none-any.whl", hash = "sha256:29285842166554469a56d427addc0843914172343784cb909695fdbe90a3e129"},
-    {file = "itsdangerous-2.1.0.tar.gz", hash = "sha256:d848fcb8bc7d507c4546b448574e8a44fc4ea2ba84ebf8d783290d53e81992f5"},
+    {file = "itsdangerous-2.1.1-py3-none-any.whl", hash = "sha256:935642cd4b987cdbee7210080004033af76306757ff8b4c0a506a4b6e06f02cf"},
+    {file = "itsdangerous-2.1.1.tar.gz", hash = "sha256:7b7d3023cd35d9cb0c1fd91392f8c95c6fa02c59bf8ad64b8849be3401b95afb"},
 ]
 jinja2 = [
     {file = "Jinja2-3.0.3-py3-none-any.whl", hash = "sha256:077ce6014f7b40d03b47d1f1ca4b0fc8328a692bd284016f806ed0eaca390ad8"},
@@ -1152,6 +1163,9 @@ multidict = [
 ]
 nextcord = [
     {file = "nextcord-2.0.0a9.tar.gz", hash = "sha256:d31431007c340082eeb717fd6aa94b665efbec529d2418af5ee1ecddb5299e80"},
+]
+nextcord-ext-activities = [
+    {file = "nextcord-ext-activities-2022.2.26.tar.gz", hash = "sha256:d3c18108c49a598ea4b5eab4b4a252692533cd8eadb2a63d68c13851b29863e5"},
 ]
 nextcord-ext-ipc = [
     {file = "nextcord-ext-ipc-2.2.1.tar.gz", hash = "sha256:45ca974f96359b88deb1a84e7f346eaccb4fd0e9741139cc8baf2205c6bb7432"},

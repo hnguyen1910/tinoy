@@ -123,7 +123,11 @@ class Tinoy(commands.Bot):
 
 	async def on_ready(self):
 		await self.delete_unknown_application_commands()
-		await func.new_table("economy", "user INTEGER count INTEGER")
+		import aiosqlite
+		async with aiosqlite.connect("databases/economy.sqlite") as db:
+			async with db.cursor() as cs:
+				await cs.execute("CREATE TABLE IF NOT EXISTS economy (user_id INTEGER,money_count INTEGER)")
+			await db.commit()
 		await func.new_table("prefixes","prefix TEXT,guild INTEGER")
 		self.guild_count =await self.ipc_client.request("get_guild_count")
 		self.user_count =  await self.ipc_client.request("get_user_count")

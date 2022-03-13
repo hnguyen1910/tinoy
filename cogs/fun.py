@@ -5,7 +5,7 @@ import requests
 import datetime
 import json
 import os
-from nextcord.ext import commands,tasks
+from nextcord.ext import commands,activities
 from nextcord import Member,Embed,Color,File
 from asyncio import sleep
 from cogs.event import event
@@ -14,6 +14,11 @@ import aiohttp
 from PIL import Image,ImageFont,ImageDraw
 import textwrap
 from test import Act
+
+class JoinButton(nextcord.ui.View):
+	def __init__(self,link:str):
+		super().__init__()
+		self.add_item(nextcord.ui.Button(label="Vào game",style=nextcord.ButtonStyle.link,emoji="➕",url=link))
 
 class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 	def __init__(self,bot:commands.Bot):
@@ -244,6 +249,60 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 	@dog.command(name="pic")
 	async def dog_pic(self,ctx):
 		pass
+
+	@commands.group(name="playvc")
+	async def play_in_vc(self,ctx):
+		if ctx.invoked_subcommand is None:
+			await ctx.send_help(ctx.command)
+
+	@play_in_vc.command(name="youtube")
+	async def act_ytb(self,ctx,channel:nextcord.VoiceChannel=None):
+		if channel is None:
+			if not ctx.author.voice or not ctx.author.voice.channel:
+				await ctx.send("Vui lòng vào một kênh voice hoặc tag một kênh voice nào đó để tạo game")
+				return
+			else:
+				channel = ctx.author.voice.channel
+		try:
+			inv_link = await channel.create_activity_invite(activities.Activity.youtube)
+			
+		except Exception as e:
+			await ctx.send(e)
+			return
+		em = Embed(title="UwU!!!!!",description=f"{ctx.author.mention} đã bắt đầu Watch Together")
+		em.set_thumbnail(url="https://ik.imagekit.io/tcdn/cdn/ytb.jpg?ik-sdk-version=javascript-1.4.3&updatedAt=1647142470778")
+		em.set_author(name=ctx.author,icon_url=ctx.author.avatar.url)
+		em.add_field(name="Cách tham gia?",value="Nhấn vào nút bên dưới! 👇",inline=False)
+		view = nextcord.ui.View(timeout=180)
+		view.add_item(nextcord.ui.Button(label="Vào game",style=nextcord.ButtonStyle.link,url=str(inv_link)))
+		await ctx.send(embed=em,view=view)
+
+	@play_in_vc.command(name="sketch")
+	async def act_sketch(self,ctx,channel:nextcord.VoiceChannel=None):
+		if channel is None:
+			if not ctx.author.voice or not ctx.author.voice.channel:
+				await ctx.send("Vui lòng vào một kênh voice hoặc tag một kênh voice nào đó để tạo game")
+				return
+			else:
+				channel = ctx.author.voice.channel
+		try:
+			inv_link = await channel.create_activity_invite(activities.Activity.sketch)
+		except Exception as e:
+			await ctx.send(e)
+			return
+		em = Embed(title="UwU!!!!!",description=f"{ctx.author.mention} đã bắt đầu Sketch Heads")
+		em.set_thumbnail(url="https://ik.imagekit.io/tcdn/cdn/sketch.png?ik-sdk-version=javascript-1.4.3&updatedAt=1647144533238")
+		em.set_author(name=ctx.author,icon_url=ctx.author.avatar.url)
+		em.add_field(name="Cách tham gia?",value="Nhấn vào nút bên dưới! 👇",inline=False)
+		view = nextcord.ui.View(timeout=180)
+		view.add_item(nextcord.ui.Button(label="Vào game",style=nextcord.ButtonStyle.link,url=str(inv_link)))
+		await ctx.send(embed=em,view=view)
+
+		
+				
+		
+			
+
 
 
 		

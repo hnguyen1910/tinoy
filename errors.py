@@ -39,3 +39,6 @@ class LowPermission(ContextError):
 
 class MissingPermission(LowPermission):
 	pass
+
+class MustStop(Exception):
+	pass
