@@ -14,11 +14,25 @@ import aiohttp
 from PIL import Image,ImageFont,ImageDraw
 import textwrap
 from test import Act
+async def mobile_check(ctx):
+	return True
 
-class JoinButton(nextcord.ui.View):
-	def __init__(self,link:str):
+class DABtn(nextcord.ui.View):
+	def __init__(self,embed:Embed):
 		super().__init__()
-		self.add_item(nextcord.ui.Button(label="Vào game",style=nextcord.ButtonStyle.link,emoji="➕",url=link))
+		self.embed = embed
+
+	@nextcord.ui.button(label="Avatar máy chủ",style=nextcord.ButtonStyle.secondary,emoji="📁")
+	async def callback(self,button,interaction):
+		if button.label == "Avatar máy chủ":
+			self.embed.set_image(url=self.embed.user.display_avatar.url)
+			await interaction.message.edit(embed=self.embed)
+			button.label = "Avatar cá nhân"
+		else:
+			button.label = "Avatar máy chủ"
+			self.embed.set_image(url=self.embed.user.avatar.url)
+			await interaction.message.edit(embed=self.embed)
+
 
 class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 	def __init__(self,bot:commands.Bot):
@@ -29,6 +43,8 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 	def cog_unload(self):
 		self.bot.loop.create_task(self.session.close())
 
+	def cog_check(self,ctx):
+		return True
 
 		
 	@commands.command(aliases=['love'],description="Hai bạn có yêu nhau không?? ❤️")
@@ -63,10 +79,10 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 			await message.edit(embed=loveem)
 				
 	@commands.command(aliases=['random', 'rd'])
-	async def randomn(ctx, num1: int):
-		if num1 is None:
-			num1 = 6
-		await ctx.send('**Yay yay yay,số may mắn của bạn là** ' +str(random.randint(0, num1 + 1)))
+	async def randomn(self,ctx, num: int):
+		if num is None:
+			num = 6
+		await ctx.send('**Yay yay yay,số may mắn của bạn là** ' +str(random.randint(0, num + 1)))
 			
 	@commands.command(aliases=['howgay', 'gay', 'gr', 'bd', 'bede'])
 	async def gayrate(self,ctx, member: nextcord.Member = None):
@@ -215,9 +231,25 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 				
 	@commands.command(aliases=['av', 'ava'])
 	async def avatar(self,ctx, user:nextcord.User = None):
-		member = await commands.MemberConverter.convert(ctx,user.ì)
-		if member: pass
-		else: pass
+		if user is None:
+			user = ctx.author
+		in_guild = True
+		try:
+			if type(user) != nextcord.Member:
+				member = await commands.MemberConverter.convert(ctx,user)
+		except Exception as e:
+			in_guild = False
+			raise e
+		if in_guild:
+			name = f"{member.display_name}({member.name})" if member.display_name != member.name else member.name
+			em = Embed(timestamp=nextcord.utils.utcnow())
+			em.set_author(name=f"Avatar của {name}")
+			em.set_image(url=member.avatar.url)
+			em.user = member
+			await ctx.send(embed=em,view=DABtn(em))
+
+			
+		else:await ctx.send("Rơi vào trường hợp 2")
 		await ctx.send("Đang thử nghiệm lệnh...")
 
 	@commands.group()
@@ -248,9 +280,19 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 
 	@dog.command(name="pic")
 	async def dog_pic(self,ctx):
-		pass
+		async with aiohttp.ClientSession() as cs:
+			key = os.getenv("dog_api_key")
+			header = {"x-api-key":key}
+			param = {"size":"full","format":"json"}
+			async with cs.get("https://api.thedogapi.com/v1/images/search",headers=header,params=param) as r:
+				j = await r.json()
+				em = Embed(title="Một chú chó cho bạn đây!",timestamp=datetime.datetime.utcnow())
+				em.set_image(url=j[0]["url"])
+				await ctx.send(embed=em)
 
 	@commands.group(name="playvc")
+	@commands.guild_only()
+	@commands.check(mobile_check)
 	async def play_in_vc(self,ctx):
 		if ctx.invoked_subcommand is None:
 			await ctx.send_help(ctx.command)
@@ -271,6 +313,7 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 			return
 		em = Embed(title="UwU!!!!!",description=f"{ctx.author.mention} đã bắt đầu Watch Together")
 		em.set_thumbnail(url="https://ik.imagekit.io/tcdn/cdn/ytb.jpg?ik-sdk-version=javascript-1.4.3&updatedAt=1647142470778")
+		em.set_footer(text="Lưu ý: Có thể chức năng này sẽ không thể hoạt động trên điện thoại")
 		em.set_author(name=ctx.author,icon_url=ctx.author.avatar.url)
 		em.add_field(name="Cách tham gia?",value="Nhấn vào nút bên dưới! 👇",inline=False)
 		view = nextcord.ui.View(timeout=180)
@@ -290,22 +333,44 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 		except Exception as e:
 			await ctx.send(e)
 			return
+
 		em = Embed(title="UwU!!!!!",description=f"{ctx.author.mention} đã bắt đầu Sketch Heads")
 		em.set_thumbnail(url="https://ik.imagekit.io/tcdn/cdn/sketch.png?ik-sdk-version=javascript-1.4.3&updatedAt=1647144533238")
 		em.set_author(name=ctx.author,icon_url=ctx.author.avatar.url)
 		em.add_field(name="Cách tham gia?",value="Nhấn vào nút bên dưới! 👇",inline=False)
+		em.set_footer(text="Lưu ý: Có thể chức năng này sẽ không thể hoạt động trên điện thoại")
 		view = nextcord.ui.View(timeout=180)
 		view.add_item(nextcord.ui.Button(label="Vào game",style=nextcord.ButtonStyle.link,url=str(inv_link)))
 		await ctx.send(embed=em,view=view)
 
-		
-				
-		
-			
+	@play_in_vc.command(name="")
+	async def act_sketch(self,ctx,channel:nextcord.VoiceChannel=None):
+		if channel is None:
+			if not ctx.author.voice or not ctx.author.voice.channel:
+				await ctx.send("Vui lòng vào một kênh voice hoặc tag một kênh voice nào đó để tạo game")
+				return
+			else:
+				channel = ctx.author.voice.channel
+		try:
+			inv_link = await channel.create_activity_invite(activities.Activity.sketch)
+		except Exception as e:
+			await ctx.send(e)
+			return
 
+		em = Embed(title="UwU!!!!!",description=f"{ctx.author.mention} đã bắt đầu Sketch Heads")
+		em.set_thumbnail(url="https://ik.imagekit.io/tcdn/cdn/sketch.png?ik-sdk-version=javascript-1.4.3&updatedAt=1647144533238")
+		em.set_author(name=ctx.author,icon_url=ctx.author.avatar.url)
+		em.add_field(name="Cách tham gia?",value="Nhấn vào nút bên dưới! 👇",inline=False)
+		em.set_footer(text="Lưu ý: Có thể chức năng này sẽ không thể hoạt động trên điện thoại")
+		view = nextcord.ui.View(timeout=180)
+		view.add_item(nextcord.ui.Button(label="Vào game",style=nextcord.ButtonStyle.link,url=str(inv_link)))
+		await ctx.send(embed=em,view=view)
+	
+	@commands.group()
+	async def cat(self,ctx):
+		if ctx.invoked_subcommand is None:
+			await ctx.send_help(ctx.command)
 
-
-		
 
 def setup(bot):
 	bot.add_cog(Fun(bot))

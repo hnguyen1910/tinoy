@@ -12,6 +12,7 @@ import aiosqlite
 dotenv.load_dotenv()
 pf = os.getenv("prefix")
 import aiohttp
+from typing import Union
 
 class Error(Exception):
 	def __init__(self):
@@ -207,4 +208,31 @@ async def get_prefix(guild_id):
 						pass
 
 
-						
+def viet_letter_to_eng_letter(letter:[str,list]):
+	"""
+	[WORKING ON ]
+	Đang hỗ trợ âm a
+
+	Yêu cầu:
+	letter (Union[str,list]):Chữ cần chuyển
+	"""
+	getter = {"á":"a","à":"a","ạ":"a","ả":"a","ã":"a","ă":"a","ắ":"a","ằ":"a","ẳ":"a","ẵ":"a","ặ":"a","â":"a","ấ":"a","ầ":"a","ẩ":"a","ẫ":"a","ậ":"a","đ":"d","è":"e","é":"e","ẻ":"e","ẽ":"e","ẹ":"e","ê":"e","ế":"e","ề":"e","ể":"e","ễ":"e","ệ":"e","í":"i","ì":"i","ị":"i","ỉ":"i","ĩ":"i","ó":"o","ò":"o","ỏ":"o","õ":"o","ọ":"o","ồ":"o","ố":"o","ổ":"o","ỗ":"o","ọ":"o","ơ":"o","ô":"o","ớ":"o","ờ":"o","ở":"o","ợ":"o","ỡ":"o","ú":"u"}
+	if isinstance(letter,str):
+		pass
+
+			
+class ModalTest(nextcord.ui.Modal):
+	def __init__(self):
+		super().__init__(title="Test modal")
+		self.add_item(nextcord.ui.TextInput(label="Nhập bất cứ thứ gì vì đây chỉ là test",required=True))
+
+	async def callback(self,inter):
+		str_ = ""
+		value = tuple(map(lambda item:item.value,self.children))
+		for item in value:
+			str_ += item
+		await inter.send(f"Bạn đã nhập {str_}")
+
+
+		
+	

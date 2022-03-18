@@ -114,7 +114,6 @@ class Tinoy(commands.Bot):
 	@tasks.loop(hours=1)
 	async def bot_update(self):
 		self.ipc.update_endpoints()
-		await self.delete_unknown_application_commands()
 
 	@change_status.before_loop
 	@bot_update.before_loop

@@ -4,7 +4,8 @@ import dotenv
 import logging
 import json
 from func import readjson
-from quart import Quart,redirect,url_for,render_template,request,g,session
+import quart
+from quart import redirect,url_for,render_template,request
 from multiprocessing import Process
 from quart_discord import DiscordOAuth2Session,Unauthorized,requires_authorization
 from nextcord.ext import ipc
@@ -18,7 +19,7 @@ import flask
 dotenv.load_dotenv()
 
 ipc_client = bot.ipc_client
-app = Quart(__name__)
+app = quart.Quart(__name__)
 app.secret_key = b"tinoy"
 os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "true"
 
@@ -29,17 +30,8 @@ app.config["DISCORD_BOT_TOKEN"] = os.getenv("Token")
 
 discord = DiscordOAuth2Session(app)
 
-class User:
-	def __init__(self,id,username,password):
-		self.id = id
-		self.username = username
-		self.password = password
 
-	def __repr__(self):
-		return f"<User:{self.username}>"
 
-users = []
-users.append(User(id=1,username="admin",password="e16bdl0u"))
 
 @app.template_filter("up")
 async def up_case(value):
@@ -162,42 +154,6 @@ async def manage_guild(guild_id):
 		return redirect(f"https://discord.com/api/oauth2/authorize?client_id=906191476113961071&permissions=8&guild_id={guild_id}&redirect_uri=https%3A%2F%2Ftinoy.tins.ml%2Fcallback%2F&response_type=code&scope=bot%20applications.commands")
 	return await render_template("server.html",guildname=guild["name"],guild=guild,user=user)
 	
-@app.before_request
-async def check_user():
-	g.user = None
-	if 'user_id' in session:
-		user = [x for x in users if x.id == session['user_id']][0]
-		g.user = user
-	return
-        
-
-@app.route('/admin/login/', methods=['GET', 'POST'])
-async def admin_login():
-	if request.method == 'POST':
-		session.pop('user_id', None)
-		username = (await request.form)['username']
-		password = (await request.form)['password']
-		user = [x for x in users if x.username == username][0]
-		if user and user.password == password:
-			session['user_id'] = user.id
-			return redirect(url_for('admin_page'))
-		return await render_template('admin_login.html',error="Bạn đã nhập sai username hoặc password")
-	return await render_template('admin_login.html')
-
-@app.route('/admin/')
-async def admin_page():
-    if not g.user:
-        return redirect(url_for('admin_login'),g=g)
-
-    return await render_template('admin.html')
-
-@app.route("/admin/logout")
-async def admin_logout():
-	session.pop("user_id",None)
-	return redirect(url_for("admin_page"))
-
-
-
 @app.errorhandler(400)
 async def _400(e):
 	return """

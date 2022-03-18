@@ -19,7 +19,7 @@ colorama = "^0.4.4"
 google = "^3.0.0"
 PyNaCl = "^1.4.0"
 async-timeout = "^4.0.2"
-nextcord = "^2.0.0-alpha.6"
+nextcord = {git = "https://github.com/nextcord/nextcord.git"}
 aiohttp = "^3.8.1"
 humanfriendly = "^10.0"
 googletrans = "3.1.0a0"

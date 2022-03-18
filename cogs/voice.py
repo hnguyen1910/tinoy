@@ -9,10 +9,17 @@ import random
 from async_timeout import timeout
 from gtts import gTTS
 from nextcord import SlashOption
+from nextcord.ext import application_checks
 
 FFMPEG_OPTIONS = {'before_options': '-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 5','options': '-vn',}
 for_test = ([int(guild_id) for guild_id in os.getenv("test_ids").split(",")] if os.getenv("test_ids",None) else nextcord.utils.MISSING)
 
+async def check_slash(self,ctx):
+	if not ctx.user.voice or not ctx.user.voice.channel:
+		await ctx.send('Bạn chưa kết nối vào kênh đàm thoại nào cả.')
+	if ctx.guild.voice_client:
+		if ctx.guild.voice_client.channel != ctx.user.voice.channel:
+			await ctx.send('Bot đang ở trong một kênh đàm thoại khác')
 
 def get_file():
 		a_list = []
@@ -296,11 +303,11 @@ class Voice(commands.Cog):
 		await ctx.send("Đã dừng và dọn danh sách đài")
 		await bot_voice.stop()
 		del self.bot_voices[ctx.guild.id]
+
 	@nextcord.slash_command(name="join",description="Vào kênh của bạn")
+	@application_checks.application_command_before_invoke(check_slash)
 	async def join_slash(self,inter):
 		bot_voice = self.get_bot_voice(inter)
-		if await self.check_before(inter) is False:
-			return
 		if not bot_voice.voice:
 			bot_voice.voice = await inter.user.voice.channel.connect()
 			await inter.send(f"Đã vào kênh #{inter.user.voice.channel}")
@@ -338,9 +345,8 @@ class Voice(commands.Cog):
 				await inter.send("Đã thêm lượt bầu,hiện tại lượt bầu là {}/3".format(len(bot_voice.skip_voices)))
 				
 	@nextcord.slash_command(name="tts",description="Chuyển văn bản thành lời nói")
+	@application_checks.application_command_before_invoke(check_slash)
 	async def tts_slash(self,inter:nextcord.Interaction,text:str):
-		if await self.check_before(inter) is False:
-			return
 		bot_voice = self.get_bot_voice(inter)
 		authorid = inter.user.id
 		if not bot_voice.voice:
@@ -368,10 +374,8 @@ class Voice(commands.Cog):
 
 			
 	@nextcord.slash_command(name="playaudio",description="Phát một trong những file âm thanh có sẵn")
+	@application_checks.application_command_before_invoke(check_slash)
 	async def playaudio_slash(self,inter:nextcord.Interaction,audioname:str=SlashOption(name="file",description="Chọn file để bật",choices=get_file(),required=True)):
-		check = await self.check_before(inter)
-		if check is False:
-			return
 		bot_voice = self.get_bot_voice(inter)
 		if not bot_voice.voice:
 			bot_voice.voice = await inter.user.voice.channel.connect()
@@ -387,15 +391,6 @@ class Voice(commands.Cog):
 				await inter.send(f"Đang phát {file[:-4]}")
 
 			
-	async def check_before(self,ctx):
-		if not ctx.user.voice or not ctx.user.voice.channel:
-			await ctx.send('Bạn chưa kết nối vào kênh đàm thoại nào cả.')
-			return False
-		if ctx.guild.voice_client:
-			if ctx.guild.voice_client.channel != ctx.user.voice.channel:
-				await ctx.send('Bot đang ở trong một kênh đàm thoại khác')
-				return False
-		return True
 				
 	@join.before_invoke
 	@playaudio.before_invoke

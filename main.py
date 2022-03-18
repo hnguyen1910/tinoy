@@ -2,7 +2,7 @@ import os
 import json
 import logging
 import random
-import uuid
+import logging
 import asyncio
 import nextcord as discord
 import nextcord
@@ -34,6 +34,7 @@ savecash = Economy.savecash
 import aiosqlite
 
 load_dotenv()
+
 
 pf = os.getenv('prefix')
 Token = str(os.getenv('Token'))
@@ -158,7 +159,7 @@ from psutil import virtual_memory as ram
 @bot.command()
 async def infobot(ctx):
 	app = await bot.application_info()
-	inbot =Embed(title='Một số thông tin về bot',color=Color.red(),description=f"**Owner**: [{app.owner}](https://discordapp.com/users/{app.owner.id})")
+	inbot =Embed(title='Một số thông tin về bot',color=Color.red(),description=f"**Owner**: [{app.owner}](https://discordapp.com/users/{app.owner.id})\n\n```Nextcord: {nextcord.__version__}\nBuild: {sys.version}```")
 	inbot.set_author(name=bot.user,icon_url=bot.user.avatar)
 	inbot.add_field(name="Phiên bản Bot",value=bot.version,inline=False)
 	inbot.add_field(name='Tên của bot',value='{0.user}'.format(bot),inline=False)
@@ -1024,7 +1025,7 @@ async def text2emo(ctx, *, text):
             }
             emoji.append(f":{num.get(i)}:")
         elif i.isalpha():
-            emoji.append(f":regional_indicator_{i}:")
+            emoji.append(f":regional_indicator_{i}: ")
         else:
             emoji.append(i)
     await ctx.send("".join(emoji))
@@ -1166,6 +1167,12 @@ for filename in os.listdir('./cogs'):
 				print(f"Đã có lỗi xảy ra | {e}")
 				ans = input("Bạn có muốn raise lỗi? ")
 				if str(ans.lower()) == "y":
+					try:
+						for filename in os.listdir('./cogs'):
+							if filename.endswith('.py'):
+								bot.unload_extension(f"cogs.{filename[:-3]}")
+					except:
+						pass
 					raise e 
 				else:
 					pass
@@ -1201,19 +1208,11 @@ def invite_me():
 
 import threading
 def run():
-	flask_app.run(host="0.0.0.0",port=8080,threaded=True)
+	flask_app.run(host="0.0.0.0",port=8080)
 	asyncio.run(check_web)
-
 
 if __name__ == "__main__":
 	bot.version = "0.1.1"
 	threading.Thread(target=run).start()
-	try:
-		import dashboard
-		dashboard.run(bot)
-	except Exception as e:
-		import sys
-		open("log/quart_error.log","w").write(str(sys.exc_info()) or "import error")
-
 	bot.ipc.start()
 	bot.run(Token,reconnect=True)

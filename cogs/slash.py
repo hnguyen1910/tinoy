@@ -3,6 +3,7 @@ import os
 from nextcord.ext import commands
 from nextcord import slash_command,SlashOption,Interaction,user_command,VerificationLevel,Status,VoiceChannel,TextChannel,Embed,Color
 from dotenv import load_dotenv
+from func import ModalTest
 
 load_dotenv()
 
@@ -91,6 +92,9 @@ class Slash(commands.Cog):
 	async def hidden(self,inter:Interaction):
 		await inter.send("ÓwÒ Bạn đã tìm ra lệnh hidden của bot vì tin nhắn này chỉ có bạn thấy thôi :D",ephemeral=True)
 
+	@slash_command(guild_ids=for_test)
+	async def modal(self,inter:Interaction):
+		await inter.response.send_modal(ModalTest())
 
 
 

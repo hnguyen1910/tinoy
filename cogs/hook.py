@@ -25,7 +25,7 @@ class Hook(commands.Cog,command_attrs=dict(hidden=True)):
 	@commands.command()
 	async def send(self,ctx,hookurl,*,content):
 		await ctx.message.delete()
-		await func.webhook_send(hookurl,content)
+		await func.webhook_send(hookurl, content)
 
 def setup(bot):
 	bot.add_cog(Hook(bot))

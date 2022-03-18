@@ -202,27 +202,46 @@ class Utils(commands.Cog):
 		else:
 			raise error
 
+	@commands.command(aliases=["uploademo","emoadd2","makeemo","createemo","taoemo"])
+	async def lamemoji(self,ctx,*,name):
+		name.replace(" ","_")
+		if ctx.message.attachments:
+			
+			value = BytesIO(await ctx.message.attachments[0].read()).getvalue()
+			
+			try:
+				emoji = await ctx.guild.create_custom_emoji(name=name,image=value)
+			except Exception as e:
+				await ctx.send(f"Đã có lỗi xảy ra | {e}")
+				raise e
+				return
+			await ctx.send(f"Emoji đã được tạo! Nó đây : {emoji}")
+			return
+		else:
+			await ctx.send("Và vâng,tôi hình như không thấy tệp hình ảnh bạn đã gửi.1 là bạn đúng,2 là mình đúng.")
+
 	@commands.command(aliases=["stealemo","cuopemoji","cuopemo","emoadd"])
 	async def stealemoji(self,ctx,url,*,name):
+		name.replace(" ","_")
+
 		guild = ctx.guild
 		async with ClientSession() as cs:
 			async with cs.get(url) as r:
 				try:
 					convert = BytesIO(await r.read())
 					evalue = convert.getvalue()
-					if r.status == 200:
+					if r.status in range(200,299):
 						try:
 							emoji = await guild.create_custom_emoji(name=name,image=evalue)
 							await ctx.send(f"👍 | Đã thêm emoji thành công!Nó đây: {emoji}")
 						except Exception as e:
-							return await ctx.send(f"Hình như emoji của server đã đầy rồi :/ \nLỗi nè:{e}")
+							print(e)
+							return await ctx.send(f"Một lỗi đã xảy ra !\nLỗi nè:{e}")
 						await cs.close()
 					else:
 						await ctx.send("Không thể xử lý link :/")				
 				except nextcord.HTTPException as e:
 						await ctx.send(f"Link này bị gì ấy | {e}")
-
-
 
 
 def setup(bot):
