@@ -14,7 +14,7 @@ from nextcord.ext import application_checks
 FFMPEG_OPTIONS = {'before_options': '-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 5','options': '-vn',}
 for_test = ([int(guild_id) for guild_id in os.getenv("test_ids").split(",")] if os.getenv("test_ids",None) else nextcord.utils.MISSING)
 
-async def check_slash(self,ctx):
+async def check_slash(ctx):
 	if not ctx.user.voice or not ctx.user.voice.channel:
 		await ctx.send('Bạn chưa kết nối vào kênh đàm thoại nào cả.')
 	if ctx.guild.voice_client:
@@ -46,12 +46,12 @@ class Source(nextcord.PCMVolumeTransformer):
 	def create_random_source(cls,ctx):
 		import os
 		file = random.choice(os.listdir("audio/"))
-		source = nextcord.FFmpegPCMAudio(f"audio/{file}")
+		source = nextcord.FFmpegPCMAudio(f"audio/{file}",**FFMPEG_OPTIONS)
 		return cls(ctx,source)
 
 	@classmethod
 	def create_source_from_file(cls,ctx,file_path):
-		source = nextcord.FFmpegPCMAudio(file_path)
+		source = nextcord.FFmpegPCMAudio(file_path,**FFMPEG_OPTIONS)
 		return cls(ctx,source)
 
 class Song:

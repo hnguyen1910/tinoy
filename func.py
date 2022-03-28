@@ -12,7 +12,7 @@ import aiosqlite
 dotenv.load_dotenv()
 pf = os.getenv("prefix")
 import aiohttp
-from typing import Union
+from typing import Union,Literal
 
 class Error(Exception):
 	def __init__(self):
@@ -20,7 +20,7 @@ class Error(Exception):
 
 import src
 
-async def get_balance(user_id):
+async def get_balance(user_id) -> int:
 	async with aiosqlite.connect("databases/economy.sqlite") as db:
 		async with db.cursor() as cs:
 			await cs.execute("SELECT money_count FROM economy WHERE user_id = ?",(user_id,))
@@ -32,7 +32,7 @@ async def get_balance(user_id):
 				return 0
 		await db.commit()
 
-async def create_new_account(user_id):
+async def create_new_account(user_id) -> None:
 	async with aiosqlite.connect("databases/economy.sqlite") as db:
 		async with db.cursor() as cs:
 			await cs.execute("SELECT money_count FROM economy WHERE user_id = ? ",(user_id,))
@@ -44,7 +44,7 @@ async def create_new_account(user_id):
 		await db.commit()
 
 		
-async def update_balance(user_id,new_amount):
+async def update_balance(user_id,new_amount) -> None:
 	async with aiosqlite.connect("databases/economy.sqlite") as db:
 		async with db.cursor() as cursor:
 			await cursor.execute("SELECT money_count FROM economy WHERE user_id = ?",(user_id,))
@@ -233,6 +233,27 @@ class ModalTest(nextcord.ui.Modal):
 			str_ += item
 		await inter.send(f"Bạn đã nhập {str_}")
 
+class kqkbb:
+	win = 1
+	lose = 2
+	tie = 3
 
-		
+def process_kbb(reaction1:str,reaction2:str):
+	if reaction1 == reaction2:
+		return kqkbb.tie
+	elif reaction1 == "✊":
+		if reaction2 == "✌️":
+			return kqkbb.win
+		else:
+			return kqkbb.lose
+	elif reaction1 == "✋":
+		if reaction2 == "✊":
+			return kqkbb.win
+		else:
+			return kqkbb.lose
+	elif reaction1 == "✌️":
+		if reaction2 == "✊":
+			return kqkbb.win
+		else:
+			return kqkbb.lose
 	

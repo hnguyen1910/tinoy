@@ -1,5 +1,6 @@
 import nextcord
 import os
+import datetime
 from nextcord.ext import commands
 from nextcord import slash_command,SlashOption,Interaction,user_command,VerificationLevel,Status,VoiceChannel,TextChannel,Embed,Color
 from dotenv import load_dotenv
@@ -96,7 +97,9 @@ class Slash(commands.Cog):
 	async def modal(self,inter:Interaction):
 		await inter.response.send_modal(ModalTest())
 
-
-
+	@slash_command()
+	async def membercount(self,inter):
+		em = Embed(title="Số người trong máy chủ",description=inter.guild.member_count,timestamp=datetime.datetime.utcnow())
+		await inter.send(embed=em)
 def setup(bot):
 	bot.add_cog(Slash(bot))

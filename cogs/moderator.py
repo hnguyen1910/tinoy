@@ -9,7 +9,7 @@ from datetime import timedelta
 from nextcord.ext.commands import BotMissingPermissions,bot_has_permissions,has_permissions,MissingPermissions
 from nextcord.ext.commands import BucketType as cdtype
 
-class Moderator(commands.Cog):
+class Moderator(commands.Cog,description="Những lệnh dùng để quản lý server"):
 	def __init__(self,bot):
 		self.bot = bot
 

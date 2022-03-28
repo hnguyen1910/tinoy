@@ -28,9 +28,7 @@ from random import randint
 from asyncio import sleep
 from nextcord import ButtonStyle as buttontype
 from dotenv import load_dotenv
-from cogs.economy import Economy
 from func import readjson 
-savecash = Economy.savecash
 import aiosqlite
 
 load_dotenv()
@@ -93,13 +91,7 @@ async def reload_cogs(ctx):
 def not_everyone(ctx):
     return not any(m in ctx.message.content for m in ["@here", "@everyone"])
 
-async def check_web(bot):
-	import aiohttp
-	async with aiohttp.ClientSession() as cs:
-		async with cs.get("https://tinoy.tins.ml/") as r:
-			if r.status != 200:
-				em = nextcord.Embed(title="WEBSITE GET ERROR",description=f"Status code: {r.status}\nReason:{r.reason}",timestamp=nextcord.utils.utcnow())
-			await bot.get_channel(924299120225681438).send(em)
+
 
 cashdata = {}
 
@@ -128,6 +120,32 @@ handler = logging.FileHandler(filename='discord.log',
 handler.setFormatter(
     logging.Formatter('%(asctime)s:%(levelname)s:%(name)s: %(message)s'))
 logger.addHandler(handler)
+
+@bot.event
+async def on_command(ctx):
+		async with aiosqlite.connect("databases/logging.sqlite") as db:
+			async with db.cursor() as cursor:
+				await cursor.execute("SELECT channel FROM logging WHERE guild = ?",(ctx.guild.id,))
+				data = await cursor.fetchone()
+				print(data)
+				if data:
+					channel_id = data[0]
+					channel = bot.get_channel(int(channel_id))
+					logem = Embed(title="Command log:",timestamp=datetime.datetime.utcnow())
+					user = ctx.author
+					channellog = ctx.channel.mention
+					commandname = ctx.command
+					logem.add_field(name="Chi tiết:",value=f"**{user}** đã dùng lệnh **{commandname}** trong kênh {channellog}",inline=False)
+					await channel.send(embed=logem)
+				else:
+					channel = bot.get_channel(924299120225681438)
+					await channel.send("1 lệnh đã được dùng")
+					try:
+						data = await cursor.fetchone()
+					except Exception as e:
+						raise e
+			await db.commit()
+
 
 
 #SELF BOT INFO COMMAND!!!!
@@ -159,7 +177,7 @@ from psutil import virtual_memory as ram
 @bot.command()
 async def infobot(ctx):
 	app = await bot.application_info()
-	inbot =Embed(title='Một số thông tin về bot',color=Color.red(),description=f"**Owner**: [{app.owner}](https://discordapp.com/users/{app.owner.id})\n\n```Nextcord: {nextcord.__version__}\nBuild: {sys.version}```")
+	inbot =Embed(title='Một số thông tin về bot',color=Color.red(),description=f"**Owner**: [{app.owner}](https://discordapp.com/users/{app.owner.id})\n```Nextcord: {nextcord.__version__}\nBuild: {sys.version}```")
 	inbot.set_author(name=bot.user,icon_url=bot.user.avatar)
 	inbot.add_field(name="Phiên bản Bot",value=bot.version,inline=False)
 	inbot.add_field(name='Tên của bot',value='{0.user}'.format(bot),inline=False)
@@ -638,20 +656,7 @@ async def removem_error(ctx, error):
 
 
 
-@bot.command(aliases=['prefix'])
-@has_permissions(kick_members=True)
-async def setprefix(ctx, *, newprefix):
-	async with aiosqlite.connect("databases/prefixes.sqlite") as db:
-		async with db.cursor() as cursor:
-			await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(ctx.guild.id,))
-			data = await cursor.fetchone()
-			if data:
-				await cursor.execute("UPDATE prefixes SET prefix = ? WHERE guild = ?",(newprefix,ctx.guild.id,))
-				await ctx.send('{} là prefix mới của server!'.format(newprefix))
-			else:
-				await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES (?,?)",(newprefix,ctx.guild.id))
-				await ctx.send('{} là prefix mới của server!'.format(newprefix))
-		await db.commit()
+
 
 @bot.command()
 async def daily(ctx):
@@ -1030,43 +1035,6 @@ async def text2emo(ctx, *, text):
             emoji.append(i)
     await ctx.send("".join(emoji))
 
-@bot.event
-async def on_message_delete(ctx):
-    with open("userdata/logchannel.json", "r") as f:
-        logc = json.load(f)
-    if ctx.author.bot is True:
-        return
-    elif str(ctx.guild.id) in logc:
-        logem = Embed(description=ctx.content,
-                      timestamp=ctx.created_at,
-                      color=Color.red())
-        logem.set_author(name="Một tin nhắn đã bị xoá!")
-        logem.set_footer(
-            text=f"Được gửi bởi {ctx.author} trong kênh {ctx.channel}",
-            icon_url=ctx.author.avatar)
-        channelid = int(logc[str(ctx.guild.id)])
-        channel = bot.get_channel(int(channelid))
-        await channel.send(embed=logem)
-
-
-@bot.event
-async def on_message_edit(ctx, now):
-    with open("userdata/logchannel.json", "r") as f:
-        logc = json.load(f)
-    if ctx.author.bot is True:
-        return
-    elif ctx.content == now.content:
-        return
-    elif str(ctx.guild.id) in logc:
-        channelid = int(logc[str(ctx.guild.id)])
-        logchannel = bot.get_channel(channelid)
-        logem = Embed(color=Color.blue())
-        logem.add_field(name="Trước đó:", value=ctx.content, inline=False)
-        logem.add_field(name="Bây giờ:", value=now.content, inline=False)
-        logem.set_author(name="Một tin nhắn đã bị chỉnh sửa!")
-        logem.set_footer(
-            text=f"Được chỉnh sửa bởi {ctx.author} trong kênh {ctx.channel}")
-        await logchannel.send(embed=logem)
 
 
 
@@ -1137,19 +1105,7 @@ async def on_message(message):
 				em.set_author(name=f" {member} đang afk")
 				await message.channel.send(embed=em)
 
-@bot.event
-async def on_command(ctx):
-			with open("userdata/logchannel.json", "r") as f:
-				logdata = json.load(f)
-				if str(ctx.guild.id) in logdata:
-					channel_id = logdata[str(ctx.guild.id)]
-					channel = bot.get_channel(int(channel_id))
-					logem = Embed(title="Command log:",timestamp=datetime.datetime.utcnow())
-					user = ctx.author
-					channellog = ctx.channel.mention
-					commandname = ctx.command
-					logem.add_field(name="Chi tiết:",value=f"**{user}** đã dùng lệnh **{commandname}** trong kênh {channellog}",inline=False)
-					await channel.send(embed=logem)
+
 
 
 
@@ -1176,8 +1132,10 @@ for filename in os.listdir('./cogs'):
 					raise e 
 				else:
 					pass
+
 import flask
-from flask import session
+import datetime
+session = {}
 flask_app = flask.Flask(__name__)
 
 flask_app.secret_key = "tinoy"
@@ -1206,13 +1164,17 @@ def hello():
 def invite_me():
 	return flask.redirect("https://discord.com/oauth2/authorize?client_id=906191476113961071&permissions=8&scope=bot%20applications.commands")
 
-import threading
-def run():
-	flask_app.run(host="0.0.0.0",port=8080)
-	asyncio.run(check_web)
+@flask_app.route("/check-response/")
+def check_res():
+	return "Ok",200
+
+import multiprocessing
+def server_setup():
+	server = multiprocessing.Process(target=flask_app.run,args=("0.0.0.0",8080))
+	return server
 
 if __name__ == "__main__":
 	bot.version = "0.1.1"
-	threading.Thread(target=run).start()
 	bot.ipc.start()
+	server_setup().start()
 	bot.run(Token,reconnect=True)

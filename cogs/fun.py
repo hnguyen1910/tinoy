@@ -5,8 +5,9 @@ import requests
 import datetime
 import json
 import os
+import asyncio
 from nextcord.ext import commands,activities
-from nextcord import Member,Embed,Color,File
+from nextcord import Member,Embed,Color,File,utils
 from asyncio import sleep
 from cogs.event import event
 import func
@@ -14,6 +15,15 @@ import aiohttp
 from PIL import Image,ImageFont,ImageDraw
 import textwrap
 from test import Act
+from func import process_kbb,kqkbb
+from typing import Union
+
+class AVEmbed(Embed):
+	def __init__(self,user,*args,**kwargs):
+		self.user = user
+		super().__init__(*args,**kwargs)
+
+	
 async def mobile_check(ctx):
 	return True
 
@@ -25,12 +35,18 @@ class DABtn(nextcord.ui.View):
 	@nextcord.ui.button(label="Avatar máy chủ",style=nextcord.ButtonStyle.secondary,emoji="📁")
 	async def callback(self,button,interaction):
 		if button.label == "Avatar máy chủ":
-			self.embed.set_image(url=self.embed.user.display_avatar.url)
-			await interaction.message.edit(embed=self.embed)
 			button.label = "Avatar cá nhân"
+			button.emoji = "👥"
+			newtitle = self.embed.author.name.replace("cá nhân","máy chủ")
+			self.embed.author.name = newtitle
+			await interaction.message.edit(embed=self.embed)
+
 		else:
 			button.label = "Avatar máy chủ"
+			button.emoji = "📁"
 			self.embed.set_image(url=self.embed.user.avatar.url)
+			newtitle = self.embed.author.name.replace("máy chủ","cá nhân")
+			self.embed.author.name = newtitle
 			await interaction.message.edit(embed=self.embed)
 
 
@@ -188,17 +204,63 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 		await ctx.send(f"{ctx.author.mention} đã ra **{k}**")
 
 	@keobuabao.command()
-	async def p(self,ctx,player1:Member,player2:Member):
+	async def p(self,ctx:commands.Context,player1:Member,player2:Member):
 		pem = Embed(title="Chọn thứ bạn muốn ra")
 		pem.set_footer(text="✌️:kéo | ✊:búa | ✋:bao")
 		pem.set_author(name=f"Yêu cầu từ server {ctx.guild.name}",icon_url=ctx.guild.icon)
-		def check(reaction,user):
-			return user
-		
+		def check1(reaction,user):
+			return user == player1.user and str(reaction) in ["✌️","✊","✋"]
+		def check2(reaction,user):
+			return user == player2.user and str(reaction) in ["✌️","✊","✋"]
+		overwrite1 = {
+			ctx.guild.default_role: nextcord.PermissionOverwrite(read_messages=False),
+			player1:nextcord.PermissionOverwrite(read_messages=True,add_reactions=True)
+		}
+		overwrite2 = {
+			ctx.guild.default_role: nextcord.PermissionOverwrite(read_messages=False),
+			player2:nextcord.PermissionOverwrite(read_messages=True,add_reactions=True)
+		}
 		try:
 			mes1 = await player1.send(f"{player1.mention}",embed=pem)
 		except:
-			pass
+			cate_channel = utils.get(ctx.guild.categories,name="Tinoy Playground")
+			if cate_channel is None:
+				cate_channel = await ctx.guild.create_category(name="Tinoy Playground")	
+			channel1 = await ctx.guild.create_text_channel(f"{player1.name} kéo búa bao",category=cate_channel,overwrites=overwrite1)
+			mes1 = await channel1.send(f"{player1.mention}",embed=pem)
+			await ctx.send(f"{player1.mention} đã khoá DM nên tôi không gửi tin nhắn được,vui lòng di chuyển qua {channel1.mention} để tiếp tục trò chơi")
+		try:
+			mes2 = await player2.send(f"{player2.mention}",embed=pem)
+		except:
+			cate_channel = utils.get(ctx.guild.categories,name="Tinoy Playground")
+			if cate_channel is None:
+				cate_channel = await ctx.guild.create_category(name="Tinoy Playground")	
+			channel2 = await ctx.guild.create_text_channel(f"{player2.name} kéo búa bao",category=cate_channel,overwrites=overwrite2)
+			mes2 = await channel2.send(f"{player2.mention}",embed=pem)
+			await ctx.send(f"{player2.mention} đã khoá DM nên tôi không gửi tin nhắn được,vui lòng di chuyển qua {channel2.mention} để tiếp tục trò chơi")
+		await mes1.add_reaction("✌️")
+		await mes1.add_reaction("✊")
+		await mes1.add_reaction("✋")
+		await mes2.add_reaction("✌️")
+		await mes2.add_reaction("✊")
+		await mes2.add_reaction("✋")
+		try:
+			reaction1 = await self.bot.wait_for("reaction_add",check=check1,timeout=180)
+			reaction2 = await self.bot.wait_for("reaction_add",check=check2,timeout=180)
+		except asyncio.TimeoutError:
+			await ctx.send(f"Hết giờ! Một trong hai người chơi hoặc cả hai người chơi đã không phản hồi trong 180 giây nên người kia thắng hoặc cả hai đều thua")
+			return
+		kq = process_kbb(str(reaction1),str(reaction2))
+		if kq == kqkbb.win:
+			await ctx.send(f"{player1} thắng")
+		elif kq == kqkbb.lose:
+				await ctx.send(f"{player2} thắng")
+		elif kq == kqkbb.tie:
+			await ctx.send(f"{player1} và {player2} hoà")
+		if channel1 is not None:
+			await channel1.delete()
+		if channel2 is not None:
+			await channel2.delete()
 
 	@commands.command()
 	async def choose(self,ctx,soluong,*,choices:str):
@@ -230,27 +292,17 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 		await ctx.send(embed=embed)
 				
 	@commands.command(aliases=['av', 'ava'])
-	async def avatar(self,ctx, user:nextcord.User = None):
+	async def avatar(self,ctx, user:nextcord.Member = None):
 		if user is None:
 			user = ctx.author
-		in_guild = True
-		try:
-			if type(user) != nextcord.Member:
-				member = await commands.MemberConverter.convert(ctx,user)
-		except Exception as e:
-			in_guild = False
-			raise e
-		if in_guild:
-			name = f"{member.display_name}({member.name})" if member.display_name != member.name else member.name
-			em = Embed(timestamp=nextcord.utils.utcnow())
-			em.set_author(name=f"Avatar của {name}")
-			em.set_image(url=member.avatar.url)
-			em.user = member
-			await ctx.send(embed=em,view=DABtn(em))
+		name = f"{user.display_name}({user.name})" if user.display_name != user.name else user.name
+		em = AVEmbed(user=user,timestamp=nextcord.utils.utcnow())
+		em.set_author(name=f"Avatar của {name} - (Avatar cá nhân)")		
+		em.set_image(url=user.avatar.url)		
+		await ctx.send(embed=em,view=DABtn(em))
+		
 
-			
-		else:await ctx.send("Rơi vào trường hợp 2")
-		await ctx.send("Đang thử nghiệm lệnh...")
+		
 
 	@commands.group()
 	async def dog(self,ctx):
@@ -343,34 +395,24 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 		view.add_item(nextcord.ui.Button(label="Vào game",style=nextcord.ButtonStyle.link,url=str(inv_link)))
 		await ctx.send(embed=em,view=view)
 
-	@play_in_vc.command(name="")
-	async def act_sketch(self,ctx,channel:nextcord.VoiceChannel=None):
-		if channel is None:
-			if not ctx.author.voice or not ctx.author.voice.channel:
-				await ctx.send("Vui lòng vào một kênh voice hoặc tag một kênh voice nào đó để tạo game")
-				return
-			else:
-				channel = ctx.author.voice.channel
-		try:
-			inv_link = await channel.create_activity_invite(activities.Activity.sketch)
-		except Exception as e:
-			await ctx.send(e)
-			return
 
-		em = Embed(title="UwU!!!!!",description=f"{ctx.author.mention} đã bắt đầu Sketch Heads")
-		em.set_thumbnail(url="https://ik.imagekit.io/tcdn/cdn/sketch.png?ik-sdk-version=javascript-1.4.3&updatedAt=1647144533238")
-		em.set_author(name=ctx.author,icon_url=ctx.author.avatar.url)
-		em.add_field(name="Cách tham gia?",value="Nhấn vào nút bên dưới! 👇",inline=False)
-		em.set_footer(text="Lưu ý: Có thể chức năng này sẽ không thể hoạt động trên điện thoại")
-		view = nextcord.ui.View(timeout=180)
-		view.add_item(nextcord.ui.Button(label="Vào game",style=nextcord.ButtonStyle.link,url=str(inv_link)))
-		await ctx.send(embed=em,view=view)
 	
 	@commands.group()
 	async def cat(self,ctx):
 		if ctx.invoked_subcommand is None:
 			await ctx.send_help(ctx.command)
 
+	@cat.command(name="pic")
+	async def cat_pic(self,ctx):
+		async with aiohttp.ClientSession() as cs:
+			key = os.getenv("cat_api_key")
+			header = {"x-api-key":key}
+			param = {"size":"full","format":"json"}
+			async with cs.get("https://api.thecatapi.com/v1/images/search",headers=header,params=param) as r:
+				j = await r.json()
+				em = Embed(title="Một cô mèo cho bạn đây!",timestamp=datetime.datetime.utcnow())
+				em.set_image(url=j[0]["url"])
+				await ctx.send(embed=em)
 
 def setup(bot):
 	bot.add_cog(Fun(bot))

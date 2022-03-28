@@ -55,10 +55,6 @@ class IpcRoutes(commands.Cog):
 		guild_data = dict(name=guild.name,id=guild.id,prefix=prefix)
 		return guild_data
 
-	@ipc.server.route()
-	async def send_logs(self,**kwargs):
-		channel = self.bot.get_channel(924299120225681438)
-		await channel.send(kwargs)
 
 def setup(bot):
 	bot.add_cog(IpcRoutes(bot))

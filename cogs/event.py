@@ -1,6 +1,7 @@
 import json
 import requests
 import nextcord
+import datetime
 from googletrans import Translator
 from nextcord import Embed,Color
 from nextcord.ext import commands
@@ -17,13 +18,16 @@ class Event(commands.Cog):
 
 	@commands.Cog.listener()
 	async def on_guild_channel_delete(self,channel):
-		logchannelid = readjson("userdata/logchannel.json")
-		if str(channel.guild.id) in logchannelid:
-			logem = Embed(description=f"Tên kênh: {channel.name}\nID: {channel.id}",color=Color.red())
-			logem.set_author(name="Một kênh đã bị xoá!",icon_url=channel.guild.icon)
-			logchannelid2 = int(logchannelid[str(channel.guild.id)])
-			logchannel = self.bot.get_channel(logchannelid2)
-			await logchannel.send(embed=logem)
+		async with aiosqlite.connect("databases/logging.sqlite") as db:
+			async with db.cursor() as cs:
+				await cs.execute("SELECT channel FROM logging WHERE guild = ?",(channel.guild.id,))
+				data = await cs.fetchone()
+				if data:
+					logchannelid = data[0]
+					logem = Embed(description=f"Tên kênh: {channel.name}\nID: {channel.id}",color=Color.red())
+					logem.set_author(name="Một kênh đã bị xoá!",icon_url=channel.guild.icon)
+					logchannel = self.bot.get_channel(logchannelid)
+					await logchannel.send(embed=logem)
 			
 	@event()
 	async def on_command_error(self,ctx, error):
@@ -86,6 +90,47 @@ class Event(commands.Cog):
 			async with db.cursor() as cursor:
 				await cursor.execute("DELETE FROM prefixes WHERE guild = ?",(guild.id,))
 			await db.commit()
-	
+			
+	@event()
+	async def on_message_delete(self,ctx):
+		if ctx.author.bot is True:
+			return
+		async with aiosqlite.connect("databases/logging.sqlite") as db:
+			async with db.cursor() as cs:
+				await cs.execute("SELECT channel FROM logging WHERE guild = ?",(ctx.guild.id,))
+				data = await cs.fetchone()
+				if data:
+					channelid = data[0]
+					logem = Embed(description=ctx.content,timestamp=ctx.created_at,color=Color.red())
+					logem.set_author(name="Một tin nhắn đã bị xoá!")
+					logem.set_footer(text=f"Được gửi bởi {ctx.author} trong kênh {ctx.channel}",icon_url=ctx.author.avatar)
+					channel = self.bot.get_channel(int(channelid))
+					await channel.send(embed=logem)
+			await db.commit()
+		
+	@event()
+	async def on_message_edit(self,ctx, now):
+		if ctx.author.bot is True:
+			return
+		elif ctx.content == now.content:
+			return
+		async with aiosqlite.connect("databases/logging.sqlite") as db:
+			async with db.cursor() as cs:
+				await cs.execute("SELECT channel FROM logging WHERE guild = ?",(now.guild.id,))
+				data = await cs.fetchone()
+				if data:
+					channelid = data[0]
+					logchannel = self.bot.get_channel(channelid)
+					logem = Embed(color=Color.blue())
+					logem.add_field(name="Trước đó:", value=ctx.content, inline=False)
+					logem.add_field(name="Bây giờ:", value=now.content, inline=False)
+					logem.set_author(name="Một tin nhắn đã bị chỉnh sửa!")
+					logem.set_footer(text=f"Được chỉnh sửa bởi {ctx.author} trong kênh {ctx.channel}")
+					await logchannel.send(embed=logem)
+			await db.commit()
+			
+
+		
+
 def setup(bot):
 	bot.add_cog(Event(bot))

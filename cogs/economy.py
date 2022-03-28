@@ -19,7 +19,8 @@ class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 	def savecash():
 		return
 		
-	@commands.command(aliases=['money', 'cash', 'balance', 'tien'],description="Xem ví tiền của bản thân hoặc người khác")
+	@commands.command(aliases=['money', 'cash', 'balance', 'tien'],help="Xem ví tiền của bản thân hoặc người khác")
+	@commands.cooldown(1,5,commands.BucketType.user)
 	async def bal(self,ctx, mem: nextcord.Member = None):
 		if mem == None:
 			id = ctx.author.id
@@ -30,7 +31,8 @@ class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 			bal = await func.get_balance(id)
 			await ctx.send('💵 || **{}** đang có **{} Ticoin** trong tài khoản '.format(mem.name, bal))
 
-	@commands.command(aliases=['chuyentien', 'give'],description="Chuyển Ticoin cho người khác")
+	@commands.command(aliases=['chuyentien', 'give'],help="Chuyển Ticoin cho người khác")
+	@commands.cooldown(1,5,commands.BucketType.user)
 	async def transfer(self,ctx, other: nextcord.Member, amounts: int):
 		this = ctx.author.id
 		that = other.id
@@ -46,7 +48,7 @@ class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 			
 
 
-	@commands.command(aliases=['lamviec', 'dilam', 'lv', 'dl', 'kiemtien', 'kt'],description="Làm việc chăm chỉ để có Ticoin")
+	@commands.command(aliases=['lamviec', 'dilam', 'lv', 'dl', 'kiemtien', 'kt'],help="Làm việc chăm chỉ để có Ticoin")
 	@commands.cooldown(1, 10, commands.BucketType.user)
 	async def work(self,ctx):
 		id = ctx.author.id
@@ -57,7 +59,7 @@ class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 		await ctx.send('Bạn đã {} {} Ticoin'.format(ranwork, ranmoney))
 		await func.update_balance(id,int(mybal + ranmoney))
 			
-	@commands.command(aliases=['anxin', 'ax'],description="Không làm mà đòi có ăn thì đi ăn xin đi :))")
+	@commands.command(aliases=['anxin', 'ax'],help="Không làm mà đòi có ăn thì đi ăn xin đi :))")
 	@commands.cooldown(1, 10, commands.BucketType.user)
 	async def beg(self,ctx):
 		id = ctx.author.id
@@ -80,8 +82,9 @@ class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 		else:
 			await ctx.send('Đỉnh cao của sự xui xẻo đây roài! Bạn đi ăn xin và thu về tay trắng :/')
 
-	@commands.command(aliases=["chơi_bài","cards"])
-	async def choibai(self,ctx,tiencuoc=None):
+	@commands.command(aliases=["gamble","bc"],help="Muốn làm giàu nhanh? Hãy cờ bạc (:")
+	@commands.cooldown(1,5,commands.BucketType.user)
+	async def baicao(self,ctx,tiencuoc=None):
 		id = ctx.author.id
 		bal = await func.get_balance(id)
 		if tiencuoc == "all":
@@ -90,13 +93,13 @@ class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 			else:
 				tiencuoc = 10000
 		if tiencuoc is None:
-			tiencuoc = 1
+			tiencuoc = 100
 		try:
 			tiencuoc = int(tiencuoc)
 		except:
 			await ctx.send("Bạn phải nhập một số tự nhiên hoặc 'all'" )
 			return
-		if tiencuoc >= bal:
+		if tiencuoc > bal:
 			await ctx.send("Bạn làm gì có nhiều tiền như thế :v")
 		elif tiencuoc <= 1:
 			await ctx.send("Cược ít quá,chơi lớn hơn đi :)")
@@ -197,7 +200,7 @@ class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 				embed1.set_footer(text="Trận đấu này kết quả là HOÀ")
 			await msg.edit(embed=embed1)
 				
-	@choibai.error
+	@baicao.error
 	async def cb_error(self,ctx,error):
 		if isinstance(error,commands.MissingRequiredArgument):
 			await ctx.send("Bạn đang ghi thiếu một thử gì đó (: (tiền cược)")
@@ -206,3 +209,4 @@ class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 
 def setup(bot):
 	bot.add_cog(Economy(bot))
+
