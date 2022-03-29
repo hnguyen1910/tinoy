@@ -11,6 +11,12 @@ from func import in_math,convert
 from io import BytesIO
 from aiohttp import ClientSession
 
+class Giveaway:
+	def __init__(self,ctx,end:bool,winner_count:int=1):
+		self.ended = end
+		self.channel = ctx.channel
+		self.win_count = winner_count
+		self._ctx = ctx
 
 class Utils(commands.Cog,description="Những lệnh công cụ"):
 	def __init__(self,bot):
@@ -65,10 +71,10 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		rolese = Embed(title=f"Các vai trò của server({len(ctx.guild.roles)} vai trò) ",description=stry)
 		await ctx.send(embed=rolese)
 			
-	@commands.group()
+	@commands.group(name="template")
 	async def backup(self,ctx):
 		if ctx.invoked_subcommand is None:
-			pass
+			await ctx.send_help(ctx.command)
 
 	@backup.command()
 	async def create(self,ctx):
@@ -433,7 +439,24 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 				await message.edit(embed=msgembed)
 				em = Embed(description=f"[Link tới tin nhắn]({link})")
 				await ctx.send(f"Người thắng mới là: {winner}",embed=em)
-		
 
+	@commands.command()
+	async def langlist(self,ctx):
+		str_of_lang = ""
+		for i in range(len(googletrans.LANGUAGES) + 1):
+			dict_lang = googletrans.LANGUAGES
+			code = list(dict_lang.keys())[i - 1]
+			lang = list(dict_lang.values())[i - 1]
+			str_of_lang += f"{code}: {lang}\n"
+		str_of_lang.replace("zu: zulu","",1)
+		em = Embed(title="Các ngôn ngữ hiện đang hỗ trợ",description=str_of_lang)
+		await ctx.send(embed=em)
+
+	@commands.command(aliases=["nhandien","dt"])
+	async def detect(self,ctx,*,text):
+		detector = googletrans.Translator()
+		kq = detector.detect(text)
+		lang = googletrans.LANGUAGES.get(kq.lang)
+		await ctx.send(f"Đã nhận dạng được ngôn ngữ: {kq.lang}({lang})")
 def setup(bot):
 	bot.add_cog(Utils(bot))
