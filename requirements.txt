@@ -97,7 +97,7 @@ pipreqs-amasad==0.4.10
 pkginfo==1.7.1
 platformdirs==2.3.0
 pluggy==0.13.1
-poetry==1.1.6
+poetry==1.1.9
 poetry-core==1.0.4
 priority @ file:///home/runner/.cache/pypoetry/artifacts/cb/37/cd/49a77ef854581b551d1ec73bacd1b9c7ef31d98a37ad4b8499f16a9d0d/priority-2.0.0-py3-none-any.whl
 protobuf==3.17.3
