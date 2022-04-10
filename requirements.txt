@@ -82,7 +82,7 @@ nextcord @ file:///home/runner/.cache/pypoetry/artifacts/64/95/05/06c8cb8a6dd3e7
 nextcord-ext-activities @ file:///home/runner/.cache/pypoetry/artifacts/e2/c0/78/9e03a24a7179f00ba5667c0ecc629c20eeaac16fc8176c3fd7ec86f476/nextcord-ext-activities-2022.3.14.tar.gz
 nextcord-ext-ipc @ file:///home/runner/.cache/pypoetry/artifacts/be/c2/ad/6d1fcdd8a59f0de23fd7ba8d0003d02247fb30418167acb792d2c4943e/nextcord_ext_ipc-2.2.1-py3-none-any.whl
 nextcord-ext-menus @ file:///home/runner/.cache/pypoetry/artifacts/12/f4/70/3a57962316b9d7f8d4f5cb1e878e34ec3cf9fbcae7d79f34417b5cea39/nextcord_ext_menus-1.5.2-py3-none-any.whl
-nltk==3.6.2
+nltk==3.6.6
 numpy==1.21.2
 oauthlib @ file:///home/runner/.cache/pypoetry/artifacts/43/bc/3b/1a36adc390b3467c0225e7a3916302237d10f6277ce9186bfb214a88ea/oauthlib-3.2.0-py3-none-any.whl
 opt-einsum==3.3.0
