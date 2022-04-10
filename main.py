@@ -1,5 +1,6 @@
 import os
 import json
+#import dashboard
 import logging
 import random
 import logging
@@ -8,10 +9,11 @@ import nextcord as discord
 import nextcord
 import contextlib
 import datetime
+import topgg
 import youtube_dl
 import inspect
 from nextcord.ext import commands,ipc,tasks,menus
-from nextcord.ext.commands import has_permissions, has_role, command, MissingPermissions, MissingRole, MissingRequiredArgument
+from nextcord.ext.commands import has_permissions, has_role,  MissingPermissions, MissingRole, MissingRequiredArgument
 from coolerconsole import Console as cons
 from googlesearch import search
 from nextcord import Member, Color
@@ -121,30 +123,6 @@ handler.setFormatter(
     logging.Formatter('%(asctime)s:%(levelname)s:%(name)s: %(message)s'))
 logger.addHandler(handler)
 
-@bot.event
-async def on_command(ctx):
-		async with aiosqlite.connect("databases/logging.sqlite") as db:
-			async with db.cursor() as cursor:
-				await cursor.execute("SELECT channel FROM logging WHERE guild = ?",(ctx.guild.id,))
-				data = await cursor.fetchone()
-				print(data)
-				if data:
-					channel_id = data[0]
-					channel = bot.get_channel(int(channel_id))
-					logem = Embed(title="Command log:",timestamp=datetime.datetime.utcnow())
-					user = ctx.author
-					channellog = ctx.channel.mention
-					commandname = ctx.command
-					logem.add_field(name="Chi tiết:",value=f"**{user}** đã dùng lệnh **{commandname}** trong kênh {channellog}",inline=False)
-					await channel.send(embed=logem)
-				else:
-					channel = bot.get_channel(924299120225681438)
-					await channel.send("1 lệnh đã được dùng")
-					try:
-						data = await cursor.fetchone()
-					except Exception as e:
-						raise e
-			await db.commit()
 
 
 
@@ -153,13 +131,8 @@ async def on_command(ctx):
 async def invite(ctx):
     invembed = Embed(
         description=
-        'Link invite của bạn [đây](https://discord.com/oauth2/authorize?client_id=906191476113961071&permissions=8&scope=bot%20applications.commands)',
-        color=Color.random())
-    invembed.add_field(
-        name='Đây là em trai của tui(In BETA)',
-        value=
-        '[Link](https://discord.com/api/oauth2/authorize?client_id=921997808175824966&permissions=8&scope=bot)',
-        inline=False)
+        '<:addbot:959043465663119360> Add bot: [Link](https://discord.com/oauth2/authorize?client_id=906191476113961071&permissions=8&scope=bot%20applications.commands)\n<:topgg:959040942340440084> Top.gg: [Link](https://top.gg/bot/906191476113961071)',
+        color=Color.blue())
     await ctx.send(embed=invembed)
 
 @bot.command(hidden=True)
@@ -239,14 +212,12 @@ async def codebimat(ctx, code: str):
 
 @bot.command(aliases=['speak', 's'])
 async def say(ctx, *, text):
-    if ctx.message.author.id == 834446726445269090:
-        message = ctx.message
-        await message.delete()
-
-        await ctx.send(f"{text}")
-    else:
-        await ctx.reply(
-            'Chỉ có thằng Tins mới sài lệnh này được thôi,nghịch làm gì 🤣')
+	if ctx.author.id == 834446726445269090:
+		message = ctx.message
+		await message.delete()
+		await ctx.send(f"{text}")
+	else:
+		raise commands.CommandNotFound(message=ctx.message)
 
 
 @bot.command(aliases=['delete', 'dm'])
@@ -1134,7 +1105,12 @@ for filename in os.listdir('./cogs'):
 					pass
 
 import flask
-import datetime
+try:
+	import dashboard
+except Exception:
+	with open("error.log","w") as e:
+		import traceback
+		e.write(str(traceback.format_exc()))
 session = {}
 flask_app = flask.Flask(__name__)
 
@@ -1169,12 +1145,34 @@ def check_res():
 	return "Ok",200
 
 import multiprocessing
-def server_setup():
-	server = multiprocessing.Process(target=flask_app.run,args=("0.0.0.0",8080))
-	return server
+async def server_setup(*args,**kwargs):
+	server = multiprocessing.Process(target=flask_app.run,kwargs={"host":"0.0.0.0","port":8080,"threaded":True})
+	return server.start()
+
+import func
+import errors
+
+
+@bot.group(aliases=["ar"])
+async def auto_response(ctx):
+	if ctx.invoked_subcommand is None:
+		await ctx.send_help(ctx.command)
+
+@auto_response.command()
+async def new(ctx,data:str):
+	trigger,response = data.split("|")
+	if not trigger or not response:
+		await ctx.send("Hãy ngăn cách từ và câu trả lời bằng **|**")
+		return
+	try:
+		await func.add_ar(ctx.guild.id,trigger,response)
+	except errors.ExistsTrigger:
+		await ctx.send("Đã có một trigger khác")
+
 
 if __name__ == "__main__":
 	bot.version = "0.1.1"
 	bot.ipc.start()
-	server_setup().start()
+	#dashboard.run(bot)
+	bot.loop.create_task(server_setup(()))
 	bot.run(Token,reconnect=True)

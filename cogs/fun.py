@@ -94,11 +94,11 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 			await sleep(5)
 			await message.edit(embed=loveem)
 				
-	@commands.command(aliases=['random', 'rd'])
-	async def randomn(self,ctx, num: int):
+	@commands.command(name="random",aliases=['rd'])
+	async def _random(self,ctx, num: int):
 		if num is None:
 			num = 6
-		await ctx.send('**Yay yay yay,số may mắn của bạn là** ' +str(random.randint(0, num + 1)))
+		await ctx.send(f'<a:sparkle:958718759403659365> Số ngẫu nhiên của bạn là **{random.randint(0, num)}** <a:sparkle:958718759403659365>')
 			
 	@commands.command(aliases=['howgay', 'gay', 'gr', 'bd', 'bede'])
 	async def gayrate(self,ctx, member: nextcord.Member = None):
@@ -209,9 +209,9 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 		pem.set_footer(text="✌️:kéo | ✊:búa | ✋:bao")
 		pem.set_author(name=f"Yêu cầu từ server {ctx.guild.name}",icon_url=ctx.guild.icon)
 		def check1(reaction,user):
-			return user == player1.user and str(reaction) in ["✌️","✊","✋"]
+			return user == player1 and str(reaction) in ["✌️","✊","✋"]
 		def check2(reaction,user):
-			return user == player2.user and str(reaction) in ["✌️","✊","✋"]
+			return user == player2 and str(reaction) in ["✌️","✊","✋"]
 		overwrite1 = {
 			ctx.guild.default_role: nextcord.PermissionOverwrite(read_messages=False),
 			player1:nextcord.PermissionOverwrite(read_messages=True,add_reactions=True)
@@ -414,5 +414,9 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 				em.set_image(url=j[0]["url"])
 				await ctx.send(embed=em)
 
+
+
+
 def setup(bot):
 	bot.add_cog(Fun(bot))
+

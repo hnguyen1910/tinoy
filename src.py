@@ -5,6 +5,8 @@ import os
 from dotenv import load_dotenv
 import contextlib
 import aiohttp
+import topgg
+import errors
 from nextcord.ext import commands,ipc,tasks
 
 
@@ -13,7 +15,7 @@ load_dotenv()
 def get_owner_commands(bot) -> list:
 	command = ["reload_cogs"]
 	co = []
-	for item in command.items:
+	for item in command:
 		com = bot.get_command(str(item))
 		co.append(com)
 	return co
@@ -64,7 +66,7 @@ class TinoyHelp(commands.HelpCommand):
 	async def send_command_help(self, command):
 		for item in get_owner_commands(self.context.bot):
 			if command == item:
-				return
+				raise commands.CommandNotFound()
 		signature = self.get_command_signature(command) 
 		embed = HelpEmbed(title=signature, description=command.help or "Không có mô tả")
 		if cog := command.cog:
@@ -110,6 +112,9 @@ class Tinoy(commands.Bot):
 		self.ipc = ipc.Server(self,host="0.0.0.0",port=8081,secret_key="tinoy")
 		self.ipc_client = ipc.Client(secret_key="tinoy")
 		self.help_command = TinoyHelp()
+		self.dblclient = topgg.DBLClient(self,os.getenv("DBL_Token"))
+		if self.is_ws_ratelimited():
+			raise errors.RateLimited()
 		
 	@tasks.loop(minutes=10)
 	async def change_status(self):
@@ -145,6 +150,10 @@ class Tinoy(commands.Bot):
 		async with aiosqlite.connect("databases/logging.sqlite") as db:
 			async with db.cursor() as cs:
 				await cs.execute("CREATE TABLE IF NOT EXISTS logging (channel INTEGER,guild INTEGER)")
+			await db.commit()
+		async with aiosqlite.connect("guilds.db") as db:
+			async with db.cursor() as cs:
+				await cs.execute("CREATE TABLE IF NOT EXISTS ar (guild INTEGER,ar_dict TEXT)")
 			await db.commit()
 		self.guild_count =await self.ipc_client.request("get_guild_count")
 		self.user_count =  await self.ipc_client.request("get_user_count")

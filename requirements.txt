@@ -1,0 +1,167 @@
+absl-py==0.13.0
+aiodns @ file:///home/runner/.cache/pypoetry/artifacts/db/7d/8d/bceb689352d64a7f470dd8aed87fe788e0fe2bff783de1a2edcd1baa3b/aiodns-3.0.0-py3-none-any.whl
+aiofiles @ file:///home/runner/.cache/pypoetry/artifacts/44/26/8b/1f34e3b250c4ec7952f3ba92f7cecc24e36ca82c7b45e83f5ec920b53e/aiofiles-0.8.0-py3-none-any.whl
+aiohttp @ file:///home/runner/.cache/pypoetry/artifacts/c6/13/8a/c545942ff86b56fac7a3cad6a04138d11f65649cabd763e07b222a678a/aiohttp-3.8.1-cp38-cp38-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_12_x86_64.manylinux2010_x86_64.whl
+aiosignal @ file:///home/runner/.cache/pypoetry/artifacts/4c/98/1b/ee90d29611d2aaeb4a2b40c1509ca578cccf552d05a53563f4f8bf9bb3/aiosignal-1.2.0-py3-none-any.whl
+aiosqlite @ file:///home/runner/.cache/pypoetry/artifacts/91/5c/94/44e4d0f87a7556bde61ccebada52d3067f492c5fb49cdf78a169336a4b/aiosqlite-0.17.0-py3-none-any.whl
+antlr4-python3-runtime==4.9.2
+astunparse==1.6.3
+Async-OAuthlib @ file:///home/runner/.cache/pypoetry/artifacts/2b/0d/5b/52e034135ef44b994d7ceb22862c1ef41b5d3f5d11f48bf08636220070/Async_OAuthlib-0.0.9-py2.py3-none-any.whl
+async-timeout @ file:///home/runner/.cache/pypoetry/artifacts/31/90/f6/e2df01736b095fcbabf93cf579a4d9b8d7a4a78c4c63fad4d32320b197/async_timeout-4.0.2-py3-none-any.whl
+attrs @ file:///home/runner/.cache/pypoetry/artifacts/9a/27/ab/6895b786f345452394b42c1fdbe863803d0396e675b632c01cb13cad92/attrs-21.4.0-py2.py3-none-any.whl
+audioread @ file:///home/runner/.cache/pypoetry/artifacts/d3/e2/0b/cc0008882993313a4486856fd1c70345191742c0006570ef6a56705395/audioread-2.1.9.tar.gz
+backports.entry-points-selectable==1.1.0
+beautifulsoup4 @ file:///home/runner/.cache/pypoetry/artifacts/6b/d1/6b/d0b3c51ce4f18fb1bd802534ae47547c8cac66e8dd8e35ec5dfa25ec74/beautifulsoup4-4.10.0-py3-none-any.whl
+blinker @ file:///home/runner/.cache/pypoetry/artifacts/ac/c9/9a/af51314a61113d4fce8a348f12d41891ffccec98eedf1df659ded71760/blinker-1.4.tar.gz
+Brotli @ file:///home/runner/.cache/pypoetry/artifacts/45/7f/49/78d9ee720d53fc134160d1ad19bf7b213d28b4c08a783fc93da586a960/Brotli-1.0.9-cp38-cp38-manylinux1_x86_64.whl
+CacheControl==0.12.6
+cachetools @ file:///home/runner/.cache/pypoetry/artifacts/f9/20/3d/b32baed65351f7bfb969d54b511441bab7950a0245cdb6d5bcb2a88dcc/cachetools-5.0.0-py3-none-any.whl
+cachy==0.3.0
+cchardet @ file:///home/runner/.cache/pypoetry/artifacts/6c/0f/ea/fb7dbaaaac5e39918d0139753cfaeab4348e2b4f652e4c43e63e41db21/cchardet-2.1.7-cp38-cp38-manylinux2010_x86_64.whl
+certifi @ file:///home/runner/.cache/pypoetry/artifacts/77/74/3e/daf57610ff13227e3b3f50a78487055f6ac94cc9363abd2463be34c5e9/certifi-2021.10.8-py2.py3-none-any.whl
+cffi @ file:///home/runner/.cache/pypoetry/artifacts/62/c3/29/c16154cce4786b02879598f3745b0a55c96f76bec9c5c8175be8d5cd71/cffi-1.15.0-cp38-cp38-manylinux_2_12_x86_64.manylinux2010_x86_64.whl
+chardet @ file:///home/runner/.cache/pypoetry/artifacts/c2/02/35/0d93b80c730b360c5e3d9bdc1b8d1929dbd784ffa8e3db025c14c045e4/chardet-3.0.4-py2.py3-none-any.whl
+charset-normalizer @ file:///home/runner/.cache/pypoetry/artifacts/ae/14/8e/087a104edb7ec627884755272de815d8ee4fd53b8745fdb12a087dd2e1/charset_normalizer-2.0.12-py3-none-any.whl
+cleo==0.8.1
+click @ file:///home/runner/.cache/pypoetry/artifacts/5e/54/9e/7f723f886268ce978ec5ed640f97e359dc1bf9618fcaea2992d8641cf8/click-8.1.0-py3-none-any.whl
+clikit==0.6.2
+colorama @ file:///home/runner/.cache/pypoetry/artifacts/b0/f3/a3/cf94f06cbe1d286a25116cfe54d5a75cb1c4b54d15b2b1b4fc03a7f657/colorama-0.4.4-py2.py3-none-any.whl
+crashtest==0.3.1
+cryptography==3.4.8
+cs50==7.0.2
+cycler==0.10.0
+debugpy==1.2.1
+discord.py @ file:///home/runner/.cache/pypoetry/artifacts/92/e7/62/4e99960a147fa6a2bef622ca3c386bf8036609e9d386c03b5b57c16eb0/discord.py-0.9.2.zip
+distlib==0.3.2
+docopt==0.6.2
+easy-pil @ file:///home/runner/.cache/pypoetry/artifacts/7c/e1/b0/41857d896beee67967dab32b47d5fbbf2b7cb63c0f0606fb0d6288537b/easy_pil-0.1.5-py3-none-any.whl
+filelock==3.0.12
+Flask==2.0.1
+frozenlist @ file:///home/runner/.cache/pypoetry/artifacts/1a/24/ed/5a356086bb80ccdf095b4f55155f28502d682b95ede64fe098ef5b5270/frozenlist-1.3.0-cp38-cp38-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+funcsigs==1.0.2
+future==0.18.2
+gast==0.3.3
+glfw==2.2.0
+google @ file:///home/runner/.cache/pypoetry/artifacts/ae/67/9a/81778562db7f60d4d23773f06d6ceb54c064ce1bf4c57c5103996dece3/google-3.0.0-py2.py3-none-any.whl
+google-auth==1.35.0
+google-auth-oauthlib==0.4.6
+google-pasta==0.2.0
+googletrans @ file:///home/runner/.cache/pypoetry/artifacts/a7/60/3e/545538756ebf0b0d30270b695f3e61feea38dafb1b8dfb56fadbd1e1c5/googletrans-3.1.0a0.tar.gz
+greenlet==1.1.1
+grpcio==1.40.0
+gTTS @ file:///home/runner/.cache/pypoetry/artifacts/eb/12/5a/af7d0122d620ed9f0038364ee232e31c4f50fd74758f60040e4ee9bab1/gTTS-2.2.4-py3-none-any.whl
+h11 @ file:///home/runner/.cache/pypoetry/artifacts/eb/ba/70/b75b679c2644bc2a0101325cd08621e2d3f99e82f3fd905ef1fe383907/h11-0.9.0-py2.py3-none-any.whl
+h2 @ file:///home/runner/.cache/pypoetry/artifacts/1b/c1/79/2b4c6762bf37191f06237ba81afc518f75938e044ddbf1ecc5236265b8/h2-3.2.0-py2.py3-none-any.whl
+h5py==2.10.0
+hpack @ file:///home/runner/.cache/pypoetry/artifacts/f1/63/d9/bae47627eb5af92ee32e89ac7f89a1f327d5d05337321a707a0bffab6f/hpack-3.0.0-py2.py3-none-any.whl
+hstspreload @ file:///home/runner/.cache/pypoetry/artifacts/3f/b3/60/fe9fd13ced516bddadd6796f1fc6def883d5451ca2c78d74154427bfaf/hstspreload-2021.12.1-py3-none-any.whl
+html5lib==1.1
+httpcore @ file:///home/runner/.cache/pypoetry/artifacts/01/ce/70/e0725244386fe115b213ff8fb48d7d4e14ecc873715af77c77cb7ee7af/httpcore-0.9.1-py3-none-any.whl
+httpx @ file:///home/runner/.cache/pypoetry/artifacts/d2/f7/76/03f6405366bf8dabf0638430a418bd28d697f6b0240a22b3502436d7d9/httpx-0.13.3-py3-none-any.whl
+humanfriendly @ file:///home/runner/.cache/pypoetry/artifacts/c6/d0/8b/0502b610014b091b5c0c004b698b5d530047297665b72d026c0ebf1dec/humanfriendly-10.0-py2.py3-none-any.whl
+hypercorn @ file:///home/runner/.cache/pypoetry/artifacts/fa/da/11/e3d9a9cc2e1a31969ad4f330edb11f7aedae0f7d53a119d441891bc29e/Hypercorn-0.13.2-py3-none-any.whl
+hyperframe @ file:///home/runner/.cache/pypoetry/artifacts/d4/ed/6f/75093d07d3087cd9bb60063d500ffdf577ced54570a566605c68181158/hyperframe-5.2.0-py2.py3-none-any.whl
+idna @ file:///home/runner/.cache/pypoetry/artifacts/9e/f9/03/6066b92d35486e7f0d4f310126e3c60a6619726e43ef98e32e105b5c52/idna-2.10-py2.py3-none-any.whl
+imagekitio @ file:///home/runner/.cache/pypoetry/artifacts/2e/4e/30/4f2d6f0ea816cf42eefe78707dec2fa943a042d561b1edaa6b1f4d08ce/imagekitio-2.2.8-py3-none-any.whl
+importlib-metadata==3.10.1
+itsdangerous @ file:///home/runner/.cache/pypoetry/artifacts/a0/eb/86/3b57c01995c6daad9f3b47aba7edb72501b915276f47ccf22efe74a37e/itsdangerous-2.1.2-py3-none-any.whl
+jedi==0.15.2
+jeepney==0.7.1
+Jinja2 @ file:///home/runner/.cache/pypoetry/artifacts/ab/4d/ab/2015d2f5c2ed2ba07a5cbe0dd8507572dd60a930e4d15d1a4146f50ce5/Jinja2-3.1.1-py3-none-any.whl
+joblib==1.0.1
+Keras-Preprocessing==1.1.2
+keyring==21.8.0
+kiwisolver==1.3.2
+lockfile==0.12.2
+Markdown==3.3.4
+MarkupSafe @ file:///home/runner/.cache/pypoetry/artifacts/a1/b5/ec/98e5013eaa2b18e16d1fbb1d7ebf2b940a2f0442dcb1eb2b7d16c220c4/MarkupSafe-2.1.1-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+matplotlib==3.4.3
+msgpack==1.0.2
+multidict @ file:///home/runner/.cache/pypoetry/artifacts/f5/6f/72/23c8129e53a29d981196789f195c6b9162a585d559c0fd55df96f3453a/multidict-6.0.2-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+nextcord @ file:///home/runner/.cache/pypoetry/artifacts/64/95/05/06c8cb8a6dd3e764f4ca91a665cc64d1e4ac41561ce1bc9ec386d76925/nextcord-2.0.0a10.tar.gz
+nextcord-ext-activities @ file:///home/runner/.cache/pypoetry/artifacts/e2/c0/78/9e03a24a7179f00ba5667c0ecc629c20eeaac16fc8176c3fd7ec86f476/nextcord-ext-activities-2022.3.14.tar.gz
+nextcord-ext-ipc @ file:///home/runner/.cache/pypoetry/artifacts/be/c2/ad/6d1fcdd8a59f0de23fd7ba8d0003d02247fb30418167acb792d2c4943e/nextcord_ext_ipc-2.2.1-py3-none-any.whl
+nextcord-ext-menus @ file:///home/runner/.cache/pypoetry/artifacts/12/f4/70/3a57962316b9d7f8d4f5cb1e878e34ec3cf9fbcae7d79f34417b5cea39/nextcord_ext_menus-1.5.2-py3-none-any.whl
+nltk==3.6.2
+numpy==1.21.2
+oauthlib @ file:///home/runner/.cache/pypoetry/artifacts/43/bc/3b/1a36adc390b3467c0225e7a3916302237d10f6277ce9186bfb214a88ea/oauthlib-3.2.0-py3-none-any.whl
+opt-einsum==3.3.0
+orjson @ file:///home/runner/.cache/pypoetry/artifacts/fd/3d/dd/88c2f06d22583de1255ef5f9e2b79c26d803c1912028a4ed2859b2e733/orjson-3.6.7-cp38-cp38-manylinux_2_24_x86_64.whl
+packaging==20.9
+pafy @ file:///home/runner/.cache/pypoetry/artifacts/eb/ff/7d/aa9c61abc7ab89c10f55900349ce7903132bb6ffec984319a51332015b/pafy-0.5.5-py2.py3-none-any.whl
+parso==0.5.2
+pastel==0.2.1
+pexpect==4.8.0
+Pillow @ file:///home/runner/.cache/pypoetry/artifacts/11/38/24/bb316581065b6cd69f56e311208d53bfa8b3c0f2080f8b94543499e52a/Pillow-8.4.0-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+pipreqs-amasad==0.4.10
+pkginfo==1.7.1
+platformdirs==2.3.0
+pluggy==0.13.1
+poetry==1.1.6
+poetry-core==1.0.4
+priority @ file:///home/runner/.cache/pypoetry/artifacts/cb/37/cd/49a77ef854581b551d1ec73bacd1b9c7ef31d98a37ad4b8499f16a9d0d/priority-2.0.0-py3-none-any.whl
+protobuf==3.17.3
+psutil @ file:///home/runner/.cache/pypoetry/artifacts/55/b7/fb/0622064a7047cd49bd6570366c26fcf40ada5172774ece694e2684004c/psutil-5.9.0-cp38-cp38-manylinux_2_12_x86_64.manylinux2010_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+ptyprocess==0.7.0
+pyasn1==0.4.8
+pyasn1-modules==0.2.8
+pycares @ file:///home/runner/.cache/pypoetry/artifacts/6b/4e/ed/0be4212dfda8442fc7bf07cd36bb48c910bdae1391409f5881f5aacca8/pycares-4.1.2-cp38-cp38-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_12_x86_64.manylinux2010_x86_64.whl
+pycparser @ file:///home/runner/.cache/pypoetry/artifacts/7a/f7/3b/fd50e9d7e1c02d2d2e8631fca716f6b6ffe3742f322e4a170eb3f2f41b/pycparser-2.21-py2.py3-none-any.whl
+pyflakes==2.1.1
+pygame==2.0.1
+PyJWT @ file:///home/runner/.cache/pypoetry/artifacts/7c/13/04/3e4aa78f6ee3ee721315e24346fe7226d1fc7330485447a1ce5d1151c7/PyJWT-2.3.0-py3-none-any.whl
+pylev==1.4.0
+PyNaCl @ file:///home/runner/.cache/pypoetry/artifacts/53/0a/7a/0e0606f4d547c919178f21e9a0bd12cc247d1058bc1d6d2657b372d080/PyNaCl-1.4.0-cp35-abi3-manylinux1_x86_64.whl
+PyOpenGL==3.1.5
+pyparsing==2.4.7
+pyquil==1.9.0
+pysqlite3 @ file:///home/runner/.cache/pypoetry/artifacts/94/aa/bd/98924f88818019847c0092c6c8d536ff0210b6c247fd31f7716825aba8/pysqlite3-0.4.7.tar.gz
+python-dateutil==2.8.2
+python-dotenv @ file:///home/runner/.cache/pypoetry/artifacts/39/c6/39/44401635efa5c70e07ec351be6c1bebaf003e9fe11de23479ef6f6d3f2/python_dotenv-0.19.2-py2.py3-none-any.whl
+python-jsonrpc-server==0.3.2
+python-language-server==0.31.10
+pytz @ file:///home/runner/.cache/pypoetry/artifacts/07/c1/43/6f22a533e7bc5e277f10b4c6033e936ff7bbeb6464e5f27dbfb6c641d7/pytz-2021.3-py2.py3-none-any.whl
+pyxel @ git+https://github.com/amasad/pyxel@8bcc2266b2fbb65f72ad686952de3838971c136e
+quart==0.17.0
+quart-discord-any @ file:///home/runner/.cache/pypoetry/artifacts/3f/54/e0/b04d2d1f63b301fdf88fff0a79d9c42ab4b72cd1a66056ca73e3376974/Quart_Discord_any-2.2.1b3-py3-none-any.whl
+referenceqvm==0.3
+regex==2021.8.28
+replit==3.2.4
+requests @ file:///home/runner/.cache/pypoetry/artifacts/dc/17/bf/8d9779110a13421f6181028974b24800ec70f28bf9b311411e1868b8c7/requests-2.27.1-py2.py3-none-any.whl
+requests-oauthlib==1.3.0
+requests-toolbelt==0.9.1
+rfc3986 @ file:///home/runner/.cache/pypoetry/artifacts/a3/2b/89/b4304fda3d39161ecd93678451b59ed9fb972fec554956b6ba29441782/rfc3986-1.5.0-py2.py3-none-any.whl
+rope==0.18.0
+rsa==4.7.2
+scipy==1.4.1
+SecretStorage==3.3.1
+shellingham==1.4.0
+six==1.16.0
+sniffio @ file:///home/runner/.cache/pypoetry/artifacts/d0/91/b7/e6203dd46faa656f9ddf9a16cfbc3e51a56fa709d69642affedb2e0eff/sniffio-1.2.0-py3-none-any.whl
+sounddevice==0.4.2
+soupsieve @ file:///home/runner/.cache/pypoetry/artifacts/a0/a9/44/7562e86737b98a068db55b064118bd98ca6e46a3fee5b6287606092e33/soupsieve-2.3.1-py3-none-any.whl
+SQLAlchemy==1.4.23
+sqlparse==0.4.2
+tensorboard==2.2.2
+tensorboard-plugin-wit==1.8.0
+tensorflow-cpu @ https://storage.googleapis.com/tensorflow/linux/cpu/tensorflow_cpu-2.2.0-cp38-cp38-manylinux2010_x86_64.whl
+tensorflow-estimator==2.2.0
+termcolor==1.1.0
+toml==0.10.2
+tomlkit==0.7.2
+topggpy @ file:///home/runner/.cache/pypoetry/artifacts/6b/d5/bf/d0ffd8fd22fb0312660a646abea714632f7a95a139480b66f87cdcfc5b/topggpy-1.4.0-py3-none-any.whl
+tqdm==4.62.2
+typing-extensions @ file:///home/runner/.cache/pypoetry/artifacts/d8/15/d9/af7ec814ed6e1c696c44ca3bfff21d29263f6bcf7f23801bddca78b3c7/typing_extensions-4.1.1-py3-none-any.whl
+ujson==1.35
+urllib3 @ file:///home/runner/.cache/pypoetry/artifacts/82/6d/7d/27c3eb08fd57859a15aa9472bf2acde15878f936b4283bae9b2ad55599/urllib3-1.26.9-py2.py3-none-any.whl
+virtualenv==20.7.2
+webencodings==0.5.1
+Werkzeug @ file:///home/runner/.cache/pypoetry/artifacts/ee/9b/2f/cdac9dd153793d3655d65050ebd201eaa4346a7afe93087829b1520b63/Werkzeug-2.1.0-py3-none-any.whl
+wrapt==1.12.1
+ws4py @ file:///home/runner/.cache/pypoetry/artifacts/0d/6f/b5/ce7061709d8765176492fd3475b814dc4d88c54b669f7fd546619d40ff/ws4py-0.5.1.tar.gz
+wsproto @ file:///home/runner/.cache/pypoetry/artifacts/d6/c3/c4/e73da9afb638cc93cd0dcce71388b53953605f106a33ab532caef0c757/wsproto-1.1.0-py3-none-any.whl
+yapf==0.31.0
+yarg==0.1.9
+yarl @ file:///home/runner/.cache/pypoetry/artifacts/2c/83/5a/158749cd44edaa805109a71335543407853e78baad4ccdd4fb58410453/yarl-1.7.2-cp38-cp38-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_12_x86_64.manylinux2010_x86_64.whl
+youtube-dl @ file:///home/runner/.cache/pypoetry/artifacts/1b/76/ac/c0af762f5b5b0ed824434f09ec862de692870b48903592504144a97ec1/youtube_dl-2021.12.17-py2.py3-none-any.whl
+zipp==3.4.1

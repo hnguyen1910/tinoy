@@ -1,4 +1,5 @@
 import nextcord
+import wikipedia
 import os
 import datetime
 from nextcord.ext import commands
@@ -101,5 +102,50 @@ class Slash(commands.Cog):
 	async def membercount(self,inter):
 		em = Embed(title="Số người trong máy chủ",description=inter.guild.member_count,timestamp=datetime.datetime.utcnow())
 		await inter.send(embed=em)
+
+	@slash_command()
+	async def inviteinfo(self,ctx,code_or_link):
+		try:
+			invite = await self.bot.fetch_invite(code_or_link)
+		except nextcord.NotFound:
+			await ctx.send("Link hoặc code không hợp lệ!")
+			return
+		guild = invite.guild
+		channel = invite.channel
+		inviter = invite.inviter
+		canuse = invite.expires_at
+		if canuse is None:
+			canuse = "Không bao giờ"
+		else:
+			canuse = nextcord.utils.format_dt(canuse,style="R")
+		id = invite.id
+		memcount = invite.approximate_member_count
+		memcount2 = invite.approximate_presence_count
+		em = Embed()
+		em.set_author(name=guild.name,icon_url=guild.icon.url)
+		em.set_footer(text=f"ID: {id}")
+		em.add_field(name="Người tạo lời mời",value=inviter,inline=False)
+		em.add_field(name="Kênh được mời tới",value=f"#{channel.name}",inline=False)
+		em.add_field(name="Thành viên trong server",value=f"{memcount2}/{memcount}",inline=False)
+		em.add_field(name="Hết hạn vào lúc",value=f"{canuse}",inline=False)
+		await ctx.send(embed=em)
+		
+	@slash_command(name="wikipedia")
+	async def _wikipedia(self,ctx):
+		pass
+
+	@_wikipedia.subcommand(name="random",description="Chọn ngẫu nhiên một bài viết wiki")
+	async def _random(self,ctx,language:SlashOption()):
+		async with ctx.channel.typing():
+			title = wikipedia.random()
+			content = wikipedia.summary(title,chars=4070)
+			page = wikipedia.page(title)
+			linktitle = title.replace(" ","_")
+			link = f"https://wikipedia.org/wiki/{linktitle}"
+			em = Embed(title=title,description=content + f"\n\nXem tiếp: {link}",timestamp=datetime.datetime.utcnow())
+			if page.images is not None:
+				em.set_image(url=page.images[func.randomer(0,len(page.images)-1)])
+			em.set_author(name=ctx.author,icon_url=ctx.author.avatar.url)
+			await ctx.send(embed=em)
 def setup(bot):
 	bot.add_cog(Slash(bot))

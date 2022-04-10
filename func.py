@@ -1,5 +1,5 @@
 """
-_____Docs_______
+_____Docs_____
 Chứa những function cần thiết
 """
 
@@ -20,7 +20,7 @@ class Error(Exception):
 
 import src
 
-async def get_balance(user_id) -> int:
+async def get_balance(user_id:int) -> int:
 	async with aiosqlite.connect("databases/economy.sqlite") as db:
 		async with db.cursor() as cs:
 			await cs.execute("SELECT money_count FROM economy WHERE user_id = ?",(user_id,))
@@ -32,7 +32,7 @@ async def get_balance(user_id) -> int:
 				return 0
 		await db.commit()
 
-async def create_new_account(user_id) -> None:
+async def create_new_account(user_id:int) -> None:
 	async with aiosqlite.connect("databases/economy.sqlite") as db:
 		async with db.cursor() as cs:
 			await cs.execute("SELECT money_count FROM economy WHERE user_id = ? ",(user_id,))
@@ -40,11 +40,11 @@ async def create_new_account(user_id) -> None:
 			if data:
 				return
 			else:
-				await cs.execute("INSERT INTO economy (user_id,money_count) VALUES (?,?)",(user_id,0,))
+				await cs.execute("INSERT INTO economy (user_id,money_count) VALUES (?,?)",(user_id,100,))
 		await db.commit()
 
 		
-async def update_balance(user_id,new_amount) -> None:
+async def update_balance(user_id:int,new_amount) -> None:
 	async with aiosqlite.connect("databases/economy.sqlite") as db:
 		async with db.cursor() as cursor:
 			await cursor.execute("SELECT money_count FROM economy WHERE user_id = ?",(user_id,))
@@ -256,4 +256,76 @@ def process_kbb(reaction1:str,reaction2:str):
 			return kqkbb.win
 		else:
 			return kqkbb.lose
-	
+
+def randomer(min,max,make_round:bool=True):
+	import time
+	now = str(time.perf_counter())
+	rnd = float(now[::-1][:3:])/1000
+	if make_round:
+		return round(min + rnd*(max-min))
+	else:
+		return min + rnd*(max-min)
+
+import aiosqlite
+import errors
+from typing import Union
+
+async def create_guild_data(id) -> None:
+	async with aiosqlite.connect("guilds.db") as db:
+		async with db.cursor() as cs:
+			await cs.execute("SELECT ar_dict FROM ar WHERE guild = ?",(id,))
+			data = await cs.fetchone()
+			if data:
+				return
+			else:
+				await cs.execute("INSERT INTO ar (guild,ar_dict) VALUES (?,?)",(id,"{}",))
+		await db.commit()
+
+async def add_ar(id,trigger,response):
+	async with aiosqlite.connect("guilds.db") as db:
+		async with db.cursor() as cs:
+			await cs.execute("SELECT ar_dict FROM ar WHERE guild = ?",(id,))
+			data = await cs.fetchone()
+			if data:
+				ar_dict = dict(data[0])
+				if trigger in ar_dict.keys():
+					raise errors.ExistsTrigger()
+				ar_dict[trigger] = response
+				await cs.execute("UPDATE ar SET ar_dict = ? WHERE guild = ?",(ar_dict,id,))
+			else:
+				await create_guild_data(id)
+				ar_dict = dict(data[0])
+				if trigger in ar_dict.keys():
+					raise errors.ExistsTrigger()
+					return
+				ar_dict[trigger] = response
+				await cs.execute("UPDATE ar SET ar_dict = ? WHERE guild = ?",(ar_dict,id,))
+		await db.commit()
+				
+async def get_ar_data(id) -> Union[dict,None]:
+	async with aiosqlite.connect("guilds.db") as db:
+		async with db.cursor() as cs:
+			await cs.execute("SELECT ar_dict FROM ar WHERE guild = ?",(id,))
+			data = await cs.fetchone()
+			if data:
+				return data[0]
+			else:
+				await create_guild_data(id)
+				return None
+				
+async def del_ar(id,trigger):
+	async with aiosqlite.connect("guilds.db") as db:
+		async with db.cursor() as cs:
+			await cs.execute("SELECT ar_dict FROM ar WHERE guild = ?",(id,))
+			data = await cs.fetchone()
+			if data:
+				ar_dict = dict(data[0])
+				if trigger not in ar_dict.keys():
+					raise AttributeError()
+					return
+				del ar_dict[trigger]
+				await cs.execute("UPDATE ar SET ar_dict = ? WHERE guild = ?",(ar_dict,id,))
+			else:
+				await create_guild_data()
+				raise AttributeError()
+

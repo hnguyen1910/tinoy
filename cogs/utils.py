@@ -1,7 +1,10 @@
 import nextcord
+import wikipedia
 import json
 import datetime
 import random
+import func
+from qrcode import QRCode
 from nextcord.ext import commands
 from nextcord import Color,Embed,VerificationLevel,Status,TextChannel,VoiceChannel
 from nextcord.ext.commands import has_permissions,bot_has_permissions
@@ -24,12 +27,19 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		self.ended = {}
 
 	@commands.command(aliases=["infosv","svinfo","infoserver","server"])
-	async def serverinfo(self,ctx:commands.Context):
+	async def serverinfo(self,ctx:commands.Context,guildid:int=None):
+		if guildid is None:
+			guild = ctx.guild
+		if guildid is not None:
+			guild = self.bot.get_guild(guildid)
+			if guild is None:
+				await ctx.send(f"{ctx.author.mention}! Bot không có trong server đó.Đang hiện thông tin của server hiện tại,xin lỗi vì bất tiện này")
+				guild = ctx.guild
 		online_count = 0
 		voice_count = 0
 		text_count = 0
-		boost_count = ctx.guild.premium_subscription_count
-		level_verify = ctx.guild.verification_level
+		boost_count = guild.premium_subscription_count
+		level_verify = guild.verification_level
 		if level_verify == VerificationLevel.low:
 			level_verify = "thấp"
 		elif level_verify == VerificationLevel.none:
@@ -49,20 +59,25 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 			elif type(channel) == VoiceChannel:
 				voice_count += 1
 		sve = Embed(title="ℹ️ Thông tin về server",color=Color.random())
-		sve.set_author(name=ctx.guild.name, icon_url=ctx.guild.icon)
-		sve.set_thumbnail(url=ctx.guild.icon)
-		sve.add_field(name="🆔 ID server",value=ctx.guild.id,inline=False)
-		sve.add_field(name="📅 Được tạo vào:",value=str(nextcord.utils.format_dt(ctx.guild.created_at, style="R")),inline=False)
-		sve.add_field(name=f"👥 Tổng thành viên ({ctx.guild.member_count})",value=f"**{online_count}** Online\n**{boost_count}** nâng cấp (boost)",inline=False)
-		sve.add_field(name=f"#️⃣ Tổng số kênh ({len(ctx.guild.channels)})",value=f"**{text_count}** kênh chat | **{voice_count}** kênh thoại",inline=False)
-		sve.add_field(name=f"🎨 Tổng vai trò ({len(ctx.guild.roles)})", value=f"Nếu muốn xem danh sách các vai trò,dùng lệnh **{ctx.prefix}roles**", inline=False)
-		sve.add_field(name="👑 Sở hữu bởi:",value=f"{ctx.guild.owner.mention}({ctx.guild.owner})",inline=False)
-		sve.add_field(name="🌍 Những thứ khác:",value=f"Tổng số emoji: **{len(ctx.guild.emojis)}**\nCấp độ bảo mật: **{level_verify}**")
+		sve.set_author(name=guild.name, icon_url=guild.icon)
+		sve.set_thumbnail(url=guild.icon)
+		sve.add_field(name="🆔 ID server",value=guild.id,inline=False)
+		sve.add_field(name="📅 Được tạo vào:",value=str(nextcord.utils.format_dt(guild.created_at, style="R")),inline=False)
+		sve.add_field(name=f"👥 Tổng thành viên ({guild.member_count})",value=f"**{online_count}** Online\n**{boost_count}** nâng cấp (boost)",inline=False)
+		sve.add_field(name=f"#️⃣ Tổng số kênh ({len(guild.channels)})",value=f"**{text_count}** kênh chat | **{voice_count}** kênh thoại",inline=False)
+		sve.add_field(name=f"🎨 Tổng vai trò ({len(guild.roles)})", value=f"Nếu muốn xem danh sách các vai trò,dùng lệnh **{ctx.prefix}roles**", inline=False)
+		sve.add_field(name="👑 Sở hữu bởi:",value=f"{guild.owner.mention}({guild.owner})",inline=False)
+		sve.add_field(name="🌍 Những thứ khác:",value=f"Tổng số emoji: **{len(guild.emojis)}**\nCấp độ bảo mật: **{level_verify}**")
 		sve.set_footer(text=f"Yêu cầu bởi {ctx.author}",icon_url=ctx.author.display_avatar)
 		await ctx.send(embed=sve)
 
-	@commands.command()
+	@commands.group()
 	async def roles(self,ctx):
+		if ctx.invoked_subcommand is None:
+			await ctx.send_help(ctx.command)
+
+	@roles.command()
+	async def all(self,ctx):
 		roles = []
 		for role in ctx.guild.roles:
 			roles.append(role.mention)
@@ -70,6 +85,18 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		stry = "\n".join(roles)
 		rolese = Embed(title=f"Các vai trò của server({len(ctx.guild.roles)} vai trò) ",description=stry)
 		await ctx.send(embed=rolese)
+
+	@roles.command()
+	async def find(self,ctx,*,keywords):
+		_l = list()
+		for role in ctx.guild.roles:
+			if keywords in role.name:
+				_l.append(role.mention)
+		_l.reverse()
+		stry = "\n".join(_l) if _l is not None else "Không tìm thấy vai trò nào"
+		rolese = Embed(title=f"Các vai trò đã tìm thấy  ",description=stry)
+		await ctx.send(embed=rolese)
+
 			
 	@commands.group(name="template")
 	async def backup(self,ctx):
@@ -458,5 +485,56 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		kq = detector.detect(text)
 		lang = googletrans.LANGUAGES.get(kq.lang)
 		await ctx.send(f"Đã nhận dạng được ngôn ngữ: {kq.lang}({lang})")
+
+	@commands.command(aliases=list(("invinfo","ivif")),help="Xem thông tin về một link mời discord.gg")
+	async def inviteinfo(self,ctx,code_or_link):
+		try:
+			invite = await self.bot.fetch_invite(code_or_link)
+		except nextcord.NotFound:
+			await ctx.send("Link hoặc code không hợp lệ!")
+			return
+		guild = invite.guild
+		channel = invite.channel
+		inviter = invite.inviter if invite.inviter is not None else "Không xác định"
+		canuse = invite.expires_at
+		if canuse is None:
+			canuse = "Không bao giờ"
+		else:
+			canuse = nextcord.utils.format_dt(canuse,style="R")
+		id = invite.id
+		memcount = invite.approximate_member_count
+		memcount2 = invite.approximate_presence_count
+		em = Embed()
+		em.set_author(name=guild.name,icon_url=guild.icon.url)
+		em.set_footer(text=f"ID: {id}")
+		em.add_field(name="Người tạo lời mời:",value=inviter,inline=False)
+		em.add_field(name="Kênh được mời tới:",value=f"#{channel.name}",inline=False)
+		em.add_field(name="Thành viên trong server:",value=f"{memcount2}/{memcount}",inline=False)
+		em.add_field(name="Hết hạn vào: ",value=f"{canuse}",inline=False)
+		await ctx.send(embed=em)
+
+	@commands.command(help="Rút gọn link bằng api của shorter.tins.ml")
+	async def shortlink(self,ctx,link:str):
+		async with ClientSession() as cs:
+			h = {"url":link}
+			async with cs.get("http://shorter.tins.ml/api/new",headers=h) as r:
+				j = await r.json()
+				if str(j["message"]).lower() == "OK":
+					url = j["short_url"]
+					await ctx.send(f"Link đã rút gọn: {url}")
+
+	
+
+	@commands.command()
+	async def qrcode(self,ctx,*,data:str):
+		qr = QRCode()
+		qr.add_data(data)
+		image = qr.make_image()
+		buff = BytesIO()
+		image.save(buff)
+		buff.seek(0)
+		file = nextcord.File(buff,filename=f"qrcode_by_tinoy-{ctx.author.id}.png")
+		await ctx.send(file=file)
+
 def setup(bot):
 	bot.add_cog(Utils(bot))

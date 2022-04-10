@@ -1,0 +1,28 @@
+Traceback (most recent call last):
+  File "main.py", line 1109, in <module>
+    import dashboard
+  File "/home/runner/tinoy/dashboard.py", line 7, in <module>
+    import quart
+  File "/opt/virtualenvs/python3/lib/python3.8/site-packages/quart/__init__.py", line 7, in <module>
+    from .app import Quart
+  File "/opt/virtualenvs/python3/lib/python3.8/site-packages/quart/app.py", line 38, in <module>
+    from hypercorn.asyncio import serve
+  File "/opt/virtualenvs/python3/lib/python3.8/site-packages/hypercorn/asyncio/__init__.py", line 6, in <module>
+    from .run import worker_serve
+  File "/opt/virtualenvs/python3/lib/python3.8/site-packages/hypercorn/asyncio/run.py", line 16, in <module>
+    from .tcp_server import TCPServer
+  File "/opt/virtualenvs/python3/lib/python3.8/site-packages/hypercorn/asyncio/tcp_server.py", line 11, in <module>
+    from ..protocol import ProtocolWrapper
+  File "/opt/virtualenvs/python3/lib/python3.8/site-packages/hypercorn/protocol/__init__.py", line 5, in <module>
+    from .h2 import H2Protocol
+  File "/opt/virtualenvs/python3/lib/python3.8/site-packages/hypercorn/protocol/h2.py", line 22, in <module>
+    from .ws_stream import WSStream
+  File "/opt/virtualenvs/python3/lib/python3.8/site-packages/hypercorn/protocol/ws_stream.py", line 9, in <module>
+    from wsproto.connection import Connection, ConnectionState, ConnectionType
+  File "/opt/virtualenvs/python3/lib/python3.8/site-packages/wsproto/__init__.py", line 9, in <module>
+    from .connection import Connection, ConnectionState, ConnectionType
+  File "/opt/virtualenvs/python3/lib/python3.8/site-packages/wsproto/connection.py", line 23, in <module>
+    from .utilities import LocalProtocolError
+  File "/opt/virtualenvs/python3/lib/python3.8/site-packages/wsproto/utilities.py", line 12, in <module>
+    from h11._headers import Headers as H11Headers
+ImportError: cannot import name 'Headers' from 'h11._headers' (/opt/virtualenvs/python3/lib/python3.8/site-packages/h11/_headers.py)

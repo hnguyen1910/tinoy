@@ -2,7 +2,7 @@ import os
 import nextcord
 import dotenv
 import logging
-import json
+import src
 from func import readjson
 import quart
 from quart import redirect,url_for,render_template,request
@@ -159,6 +159,11 @@ async def _400(e):
 	return """
 	<h1>400 Bad Request</h1>
 	""",400
+
+
+def run(bot:src.Tinoy):
+	bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080))
+
 
 
 app_du_phong = flask.Flask(__name__)

@@ -6,7 +6,7 @@ class Config(commands.Cog,description="Các lệnh dùng để chỉnh sửa (VD
 	def __init__(self,bot):
 		self.bot = bot
 		
-	@commands.command(aliases=["setlog","setlogchannel","logging"],hidden=True)
+	@commands.command(aliases=["setlog","setlogchannel","logging"])
 	@commands.has_permissions(administrator=True)
 	async def logchannel(self,ctx, channel: nextcord.TextChannel):
 		async with aiosqlite.connect("databases/logging.sqlite") as db:
@@ -22,7 +22,7 @@ class Config(commands.Cog,description="Các lệnh dùng để chỉnh sửa (VD
 						await channel.send("test")
 						await ctx.send(f"Đã đặt kênh log thành {channel.mention}")
 					except Exception as e:
-						await ctx.send("Đã xảy ra lỗi trong khi set prefix")
+						await ctx.send("Đã xảy ra lỗi trong khi channel log")
 						raise e
 				else:
 					await cursor.execute("INSERT INTO logging (channel,guild) VALUES (?,?)",(channel.id,ctx.guild.id,))
@@ -33,8 +33,9 @@ class Config(commands.Cog,description="Các lệnh dùng để chỉnh sửa (VD
 						await channel.send("test")
 						await ctx.send(f"Đã đặt kênh log thành {channel.mention}")
 					except Exception as e:
-						await ctx.send("Đã xảy ra lỗi trong khi set prefix")
+						await ctx.send("Đã xảy ra lỗi trong khi set channellog")
 						raise e
+			await db.commit()
 
 		
 	@commands.command(aliases=['prefix'])
@@ -50,7 +51,7 @@ class Config(commands.Cog,description="Các lệnh dùng để chỉnh sửa (VD
 				else:
 					await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES (?,?)",(newprefix,ctx.guild.id))
 					await ctx.send('{} là prefix mới của server!'.format(newprefix))
-		await db.commit()
+			await db.commit()
 
 def setup(bot):
 	bot.add_cog(Config(bot))

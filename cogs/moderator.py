@@ -54,10 +54,10 @@ class Moderator(commands.Cog,description="Những lệnh dùng để quản lý 
 			raise error
 
 	@commands.command()
-	@commands.cooldown(1,30,cdtype.user)
+	@commands.cooldown(1,10,cdtype.user)
 	@has_permissions(ban_members=True)
 	@bot_has_permissions(kick_members=True)
-	async def kick(self,ctx,member:nextcord.Member,*,reason):
+	async def kick(self,ctx,member:nextcord.Member,*,reason=None):
 		await member.kick(reason=reason)
 		kickem = Embed(title=f"Bạn đã bị đá khỏi server {ctx.guild}",timestamp=utcnow())
 		kickem.set_author(name=self.bot.user,icon_url=self.bot.user.avatar)
@@ -65,8 +65,41 @@ class Moderator(commands.Cog,description="Những lệnh dùng để quản lý 
 		await member.send(embed=kickem)
 		await ctx.send(f"{member} đã bị kick khỏi server! 😑")
 			
-			
+	@commands.command()
+	@commands.cooldown(1,15,cdtype.user)
+	@has_permissions(administrator=True)
+	@bot_has_permissions(ban_members=True)
+	async def ban(self,ctx,user:Member,*,reason=None):
+		await ctx.guild.ban(user,reason=reason,delete_message_days=7)
+		try:
+			em = Embed(title=f"Bạn đã bị ban khỏi server {ctx.guild.name}")
+			em.set_author(name=ctx.guild.name,icon_url=ctx.guild.icon)
+			em.set_footer(text=self.bot.user,icon_url=self.bot.user.avatar.url)
+			await user.send(embed=em)
+		except:
+			pass
+		await ctx.send(f"Đã ban {user.mention} và xoá tất cả tin nhắn trong vòng 7 ngày của {user.mention}")
+	
+	@commands.command()
+	@commands.cooldown(1,15,cdtype.user)
+	@has_permissions(administrator=True)
+	@bot_has_permissions(ban_members=True)
+	async def unban(self,ctx,id:int,*,reason=None):
+		bans = await ctx.guild.bans().flatten()
+		for ban_entry in bans:
+			if ban_entry.user.id == id:
+				await ctx.guild.unban(ban_entry.user,reason=reason)
+				await ctx.send(f"Đã unban {ban_entry.user}")
 
+	@ban.error
+	@unban.error
+	async def ban_unban_error(self,ctx,error):
+		if isinstance(error,MissingPermissions):
+			await ctx.send("Bạn đang thiếu quyền **Administrator** để dùng lệnh này")
+		elif isinstance(error,BotMissingPermissions):
+			await ctx.send("Bot đã bị thiểu quyền **Ban Members** để ban ")
+		elif isinstance(error,nextcord.errors.Forbidden):
+			await ctx.send("Hình như role của bot thấp hơn role của người cần ban/unban.Vui lòng kéo role bot cao hơn người cần ban và thử lại")
 
 
 def setup(bot):
