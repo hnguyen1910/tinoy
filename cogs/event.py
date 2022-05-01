@@ -46,7 +46,7 @@ class Event(commands.Cog):
 
 	@commands.Cog.listener()
 	async def on_dbl_vote(self,data):
-		user = self.bot.get_user(data.user)
+		user = self.bot.get_user(data["user"])
 		await user.send("Cảm ơn vì đã vote cho bot <3,tôi đã thêm 1000 Ticoin vào tài khoản của bạn :D")
 		bal = await func.get_balance(user.id)
 		await func.update_balance(user.id,int(bal + 1000))

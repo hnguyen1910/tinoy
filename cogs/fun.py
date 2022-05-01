@@ -16,7 +16,7 @@ from PIL import Image,ImageFont,ImageDraw
 import textwrap
 from test import Act
 from func import process_kbb,kqkbb
-from typing import Union
+from typing import Optional
 
 class AVEmbed(Embed):
 	def __init__(self,user,*args,**kwargs):
@@ -414,8 +414,24 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 				em.set_image(url=j[0]["url"])
 				await ctx.send(embed=em)
 
-
-
+	@commands.command()
+	async def stealnitro(self,ctx,member:nextcord.Member):
+		r = func.check_nitro(member)
+		if not r:
+			await ctx.send(f"{member.mention} không có nitro")
+			return
+	@commands.command()
+	async def wanted(self,ctx,user:Optional[nextcord.Member]=None,*,money:Optional[str]=None):
+		if user is None:
+			user = ctx.author
+		av = user.avatar.with_size(128)
+		await av.save(f"image/temp/avatar-{user.id}.png")
+		money = money if money is not None else "1,000,000"
+		img = await func.make_wanted(user,money)
+		img.save(f"image/temp/avatar-{user.id}.png")
+		file = nextcord.File(f"image/temp/avatar-{user.id}.png")
+		await ctx.send(f"Phát lệnh truy nã {user.mention}!!!",file=file)
+		os.unlink(f"image/temp/avatar-{user.id}.png")
 
 def setup(bot):
 	bot.add_cog(Fun(bot))

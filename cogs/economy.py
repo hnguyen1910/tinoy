@@ -7,12 +7,13 @@ import asyncio
 import datetime
 from asyncio import sleep
 from nextcord.ext import commands
-from random import randint,choice
+from random import randint as randomer
+from random import choice,randint
 from nextcord import Embed,Color
 import func
-from func import randomer
+#from func import randomer
 from image.data.dice import dice
-from typing import Literal
+from typing import Literal,Optional
 
 min_cur = 100
 max_cur = 50000
@@ -27,7 +28,7 @@ class TaixiuView(nextcord.ui.View):
 	async def cb1(self,button,interaction):
 		ctx = self.context
 		if interaction.user != ctx.author:
-			await interaction.send(f"Đây là màn chơi của {ctx.author}",ephemeral=True)
+			await interaction.send(f"Đây là màn chơi của {ctx.author.mention}!!!",ephemeral=True)
 			return
 		self.value = "tài"
 		self.stop()
@@ -37,7 +38,7 @@ class TaixiuView(nextcord.ui.View):
 	async def cb2(self,button,interaction):
 		ctx = self.context
 		if interaction.user != ctx.author:
-			await interaction.send(f"Đây là màn chơi của {ctx.author}",ephemeral=True)
+			await interaction.send(f"Đây là màn chơi của {ctx.author.mention}!!!",ephemeral=True)
 			return
 		self.value = "xỉu"
 		self.stop()
@@ -249,7 +250,7 @@ class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 		else:
 			raise error
 
-	@commands.command(aliases=["dice"])
+	@commands.command(aliases=["dice","xucsac","xúc_sắc"])
 	@commands.cooldown(1,5,commands.BucketType.user)
 	async def chanle(self,ctx,tiencuoc):
 		mybal = await func.get_balance(ctx.author.id)
@@ -419,12 +420,15 @@ class Economy(commands.Cog,description="Các lệnh liên quan đến Ticoin"):
 		else:
 			raise error
 
-	
-				
-					
-				
-		
-
+	@commands.command()
+	async def top(self,ctx,mode:Optional[Literal["global","server","g","s"]]="s",limit:Optional[int]=5):
+		if mode == "global" or mode == "g":
+			top = await func.get_global_leaderboard(self.bot,limit=limit)
+			await ctx.send(top)
+		elif mode == "server" or mode == "s":
+			top = await func.get_server_leaderboard(self.bot,ctx.guild,limit=limit)
+			await ctx.send(top)
+		await ctx.send(f"**Lệnh vẫn còn trong quá trình thử nghiệm! {ctx.author.mention}**")
 
 def setup(bot):
 	bot.add_cog(Economy(bot))

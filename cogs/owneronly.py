@@ -1,4 +1,7 @@
 import requests
+import nextcord
+import func
+import os
 from nextcord.ext import commands
 from cogs.event import event
 from nextcord import Embed,Color
@@ -45,8 +48,30 @@ class OwnerOnly(commands.Cog,command_attrs=dict(hidden=True)):
 		else:
 			raise error
 
-				
-				
+	@commands.command()
+	@commands.is_owner()
+	async def addcash(self,ctx,user:nextcord.Member,num:int):
+		bal = await func.get_balance(user.id)
+		await func.update_balance(user.id,bal+num)
+	
+	@commands.command()
+	@commands.is_owner()
+	async def delcash(self,ctx,user:nextcord.Member,num:int):
+		bal = await func.get_balance(user.id)
+		await func.update_balance(user.id,bal-num)
+
+	@commands.command(hidden=True)
+	async def wanted_test(self,ctx,user:nextcord.Member=None):
+		if user is None:
+			user = ctx.author
+		av = user.avatar.with_size(128)
+		await av.save(f"image/temp/avatar-{user.id}.png")
+		img = await func.make_wanted(user)
+		img.save(f"image/temp/avatar-{user.id}.png")
+		file = nextcord.File(f"image/temp/avatar-{user.id}.png")
+		await ctx.send(file=file)
+		os.unlink(f"image/temp/avatar-{user.id}.png")
+				#390,196
 
 def setup(bot):
 	bot.add_cog(OwnerOnly(bot))

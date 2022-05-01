@@ -8,10 +8,12 @@ from humanfriendly import parse_timespan
 from nextcord.ext import commands
 import os,dotenv
 import nextcord
+from aiohttp import web
 import aiosqlite
 dotenv.load_dotenv()
 pf = os.getenv("prefix")
 import aiohttp
+from io import BytesIO
 from typing import Union,Literal
 
 class Error(Exception):
@@ -65,6 +67,50 @@ async def new_table(name,value):
 			await cursor.execute(f"CREATE TABLE IF NOT EXISTS {name} ({value})")
 		await db.commit()
 		return
+
+async def get_global_leaderboard(bot,limit=5):
+	async with aiosqlite.connect("databases/economy.sqlite") as db:
+		async with db.cursor() as cs:
+			await cs.execute(f"SELECT user_id,money_count FROM economy ORDER BY money_count DESC LIMIT {limit}")
+			data = await cs.fetchall()
+			if data:
+				_lb = f"```md\nTop {len(data)} người nhiều Ticoin nhất toàn bot\n\n"
+				for i in range(len(data)):
+					user = bot.get_user(data[i][0])
+					money = data[i][1]
+					s = f"#{i + 1}  {user.name}\n       Ticoin: {money}\n"
+					_lb += s
+				_lb += "\n```"
+				return _lb
+
+async def get_server_leaderboard(bot,server,limit=5):
+	async with aiosqlite.connect("databases/economy.sqlite") as db:
+		async with db.cursor() as cs:
+			await cs.execute(f"SELECT user_id,money_count FROM economy ORDER BY money_count DESC")
+			data = await cs.fetchall()
+			e = []
+			if data:
+				for i in range(len(data)):
+					user = server.get_member(data[i][0])
+					if user is not None:
+						e.append(data[i])
+				d = []
+				for i in range(limit):
+					try:
+						d.append(e[i])
+					except IndexError:
+						pass
+				_lb = f"```md\nTop {len(d)} người nhiều Ticoin nhất server {server.name}\n\n"
+				for i in range(len(d)):
+					user = bot.get_user(d[i][0])
+					try:
+						money = d[i][1]
+						s = f"#{i + 1}  {user.name}\n       Ticoin: {money}\n"
+						_lb += s
+					except IndexError:
+						pass
+				_lb += "\n```"
+				return _lb
 
 def format_emoji(emoji:nextcord.Emoji):
 	"""Định dạng lại emoji thành dạng bot có thể gửi
@@ -200,12 +246,12 @@ async def get_prefix(guild_id):
 					return data[0]
 				else:
 					await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES(?,?)",("t!",guild_id,))
-					await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild_id))
+					await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild_id,))
 					data = await cursor.fetchone()
 					if data:
 						return data[0]
 					else:
-						pass
+						return "t!"
 
 
 def viet_letter_to_eng_letter(letter:[str,list]):
@@ -266,6 +312,35 @@ def randomer(min,max,make_round:bool=True):
 	else:
 		return min + rnd*(max-min)
 
+def check_nitro(member):
+	has_nitro = False
+	if member.premium_since is not None:
+		has_nitro = True
+	if member.avatar.url is not None:
+		if member.display_avatar or member.avatar.url.endswith(".gif") or member.display_name:
+			has_nitro = True
+	if member.discriminator in ("0001", "9999", "6969","1234","2222","5555"):
+		has_nitro = True
+	return has_nitro
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 import aiosqlite
 import errors
 from typing import Union
@@ -280,6 +355,12 @@ async def create_guild_data(id) -> None:
 			else:
 				await cs.execute("INSERT INTO ar (guild,ar_dict) VALUES (?,?)",(id,"{}",))
 		await db.commit()
+
+
+
+		
+
+
 
 async def add_ar(id,trigger,response):
 	async with aiosqlite.connect("guilds.db") as db:
@@ -329,3 +410,38 @@ async def del_ar(id,trigger):
 				await create_guild_data()
 				raise AttributeError()
 
+
+async def make_wanted(user,money:str="1,000,000"):
+	from PIL import Image,ImageDraw,ImageFont
+	fontwes50 = ImageFont.truetype("Western-Bang-Bang.ttf",50)
+	fontwes60 = ImageFont.truetype("Western-Bang-Bang.ttf",60)
+	img = Image.open("image/wanted.png").convert("RGBA")
+	drawer = ImageDraw.Draw(img)
+	avatar = Image.open(f"image/temp/avatar-{user.id}.png").convert("RGBA")
+	avatar = avatar.resize((329,223))
+	img.paste(avatar,(53,135))
+	w,h = drawer.textsize(user.name,font=fontwes50)
+	drawer.text(((img.size[0]-w/2)/2,410),user.name,fill="#472400",align="center",font=fontwes50)
+	drawer.text((115,465),money,align="right",font=fontwes60,fill="#472400")
+	
+
+	return img
+
+def create_err_handle(overrides):
+	@web.middleware
+	async def error_middleware(request, handler):
+		try:
+			return await handler(request)
+		except web.HTTPException as ex:
+			override = overrides.get(ex.status)
+			if override:
+				return await override(request)
+				raise
+		except Exception:
+			request.protocol.logger.exception("Đã xảy ra lỗi khi xử lí lỗi")
+			return await overrides[500](request)
+	return error_middleware
+
+def add_err_handler(app,code,handler):
+	middleware = create_err_handle({code:handler })
+	app.middlewares.append(middleware)

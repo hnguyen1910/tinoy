@@ -36,10 +36,12 @@ psutil = "^5.9.0"
 imagekitio = "^2.2.8"
 easy-pil = "^0.1.5"
 nextcord-ext-activities = "^2022.2.26"
-topggpy = "^1.4.0"
 wikipedia = "^1.4.0"
 qrcode = "^7.3.1"
-Quart-Discord = "^2.1.4"
+quart-nextcord = {git = "https://github.com/hnguyen1910/quart-nextcord.git"}
+antifishpy = "^1.1.0"
+aiohttp-jinja2 = "^1.5"
+gunicorn = "^20.1.0"
 
 
 [tool.poetry.dev-dependencies]

@@ -130,12 +130,12 @@ class Slash(commands.Cog):
 		em.add_field(name="Hết hạn vào lúc",value=f"{canuse}",inline=False)
 		await ctx.send(embed=em)
 		
-	@slash_command(name="wikipedia")
+	@slash_command(name="wikipedia",guild_ids=for_test)
 	async def _wikipedia(self,ctx):
 		pass
 
 	@_wikipedia.subcommand(name="random",description="Chọn ngẫu nhiên một bài viết wiki")
-	async def _random(self,ctx,language:SlashOption()):
+	async def _random(self,ctx,language):
 		async with ctx.channel.typing():
 			title = wikipedia.random()
 			content = wikipedia.summary(title,chars=4070)

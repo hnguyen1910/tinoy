@@ -5,7 +5,6 @@ import os
 from dotenv import load_dotenv
 import contextlib
 import aiohttp
-import topgg
 import errors
 from nextcord.ext import commands,ipc,tasks
 
@@ -112,7 +111,6 @@ class Tinoy(commands.Bot):
 		self.ipc = ipc.Server(self,host="0.0.0.0",port=8081,secret_key="tinoy")
 		self.ipc_client = ipc.Client(secret_key="tinoy")
 		self.help_command = TinoyHelp()
-		self.dblclient = topgg.DBLClient(self,os.getenv("DBL_Token"))
 		if self.is_ws_ratelimited():
 			raise errors.RateLimited()
 		
