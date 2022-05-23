@@ -311,7 +311,7 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 		
 	@dog.command(name="speak")
 	async def dog_speak(self,ctx,*,msg):
-		font = ImageFont.truetype("PatrickHand-Regular.ttf", 50)
+		font = ImageFont.truetype("font/PatrickHand-Regular.ttf", 50)
 		img = Image.open("image/dog.jpeg")
 		cx, cy = (350, 230)
 		lines = textwrap.wrap(msg, width=20)
