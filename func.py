@@ -413,8 +413,8 @@ async def del_ar(id,trigger):
 
 async def make_wanted(user,money:str="1,000,000"):
 	from PIL import Image,ImageDraw,ImageFont
-	fontwes50 = ImageFont.truetype("Western-Bang-Bang.ttf",50)
-	fontwes60 = ImageFont.truetype("Western-Bang-Bang.ttf",60)
+	fontwes50 = ImageFont.truetype("font/Western-Bang-Bang.ttf",50)
+	fontwes60 = ImageFont.truetype("font/Western-Bang-Bang.ttf",60)
 	img = Image.open("image/wanted.png").convert("RGBA")
 	drawer = ImageDraw.Draw(img)
 	avatar = Image.open(f"image/temp/avatar-{user.id}.png").convert("RGBA")
