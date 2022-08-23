@@ -1,23 +1,14 @@
-import nextcord
-import datetime
-import func
 import os
 from dotenv import load_dotenv
 import contextlib
 import aiohttp
-import errors
+import aiosqlite
+#import errors
 from nextcord.ext import commands,ipc,tasks
 
-
+pf = os.getenv("prefix","t!")
 load_dotenv()
 
-def get_owner_commands(bot) -> list:
-	command = ["reload_cogs"]
-	co = []
-	for item in command:
-		com = bot.get_command(str(item))
-		co.append(com)
-	return co
 
 class HelpEmbed(nextcord.Embed):
 	def __init__(self, **kwargs):
@@ -41,41 +32,23 @@ class TinoyHelp(commands.HelpCommand):
 	async def send_bot_help(self, mapping):
 		ctx = self.context
 		embed = HelpEmbed(title=f"{ctx.me.display_name} Help")
-		embed.set_thumbnail(url=ctx.me.avatar)
-		usable = 0 
-		for cog, commands in mapping.items(): 
-			if filtered_commands := await self.filter_commands(commands): 
-				amount_commands = len(filtered_commands)
-				usable += amount_commands
-				if cog: 
-					name = cog.qualified_name
-					description = cog.description or "N/A(unknown)"
-				else:
-					name = "Nope"
-					description = "Lệnh nhưng chưa được xếp vào danh mục riêng"
-				embed.add_field(name=f"{name} [{amount_commands}]", value=description)
-			len_command = 0
-			for command in ctx.bot.commands:
-				if not command.hidden:
-					len_command += 1
-			embed.description = f"Bot có {len_command} lệnh\nBạn cần trợ giúp thêm hay phát hiện ra bug? Hãy liên hệ {(await self.context.bot.application_info()).owner}" 
+		embed.set_thumbnail(url=ctx.me.avatar.url)
+		for command,cog in mapping.items():
+			if cog:
+				cog_name = cog.qualified_name
+				cog_commands = cog.get_commands()
+				commands_str = ",".join(cog_commands)
+				embed.add_field(name=cog_name,value=commands_str)
+		len_command = len(ctx.bot.commands)
+		embed.description = f"Bot có {len_command} lệnh\nBạn cần trợ giúp thêm hay phát hiện ra bug? Hãy liên hệ {(await ctx.bot.application_info()).owner}" 
 			
 		await self.send(embed=embed)
 				
 	async def send_command_help(self, command):
-		for item in get_owner_commands(self.context.bot):
-			if command == item:
-				raise commands.CommandNotFound()
 		signature = self.get_command_signature(command) 
 		embed = HelpEmbed(title=signature, description=command.help or "Không có mô tả")
 		if cog := command.cog:
 			embed.add_field(name="Danh mục", value=cog.qualified_name)
-		can_run = "Không"
-		with contextlib.suppress(commands.CommandError):
-			if await command.can_run(self.context):
-				can_run = "Có"
-          
-			embed.add_field(name="Dùng được không?", value=can_run)
 		if command._buckets and (cooldown := command._buckets._cooldown): 
 			embed.add_field(name="Thời gian chờ",value=f"{cooldown.rate} lần mỗi {cooldown.per:.0f} giây",)
 		await self.send(embed=embed)
@@ -112,18 +85,14 @@ class Tinoy(commands.Bot):
 		self.ipc_client = ipc.Client(secret_key="tinoy")
 		self.help_command = TinoyHelp()
 		if self.is_ws_ratelimited():
-			raise errors.RateLimited()
-		
+			pass
+			#raise errors.RateLimited()
+
+			
 	@tasks.loop(minutes=10)
 	async def change_status(self):
 		pf = os.getenv("prefix")
 		await self.change_presence(activity=nextcord.Activity(type=nextcord.ActivityType.watching,name=f"{pf}help | {self.guild_count} servers,{self.user_count} users"))
-
-	@tasks.loop(minutes=1)
-	async def pinging(self):
-		async with aiohttp.ClientSession() as cs:
-			async with cs.get("https://tinoy.tins.ml/") as r:
-				await r.text()
 		
 	@tasks.loop(hours=1)
 	async def bot_update(self):
@@ -169,10 +138,5 @@ class Tinoy(commands.Bot):
 
 	async def on_webserver_run(self):
 		print("Webserver Online!")
-
-class Test:
-	def __init__(self):
-		self.command = None
-bot = Test
 
 
