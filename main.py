@@ -11,7 +11,7 @@ import contextlib
 import datetime
 import youtube_dl
 import inspect
-from nextcord.ext import commands,ipc,tasks,menus
+from nextcord.ext import commands,ipc,tasks
 from nextcord.ext.commands import has_permissions, has_role,  MissingPermissions, MissingRole, MissingRequiredArgument
 from coolerconsole import Console as cons
 from googlesearch import search
@@ -31,8 +31,10 @@ from nextcord import ButtonStyle as buttontype
 from dotenv import load_dotenv
 from func import readjson 
 import aiosqlite
+from server import app,loop
 
 load_dotenv()
+
 
 
 pf = os.getenv('prefix')
@@ -64,7 +66,7 @@ async def get_prefix(bot, message):
 				
 from src import Tinoy
         
-bot = Tinoy(prefix=get_prefix,intents=intent,status=nextcord.Status.idle)
+bot = Tinoy(prefix=get_prefix,intents=intent,status=nextcord.Status.idle,loop=loop)
 
 
 activities = None
@@ -1080,10 +1082,7 @@ async def on_message(message):
 				await message.channel.send(embed=em)
 
 
-
-
-
-
+# =============================
 
 noask = None
 
@@ -1107,97 +1106,12 @@ for filename in os.listdir('./cogs'):
 				else:
 					pass
 
-import flask
-from flask import request
-try:
-	import dashboard
-except Exception:
-	with open("error.log","w") as e:
-		import traceback
-		e.write(str(traceback.format_exc()))
-session = {}
-flask_app = flask.Flask(__name__)
-
-flask_app.secret_key = "tinoy"
-@flask_app.before_request
-def get():
-	try:
-		session["tr"] += 1
-	except:
-		session["tr"] = 0
-		session["tr"] += 1
-
-@flask_app.before_first_request
-def get2():
-	session["tr"] = 0
-	session["ot"] =datetime.datetime.utcnow()
-	
-@flask_app.route("/")
-def hello():
-	try:
-		return flask.render_template("on_build.html",total_request=session["tr"],on_time=session["ot"])
-	except:
-		session["ot"] = datetime.datetime.utcnow()
-		return flask.render_template("on_build.html",total_request=session["tr"],on_time=session["ot"])
-
-@flask_app.route("/invite/")
-def invite_me():
-	return flask.redirect("https://discord.com/oauth2/authorize?client_id=906191476113961071&permissions=8&scope=bot%20applications.commands")
-
-@flask_app.route("/topgg/webhook/",methods=["POST"])
-def dbl_webhook():
-	if request.headers.get("Authorization",None) == os.getenv("topgg_auth"):
-		j = request.json()
-		_type = j["type"]
-		bot = int(j["bot"])
-		if bot.user.id == bot:
-			isweekend = bool(j["isWeekend"])
-			user_id = int(j["user"])
-			user = bot.get_user(user_id)
-			if _type == "test":
-				bot.loop.create_task(user.send("Test thành công :)"))
-			elif _type == "upvote":
-				if isweekend:
-					give = 10000
-				else:
-					give = 5000
-					bal = bot.loop.create_task(func.get_balance(user_id))
-					bot.loop.create_task(func.update_balance(user_id,int(bal + give)))
-					em = nextcord.Embed(title="Upvote for bot rewards")
-					_str = f"Cảm ơn vì đã vote cho bot,tôi sẽ tặng bạn **5000 Ticoin** (:"
-					if isweekend:
-						em.set_image("https://tenor.com/bg7dn.gif")
-						_str += "\nVà vì hôm nay là cuối tuần,tôi sẽ **bô nớt** cho bạn thêm 5000 Ticoin "
-					em.description = _str
-					bot.loop.create_task(user.send(embed=em))
-			else:
-				return "Unknown Type",400
-		return "Ok",200
-	else:
-		return "Unauthorizated",401
-
-
-import aiohttp
-import multiprocessing
-async def server_setup(*args,**kwargs):
-	server = multiprocessing.Process(target=flask_app.run,kwargs={"host":"0.0.0.0","port":8080,"threaded":True})
-	server.start()
-	async with aiohttp.ClientSession() as cs:
-		async with cs.get("https://tinoy.tins.ml/") as r:
-			if r.status in range(400,499):
-				server.terminate()
-				await asyncio.sleep(5)
-				bot.load_extension("image.webserver")
-
-				
-				
-
-
-
 
 if __name__ == "__main__":
 	bot.version = "0.1.1"
 	bot.ipc.start()
 	#dashboard.run(bot)
 	#bot.loop.create_task(server_setup(()))
-	bot.run(Token,reconnect=True)
+	
+	loop.create_task(bot.start(Token,reconnect=True))
+	loop.create_task(app.run(host="0.0.0.0",port=8080,debug=True,loop=loop))

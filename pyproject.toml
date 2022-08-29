@@ -7,7 +7,7 @@ requires = ["poetry-core>=1.0.0"]
 authors = ["hnguyen1910 <nguyenpeo120@gmail.com>"]
 description = "Con bot discord của tôi (Tins)"
 homepage = "https://tinoy.tins.ml"
-name = "Tinoy Rewrite"
+name = "My bot"
 readme = "README.md"
 repository = "https://github.com/hnguyen1910/tinoy-rewrite"
 version = "0.0.1"
@@ -36,10 +36,14 @@ python = "^3.8"
 python-dotenv = "^0.19.2"
 pytz = "^2021.3"
 qrcode = "^7.3.1"
-quart-discord = "2.1.4"
 wikipedia = "^1.4.0"
 youtube_dl = "^2021.12.17"
+h11 = "0.13.0"
+quart = "^0.18.0"
 [tool.poetry.dependencies.nextcord]
 branch = "master"
 git = "https://github.com/nextcord/nextcord.git"
+
+
+
 [tool.poetry.dev-dependencies]

@@ -1,0 +1,143 @@
+import asyncio
+import os
+#import quart
+import dotenv
+from nextcord.ext import ipc
+from quart import redirect,url_for,render_template,request,Quart
+import aiosqlite
+from func import create_new_account,get_balance,update_balance
+try:
+	import quart_nextcord
+except:
+	os.system("pip install quart-nextcord")
+from quart_nextcord import DiscordOAuth2Session,Unauthorized,requires_authorization
+
+
+dotenv.load_dotenv()
+
+
+app = Quart(__name__)
+app.secret_key = b"tinoy"
+os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "true"
+
+app.config["DISCORD_CLIENT_ID"] = os.getenv("client_id")
+app.config["DISCORD_CLIENT_SECRET"] = os.getenv("client_secret")
+app.config["DISCORD_REDIRECT_URI"] =os.getenv("redirect_url")
+app.config["DISCORD_BOT_TOKEN"] = os.getenv("Token")
+
+ipc_client = ipc.Client(secret_key="tinoy")
+discord = DiscordOAuth2Session(app)
+loop = asyncio.get_event_loop()
+
+
+@app.route("/")
+async def home():
+	logged = ""
+	if await discord.authorized:
+		logged = True
+		mem = await discord.fetch_user()
+		money = await get_balance(mem.id)
+		return await render_template("index.html",logged=logged,balance=money,user=mem.name)
+	return await render_template("index.html",logged=logged)
+
+@app.route("/manage/")
+@requires_authorization
+async def manage():
+	userguilds = await discord.fetch_guilds()
+	guildids = await ipc_client.request("get_guild_ids")
+	user = await discord.fetch_user()
+	guilds = []
+	for guild in userguilds:
+		if guild.permissions.manage_guild or guild.permissions.administrator:
+			guild.classcolor = "greenborder" if guild.id in guildids else "redborder"
+			guilds.append(guild)
+	guilds.sort(key=lambda x:x.classcolor == "redborder")
+	return await render_template("dashboard.html",user=user,guilds=guilds)
+
+
+
+@app.route("/about/")
+async def about():
+	tu = await ipc_client.request("get_user_count")
+	tg = await ipc_client.request("get_guild_count")
+	return await render_template("test.html",total_users=tu,total_guilds=tg)
+
+
+
+@app.route("/login/")
+async def login():
+	try:
+		return await discord.create_session(scope=['identify','email','guilds'])
+	except Exception as e:
+		raise e
+		return str(e)
+
+@app.errorhandler(Unauthorized)
+async def redirect_unauthorized(e):
+  bot.url = request.url
+  return redirect(url_for("login"))
+
+@app.route("/callback/")
+async def callback():
+	await discord.callback()
+	try:
+		return redirect(bot.url)
+	except:
+		return redirect(url_for("check"))
+
+@app.route("/check/")
+@requires_authorization
+async def check():
+	await discord.fetch_user()
+	return redirect(url_for("home"))
+
+@app.route("/logout/")
+async def logout():
+	discord.revoke()
+	return redirect(url_for("home"))
+
+
+@app.route("/invite/")
+async def invite():
+	return await discord.create_session(scope=["identify","guilds","bot","applications.commands"], permissions=8)
+
+@app.errorhandler(404)
+async def _404_handler(e):
+	return redirect(url_for("error_404"))
+
+@app.route("/404/")
+async def error_404():
+	return await render_template("404.html"),404
+
+@app.route("/manage/<int:guild_id>",methods=["GET","POST"])
+@requires_authorization
+async def manage_guild(guild_id):
+	if request.method == "POST":
+		if (await request.form)["newprefix"] is not None:
+			user =await discord.fetch_user()
+			guild = await ipc_client.request(endpoint="get_guild_data",guild_id=guild_id)
+			newprefix = (await request.form)["newprefix"]
+			async with aiosqlite.connect("databases/prefixes.sqlite") as db:
+				async with db.cursor() as cs:
+					await cs.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild_id,))
+					data = await cs.fetchone()
+					if data:
+						await cs.execute("UPDATE prefixes SET prefix = ? WHERE guild = ?",(newprefix,guild_id,))
+					else:
+						await cs.execute("INSERT INTO prefixes (prefix,guild) VALUES (?,?)",(newprefix,guild_id,))
+				await db.commit()
+			return await render_template("server.html",guildname=guild["name"],guild=guild,user=user,message="Đã cập nhật prefix thành {}".format(newprefix))
+	user = await discord.fetch_user()
+	guild = await ipc_client.request(endpoint="get_guild_data",guild_id=guild_id)
+	if guild is None:
+		return redirect(f"https://discord.com/api/oauth2/authorize?client_id=906191476113961071&permissions=8&guild_id={guild_id}&redirect_uri=https%3A%2F%2Ftinoy.tins.ml%2Fcallback%2F&response_type=code&scope=bot%20applications.commands")
+	return await render_template("server.html",guildname=guild["name"],guild=guild,user=user)
+	
+@app.errorhandler(400)
+async def _400(e):
+	return """
+	<h1>400 Bad Request</h1>
+	""",400
+
+
+

@@ -18,6 +18,8 @@ from test import Act
 from func import process_kbb,kqkbb
 from typing import Optional
 
+rsa_authkey = os.getenv("rsa_authkey")
+
 class AVEmbed(Embed):
 	def __init__(self,user,*args,**kwargs):
 		self.user = user
@@ -53,15 +55,18 @@ class DABtn(nextcord.ui.View):
 class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 	def __init__(self,bot:commands.Bot):
 		self.bot = bot
-		self.session = aiohttp.ClientSession()
 		self.bot.snipe = {}
-
-	def cog_unload(self):
-		self.bot.loop.create_task(self.session.close())
 
 	def cog_check(self,ctx):
 		return True
 
+	@commands.command(aliases=["aniart"])
+	async def animeart(self,ctx):
+		async with aiohttp.ClientSession() as cs:
+			headers = {'Authorization': 'chrnMsqPx8Ww'}
+			async with cs.get("https://v6.rsa-api.xyz/anime/art") as r:
+				j = await r.json()
+				return await ctx.send("BETA")
 		
 	@commands.command(aliases=['love'],description="Hai bạn có yêu nhau không?? ❤️")
 	async def ship(self,ctx,member: Member = None,member2: Member = None):
@@ -139,18 +144,19 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 	@commands.command()
 	async def meme(self,ctx):
 		url = "https://meme-api.herokuapp.com/gimme"
-		api = requests.request("GET",url)
-		j = api.json()
-		poster = j["author"]
-		memeurl = j["url"]
-		title = j["title"]
-		subreddit = j["subreddit"]
-		link = j["postLink"]
-		memeem = Embed(title=title,description=f"[Link]({link})")
-		memeem.set_image(url=memeurl)
-		memeem.set_author(name=poster)
-		memeem.set_footer(text=f"Reddit:{subreddit} | API: {url}")
-		await ctx.send(embed=memeem)
+		async with aiohttp.ClientSession() as cs:
+			async with cs.get(url) as api:
+				j =await api.json()
+				poster = j["author"]
+				memeurl = j["url"]
+				title = j["title"]
+				subreddit = j["subreddit"]
+				link = j["postLink"]
+				memeem = Embed(title=title,description=f"[Link]({link})")
+				memeem.set_image(url=memeurl)
+				memeem.set_author(name=poster)
+				memeem.set_footer(text=f"Reddit:{subreddit} | API: {url}")
+				await ctx.send(embed=memeem)
 		
 	@event()
 	async def on_message_delete(self,ctx):
@@ -280,15 +286,17 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 		embed = Embed(color=Color.random())
 		if search is None:
 			url = f"https://api.giphy.com/v1/gifs/random?api_key={apikey}"
-			async with self.session.get(url) as response:
-				data = json.loads(await response.text())
-				embed.set_image(url=data['data']['images']['original']['url'])
+			async with aiohttp.ClientSession() as cs:
+				async with cs.get(url) as r:
+					data = json.loads(await r.text())
+					embed.set_image(url=data['data']['images']['original']['url'])
 		else:
 			search.replace(' ', '+')
-			async with self.session.get('http://api.giphy.com/v1/gifs/search?q=' + search + '&api_key=' + apikey + '&limit=10') as response:
-				data = json.loads(await response.text())
-				gif_choice = random.randint(0, 9)
-				embed.set_image(url=data['data'][gif_choice]['images']['original']['url'])
+			async with aiohttp.ClientSession() as cs:
+				async with cs.get('http://api.giphy.com/v1/gifs/search?q=' + search + '&api_key=' + apikey + '&limit=10') as r:
+					data = json.loads(await r.text())
+					gif_choice = random.randint(0, 9)
+					embed.set_image(url=data['data'][gif_choice]['images']['original']['url'])
 		await ctx.send(embed=embed)
 				
 	@commands.command(aliases=['av', 'ava'])

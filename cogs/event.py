@@ -34,14 +34,6 @@ class Event(commands.Cog):
 					commandname = ctx.command
 					logem.add_field(name="Chi tiết:",value=f"**{user}** đã dùng lệnh **{commandname}** trong kênh {channellog}",inline=False)
 					await channel.send(embed=logem)
-				else:
-					channel = self.bot.get_channel(924299120225681438)
-					await channel.send("1 lệnh đã được dùng")
-					try:
-						data = await cursor.fetchone()
-					except Exception as e:
-						raise e
-			await db.commit()
 
 
 	@commands.Cog.listener()

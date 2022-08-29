@@ -1,12 +1,13 @@
 import nextcord
 import wikipedia
 import json
+import typing
 import datetime
 import random
 import func
 from qrcode import QRCode
 from nextcord.ext import commands
-from nextcord import Color,Embed,VerificationLevel,Status,TextChannel,VoiceChannel
+from nextcord import Color,Embed,VerificationLevel,Status,TextChannel,VoiceChannel,InvalidArgument
 from nextcord.ext.commands import has_permissions,bot_has_permissions
 import googletrans
 from asyncio import sleep
@@ -322,7 +323,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		await ctx.message.delete()
 		giveawayembed = Embed(title="{}".format(prize),colour=Color.green())
 		giveawayembed.add_field(name="Tổ chức bởi:",value=f"{ctx.author.mention}",inline=False)
-		giveawayembed.set_footer(text="Kết thúc vào {}".format(counter))
+		giveawayembed.set_footer(text="Kết thúc trong {} nữa".format(counter))
 		giveawayembed.set_author(name='Một giveaway mới đã được tạo!')
 		if seconds < 5:
 			await ctx.send("Thời gian giveaway tối thiểu là trên 5s,nếu dưới 5s sao tui pick ga đc >:(")
@@ -360,7 +361,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 							endembed.set_footer(text="Đã kết thúc vào {} trước".format(counter))
 							await msg.edit(embed=endembed)
 							jumpembed = Embed(description=f"[Link giveaway]({url})")
-							await ctx.send("Chúc mừng {} đã thắng {} tổ chức bởi {}".format(winner_string, prize,ctx.author.mention),embed=jumpembed)
+							await ctx.send("Chúc mừng {} đã thắng **{}** tổ chức bởi {}".format(winner_string, prize,ctx.author.mention),embed=jumpembed)
 							self.ended[msg.id] = True
 				except Exception as e:
 					nowinembed = Embed(title='Giveaway đã kết thúc',description='Không có ai thắng cả',timestamp=datetime.datetime.utcnow())
@@ -425,7 +426,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 
 	@giveaway.command(name="end")
 	async def ga_end(self,ctx,id:int,channel:nextcord.TextChannel=None):
-		return await ctx.send("Lệnh vẫn còn đang thử nghiệm | The command already in lab")
+		#return await ctx.send("Lệnh vẫn còn đang thử nghiệm | The command already in lab")
 		if channel is None:
 			channel = ctx.channel
 		try:
@@ -535,6 +536,20 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		buff.seek(0)
 		file = nextcord.File(buff,filename=f"qrcode_by_tinoy-{ctx.author.id}.png")
 		await ctx.send(file=file)
+
+	@commands.command()
+	async def short(self,ctx,url):
+		async with ClientSession() as cs:
+				async with cs.get("https://r.tins.ml/api/new/",params={"url":url}) as r:
+					j = await r.json()
+					mes = str(j["message"])
+					if mes.lower() != "ok":
+						return await ctx.send(f"Đã xảy ra lỗi: {mes}")
+					else:
+						url = str(j["short_url"])
+						return await ctx.send(f"Đã rút gọn link: {url}")
+
+
 
 def setup(bot):
 	bot.add_cog(Utils(bot))

@@ -2,7 +2,9 @@ import os
 from dotenv import load_dotenv
 import contextlib
 import aiohttp
+import nextcord
 import aiosqlite
+import datetime
 #import errors
 from nextcord.ext import commands,ipc,tasks
 
@@ -33,12 +35,32 @@ class TinoyHelp(commands.HelpCommand):
 		ctx = self.context
 		embed = HelpEmbed(title=f"{ctx.me.display_name} Help")
 		embed.set_thumbnail(url=ctx.me.avatar.url)
-		for command,cog in mapping.items():
+		nc_cm = []
+		for cog,com in mapping.items():
+			all_cm = []
 			if cog:
 				cog_name = cog.qualified_name
 				cog_commands = cog.get_commands()
-				commands_str = ",".join(cog_commands)
-				embed.add_field(name=cog_name,value=commands_str)
+				_cl = []
+				for command in cog_commands:
+					all_cm.append(command)
+					if command.hidden is False:
+						_cl.append(command.name)
+				commands_str = ",".join(_cl)
+				print(commands_str)
+				if cog_commands is None:
+					print("\n")
+				elif cog_commands == []:
+					print("\n")
+				else:
+					embed.add_field(name=cog_name,value=commands_str)
+			for command in com:
+				if command.hidden:
+					print("\n")
+				elif command.cog_name is None:
+					nc_cm.append(command.name)
+		cm_str = ",".join(nc_cm)
+		embed.add_field(name="Chưa sắp xếp",value=cm_str)
 		len_command = len(ctx.bot.commands)
 		embed.description = f"Bot có {len_command} lệnh\nBạn cần trợ giúp thêm hay phát hiện ra bug? Hãy liên hệ {(await ctx.bot.application_info()).owner}" 
 			
@@ -81,7 +103,7 @@ class TinoyHelp(commands.HelpCommand):
 class Tinoy(commands.Bot):
 	def __init__(self,prefix,*args,**kwargs):
 		super().__init__(command_prefix=prefix,*args,**kwargs)
-		self.ipc = ipc.Server(self,host="0.0.0.0",port=8081,secret_key="tinoy")
+		self.ipc = ipc.Server(self,host="0.0.0.0",port=1234,secret_key="tinoy")
 		self.ipc_client = ipc.Client(secret_key="tinoy")
 		self.help_command = TinoyHelp()
 		if self.is_ws_ratelimited():
@@ -128,7 +150,7 @@ class Tinoy(commands.Bot):
 		self.bot_update.start()
 		print('Bot đang đăng nhập vào {0.user}\n==========================='.format(self))
 		self.on_time = nextcord.utils.utcnow()
-		self.pinging.start()
+		#self.pinging.start()
 
 	async def on_ipc_ready(self):
 		print("Ipc đang chạy...")

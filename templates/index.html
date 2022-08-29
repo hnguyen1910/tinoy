@@ -15,7 +15,7 @@
 	<style>
 
 		body{
-			background-color:#10006b;
+			background-color:#f5bd6e;
 		}
 		*{
 			margin:0;
@@ -30,7 +30,7 @@
 			padding:0 8%;
 			background:#ffff;
 			position:relative;
-			background-color:#10006b;
+			background-color:#f5bd6e;
 		}
 		
 		nav{
@@ -73,37 +73,25 @@
 			width:100%;
 		}
 
-.btn{
-	background:#ff3d00;
-	color:#fff;
-	padding: 10px 30px;
-	border-radius:3px;
-	cursor:pointer;
-}
 
 	</style>
 </head>
 <body>
-<figure class="image is-96x96">
-<img src="https://cdn.discordapp.com/attachments/919907064774545439/936468640881053716/IMG_0505.png" class="logo">
-</figure>
 <div class="header">
 	<nav class="nav-link">
 		<ul>
-<li><a  href="/about">Thông tin</a></li>
-<li><a href="/invite">Mời tôi</a></li>
 					{% if logged %}
 <li><a href="/manage">Trang quản lý</a></li>
-<li><a href="/logout" class="btn">Đăng xuất</a></li>
+<li><a href="/logout"><button class="button">Đăng xuất</button></a></li>
 
 					{% else %}
-<li><a href="/login" class="btn">Đăng nhập</a></li>
+<li><a href="/login"><button class="button">Đăng nhập</button></a></li>
 					{% endif %}
 
 			</ul>
 		</nav>
 	{% if logged %}
-	<h2 style="color:#ffffff;">Xin chào {{user}},bạn đang có {{balance}} Ticoins</h2>
+	<h2 style="color:#ffffff;">Xin chào {{user}},bạn đang có {{balance}} 🪙</h2>
 	{% endif %}
 	</div>
 	
