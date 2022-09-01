@@ -94,13 +94,74 @@
 2022-09-01 04:20:12,486:INFO:nextcord.ext.ipc.server: Initiating IPC Server.
 2022-09-01 04:20:43,883:DEBUG:nextcord.gateway: Keeping shard ID None websocket alive with sequence 3.
 2022-09-01 04:20:43,968:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': None, 's': None, 'op': 11, 'd': None}
-ay: Sending "{"op":3,"d":{"activities":[{"flags":0,"type":3,"name":"h!help | 2 servers,7 users","buttons":[]}],"afk":false,"since":0.0,"status":"online"}}" to change status
-2022-09-01 04:20:02,631:DEBUG:nextcord.gateway: Keeping shard ID None websocket alive with sequence 3.
-2022-09-01 04:20:02,721:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': None, 's': None, 'op': 11, 'd': None}
-2022-09-01 04:20:03,181:INFO:nextcord.ext.ipc.server: Initiating IPC Server.
-2022-09-01 04:20:08,569:INFO:nextcord.ext.ipc.server: Initiating IPC Server.
-2022-09-01 04:20:10,917:INFO:nextcord.ext.ipc.server: Initiating IPC Server.
-2022-09-01 04:20:11,892:INFO:nextcord.ext.ipc.server: Initiating IPC Server.
-2022-09-01 04:20:12,486:INFO:nextcord.ext.ipc.server: Initiating IPC Server.
-2022-09-01 04:20:43,883:DEBUG:nextcord.gateway: Keeping shard ID None websocket alive with sequence 3.
-2022-09-01 04:20:43,968:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': None, 's': None, 'op': 11, 'd': None}
+2022-09-01 04:21:19,275:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': 'PRESENCE_UPDATE', 's': 4, 'op': 0, 'd': {'user': {'id': '408785106942164992'}, 'status': 'online', 'guild_id': '1013029731479855224', 'client_status': {'web': 'online'}, 'activities': [{'url': 'https://www.twitch.tv/owobotplays', 'type': 1, 'name': ' with 2,861,005 servers!', 'id': 'ec0b28a579ecb4bd', 'created_at': 1662006044993}]}}
+2022-09-01 04:21:19,275:DEBUG:nextcord.client: Dispatching event socket_event_type
+2022-09-01 04:21:19,276:DEBUG:nextcord.client: Dispatching event presence_update
+2022-09-01 04:21:25,134:DEBUG:nextcord.gateway: Keeping shard ID None websocket alive with sequence 4.
+2022-09-01 04:21:25,222:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': None, 's': None, 'op': 11, 'd': None}
+2022-09-01 04:22:06,386:DEBUG:nextcord.gateway: Keeping shard ID None websocket alive with sequence 4.
+2022-09-01 04:22:06,498:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': None, 's': None, 'op': 11, 'd': None}
+2022-09-01 04:22:47,638:DEBUG:nextcord.gateway: Keeping shard ID None websocket alive with sequence 4.
+2022-09-01 04:22:47,731:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': None, 's': None, 'op': 11, 'd': None}
+2022-09-01 04:23:28,889:DEBUG:nextcord.gateway: Keeping shard ID None websocket alive with sequence 4.
+2022-09-01 04:23:29,002:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': None, 's': None, 'op': 11, 'd': None}
+2022-09-01 04:24:10,149:DEBUG:nextcord.gateway: Keeping shard ID None websocket alive with sequence 4.
+2022-09-01 04:24:10,232:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': None, 's': None, 'op': 11, 'd': None}
+2022-09-01 04:24:32,706:INFO:nextcord.ext.ipc.server: Initiating IPC Server.
+2022-09-01 04:24:51,400:DEBUG:nextcord.gateway: Keeping shard ID None websocket alive with sequence 4.
+2022-09-01 04:24:51,489:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': None, 's': None, 'op': 11, 'd': None}
+2022-09-01 04:25:02,673:INFO:nextcord.ext.ipc.server: Initiating IPC Server.
+2022-09-01 04:25:08,819:INFO:nextcord.ext.ipc.server: Initiating IPC Server.
+2022-09-01 04:25:09,180:INFO:nextcord.ext.ipc.server: Initiating IPC Server.
+2022-09-01 04:25:32,652:DEBUG:nextcord.gateway: Keeping shard ID None websocket alive with sequence 4.
+2022-09-01 04:25:32,739:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': None, 's': None, 'op': 11, 'd': None}
+2022-09-01 04:25:40,017:INFO:nextcord.ext.ipc.server: Initiating IPC Server.
+2022-09-01 04:25:40,428:INFO:nextcord.ext.ipc.server: Initiating IPC Server.
+2022-09-01 04:26:13,903:DEBUG:nextcord.gateway: Keeping shard ID None websocket alive with sequence 4.
+2022-09-01 04:26:13,985:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': None, 's': None, 'op': 11, 'd': None}
+2022-09-01 04:26:14,051:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': 'PRESENCE_UPDATE', 's': 5, 'op': 0, 'd': {'user': {'id': '408785106942164992'}, 'status': 'online', 'guild_id': '1013029731479855224', 'client_status': {'web': 'online'}, 'activities': [{'url': 'https://www.twitch.tv/owobotplays', 'type': 1, 'name': ' with 2,861,004 servers!', 'id': 'ec0b28a579ecb4bd', 'created_at': 1662006344998}]}}
+2022-09-01 04:26:14,051:DEBUG:nextcord.client: Dispatching event socket_event_type
+2022-09-01 04:26:14,052:DEBUG:nextcord.client: Dispatching event presence_update
+2022-09-01 04:26:55,154:DEBUG:nextcord.gateway: Keeping shard ID None websocket alive with sequence 5.
+2022-09-01 04:26:55,235:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': None, 's': None, 'op': 11, 'd': None}
+2022-09-01 04:27:36,406:DEBUG:nextcord.gateway: Keeping shard ID None websocket alive with sequence 5.
+2022-09-01 04:27:36,492:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': None, 's': None, 'op': 11, 'd': None}
+2022-09-01 04:28:17,657:DEBUG:nextcord.gateway: Keeping shard ID None websocket alive with sequence 5.
+2022-09-01 04:28:17,748:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': None, 's': None, 'op': 11, 'd': None}
+2022-09-01 04:28:58,909:DEBUG:nextcord.gateway: Keeping shard ID None websocket alive with sequence 5.
+2022-09-01 04:28:58,999:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': None, 's': None, 'op': 11, 'd': None}
+2022-09-01 04:29:23,548:DEBUG:nextcord.gateway: Sending "{"op":3,"d":{"activities":[{"flags":0,"type":3,"name":"h!help | 2 servers,7 users","buttons":[]}],"afk":false,"since":0.0,"status":"online"}}" to change status
+2022-09-01 04:29:40,160:DEBUG:nextcord.gateway: Keeping shard ID None websocket alive with sequence 5.
+2022-09-01 04:29:40,247:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': None, 's': None, 'op': 11, 'd': None}
+2022-09-01 04:29:52,501:INFO:nextcord.ext.ipc.server: Initiating IPC Server.
+2022-09-01 04:30:02,586:INFO:nextcord.ext.ipc.server: Initiating IPC Server.
+2022-09-01 04:30:21,412:DEBUG:nextcord.gateway: Keeping shard ID None websocket alive with sequence 5.
+2022-09-01 04:30:21,498:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': None, 's': None, 'op': 11, 'd': None}
+2022-09-01 04:30:58,019:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': 'PRESENCE_UPDATE', 's': 6, 'op': 0, 'd': {'user': {'id': '408785106942164992'}, 'status': 'online', 'guild_id': '1013029731479855224', 'client_status': {'web': 'online'}, 'activities': [{'url': 'https://www.twitch.tv/owobotplays', 'type': 1, 'name': ' with 2,861,011 servers!', 'id': 'ec0b28a579ecb4bd', 'created_at': 1662006644992}]}}
+2022-09-01 04:30:58,020:DEBUG:nextcord.client: Dispatching event socket_event_type
+2022-09-01 04:30:58,020:DEBUG:nextcord.client: Dispatching event presence_update
+2022-09-01 04:31:02,663:DEBUG:nextcord.gateway: Keeping shard ID None websocket alive with sequence 6.
+2022-09-01 04:31:02,752:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': None, 's': None, 'op': 11, 'd': None}
+2022-09-01 04:31:43,915:DEBUG:nextcord.gateway: Keeping shard ID None websocket alive with sequence 6.
+2022-09-01 04:31:44,010:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': None, 's': None, 'op': 11, 'd': None}
+2022-09-01 04:32:25,167:DEBUG:nextcord.gateway: Keeping shard ID None websocket alive with sequence 6.
+2022-09-01 04:32:25,257:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': None, 's': None, 'op': 11, 'd': None}
+2022-09-01 04:33:06,418:DEBUG:nextcord.gateway: Keeping shard ID None websocket alive with sequence 6.
+2022-09-01 04:33:06,511:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': None, 's': None, 'op': 11, 'd': None}
+2022-09-01 04:33:25,139:INFO:nextcord.ext.ipc.server: Initiating IPC Server.
+2022-09-01 04:33:25,577:INFO:nextcord.ext.ipc.server: Initiating IPC Server.
+2022-09-01 04:33:32,775:INFO:nextcord.ext.ipc.server: Initiating IPC Server.
+2022-09-01 04:33:33,146:INFO:nextcord.ext.ipc.server: Initiating IPC Server.
+2022-09-01 04:33:47,670:DEBUG:nextcord.gateway: Keeping shard ID None websocket alive with sequence 6.
+2022-09-01 04:33:47,752:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': None, 's': None, 'op': 11, 'd': None}
+p': 11, 'd': None}
+2022-09-01 04:32:25,167:DEBUG:nextcord.gateway: Keeping shard ID None websocket alive with sequence 6.
+2022-09-01 04:32:25,257:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': None, 's': None, 'op': 11, 'd': None}
+2022-09-01 04:33:06,418:DEBUG:nextcord.gateway: Keeping shard ID None websocket alive with sequence 6.
+2022-09-01 04:33:06,511:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': None, 's': None, 'op': 11, 'd': None}
+2022-09-01 04:33:25,139:INFO:nextcord.ext.ipc.server: Initiating IPC Server.
+2022-09-01 04:33:25,577:INFO:nextcord.ext.ipc.server: Initiating IPC Server.
+2022-09-01 04:33:32,775:INFO:nextcord.ext.ipc.server: Initiating IPC Server.
+2022-09-01 04:33:33,146:INFO:nextcord.ext.ipc.server: Initiating IPC Server.
+2022-09-01 04:33:47,670:DEBUG:nextcord.gateway: Keeping shard ID None websocket alive with sequence 6.
+2022-09-01 04:33:47,752:DEBUG:nextcord.gateway: For Shard ID None: WebSocket Event: {'t': None, 's': None, 'op': 11, 'd': None}
