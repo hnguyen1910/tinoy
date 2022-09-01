@@ -38,7 +38,7 @@ class Config(commands.Cog,description="Các lệnh dùng để chỉnh sửa (VD
 			await db.commit()
 
 		
-	@commands.command(aliases=['prefix'])
+	@commands.command(aliases=['sp'])
 	@commands.has_permissions(kick_members=True)
 	async def setprefix(self,ctx, *, newprefix):
 		async with aiosqlite.connect("databases/prefixes.sqlite") as db:

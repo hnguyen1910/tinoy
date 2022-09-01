@@ -46,7 +46,7 @@ class TinoyHelp(commands.HelpCommand):
 					all_cm.append(command)
 					if command.hidden is False:
 						_cl.append(command.name)
-				commands_str = ",".join(_cl)
+				commands_str ="`{}`".format("`, `".join(_cl))
 				print(commands_str)
 				if cog_commands is None:
 					print("\n")
@@ -55,15 +55,18 @@ class TinoyHelp(commands.HelpCommand):
 				else:
 					embed.add_field(name=cog_name,value=commands_str)
 			for command in com:
-				if command.hidden:
-					print("\n")
-				elif command.cog_name is None:
-					nc_cm.append(command.name)
-		cm_str = ",".join(nc_cm)
+				if command.cog_name is None:
+					if command.hidden is not None:
+						nc_cm.append(command.name)
+
+		cm_str = "`{}`".format("`, `".join(nc_cm))
 		embed.add_field(name="Chưa sắp xếp",value=cm_str)
 		len_command = len(ctx.bot.commands)
 		embed.description = f"Bot có {len_command} lệnh\nBạn cần trợ giúp thêm hay phát hiện ra bug? Hãy liên hệ {(await ctx.bot.application_info()).owner}" 
-			
+		for i in range(len(embed.fields)-2):
+			print(i)
+			if embed.fields[i].value is None or embed.fields[i].value == "``":
+				embed.remove_field(i)
 		await self.send(embed=embed)
 				
 	async def send_command_help(self, command):

@@ -440,6 +440,17 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 		file = nextcord.File(f"image/temp/avatar-{user.id}.png")
 		await ctx.send(f"Phát lệnh truy nã {user.mention}!!!",file=file)
 		os.unlink(f"image/temp/avatar-{user.id}.png")
+		
+	@commands.command()
+	@commands.cooldown(1, 10, commands.BucketType.user)
+	async def askgoogle(self,ctx, *,tukhoa):
+		author = ctx.author.mention
+		async with ctx.typing():
+			list = []
+			for j in search(tukhoa,tld="co.in",num=5,stop=5,pause=2):
+				list.append(f"👉 {j}")
+			embed0 = Embed(description="\n \n".join(list))
+			await ctx.send(f"{author} Nếu cần tìm thứ gì đoá nhớ dùng lệnh t!askgoogle để hỏi chị nha!:D",embed=embed0)
 
 def setup(bot):
 	bot.add_cog(Fun(bot))

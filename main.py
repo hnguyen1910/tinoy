@@ -54,7 +54,7 @@ async def get_prefix(bot, message):
 				prefix = data[0]
 				return commands.when_mentioned_or(pf,prefix)(bot,message)
 			else:
-				await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES(?,?)",("t!",message.guild.id,))
+				await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES(?,?)",(pf,message.guild.id,))
 				await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(message.guild.id,))
 				await db.commit()
 				data = await cursor.fetchone()
@@ -151,26 +151,8 @@ async def commandslist(ctx):
 
 	await ctx.send("\n".join(list))
 
-from psutil import virtual_memory as ram
-@bot.command()
-async def infobot(ctx):
-	app = await bot.application_info()
-	inbot =Embed(title='Một số thông tin về bot',color=Color.red(),description=f"**Owner**: [{app.owner}](https://discordapp.com/users/{app.owner.id})\n```Nextcord: {nextcord.__version__}\nBuild: {sys.version}```")
-	inbot.set_author(name=bot.user,icon_url=bot.user.avatar)
-	inbot.add_field(name="Phiên bản Bot",value=bot.version,inline=False)
-	inbot.add_field(name='Tên của bot',value='{0.user}'.format(bot),inline=False)
-	inbot.add_field(name="Ngày sinh", value=nextcord.utils.format_dt(bot.user.created_at), inline=False)
-	inbot.add_field(name="Nơi sinh", value="Việt Nam (Vietnamese) 🇻🇳", inline=False)
-	inbot.add_field(name="Ping",value=f"{round(bot.latency * 1000)}ms",inline=False)
 
-	on = round((nextcord.utils.utcnow() - bot.on_time).total_seconds())
-	ontime = func.convert.parse_duration(on)
-	inbot.add_field(name="Thời gian bot đã online",value=ontime,inline=False)
-	inbot.add_field(name="Tổng người dùng",value=bot.user_count,inline=False)
-	inbot.add_field(name="Tổng máy chủ",value=bot.guild_count,inline=False)
-	inbot.add_field(name="RAM",value=f"{ram().percent}%")
 
-	await ctx.send(embed=inbot)
 #MODERATOR COMMAND!!
 
 
@@ -919,7 +901,7 @@ async def testapihug(ctx):
 
 
 
-@bot.command()
+@bot.command(hidden=True)
 async def log_channel(ctx, channel: discord.TextChannel):
     with open("userdata/logchannel.json", "r") as f:
         logdata = json.load(f)
@@ -939,25 +921,10 @@ async def log_channel(ctx, channel: discord.TextChannel):
 
 
 
-@bot.command()
-async def invites(ctx, usr: discord.Member = None):
-    if usr == None:
-        user = ctx.author
-    else:
-        user = usr
-    total_invites = 0
-    for i in await ctx.guild.invites():
-        if i.inviter == user:
-            total_invites += i.uses
-    await ctx.send(f"{user} đã mời {total_invites} người vào server!")
 
 
-@bot.command()
-async def poll(ctx, *, text):
-    await ctx.message.delete()
-    msg = await ctx.send(text)
-    await msg.add_reaction("👍")
-    await msg.add_reaction("👎")
+
+
 
 
 @bot.command()
@@ -987,44 +954,12 @@ async def ask(ctx, *, question):
             ctx.author.mention))
 
 
-@bot.command(aliases=["t2e"])
-async def text2emo(ctx, *, text):
-    emoji = []
-    for i in text.lower():
-        if i.isdecimal():
-            num = {
-                "0": "zero",
-                "1": "one",
-                "2": "two",
-                "3": "three",
-                "4": "four",
-                "5": "five",
-                "6": "six",
-                "7": "seven",
-                "8": "eight",
-                "9": "nine"
-            }
-            emoji.append(f":{num.get(i)}:")
-        elif i.isalpha():
-            emoji.append(f":regional_indicator_{i}: ")
-        else:
-            emoji.append(i)
-    await ctx.send("".join(emoji))
 
 
 
 
-@bot.command()
-@commands.cooldown(1, 10, commands.BucketType.user)
-async def askgoogle(ctx, *,tukhoa):
 
-		author = ctx.author.mention
-		async with ctx.typing():
-			list = []
-			for j in search(tukhoa,tld="co.in",num=5,stop=5,pause=2):
-				list.append(f"👉 {j}")
-			embed0 = Embed(description="\n \n".join(list))
-			await ctx.send(f"{author} Nếu cần tìm thứ gì đoá nhớ dùng lệnh t!askgoogle để hỏi chị nha!:D",embed=embed0)
+
 
 afklog = {}
 afkfile =  "userdata/afk.json"
@@ -1105,13 +1040,11 @@ for filename in os.listdir('./cogs'):
 					raise e 
 				else:
 					pass
-
-
-if __name__ == "__main__":
+def main():
 	bot.version = "0.1.1"
 	bot.ipc.start()
-	#dashboard.run(bot)
-	#bot.loop.create_task(server_setup(()))
-	
-	loop.create_task(bot.start(Token,reconnect=True))
-	loop.create_task(app.run(host="0.0.0.0",port=8080,debug=True,loop=loop))
+	loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
+	loop.run_until_complete(bot.run(Token,reconnect=True))
+
+if __name__ == "__main__":
+	main()

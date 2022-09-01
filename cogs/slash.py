@@ -42,8 +42,8 @@ class Slash(commands.Cog):
 			elif type(channel) == VoiceChannel:
 				voice_count += 1
 		sve = Embed(title="ℹ️ Thông tin về server",color=Color.random())
-		sve.set_author(name=ctx.guild.name, icon_url=ctx.guild.icon)
-		sve.set_thumbnail(url=ctx.guild.icon)
+		sve.set_author(name=ctx.guild.name, icon_url=ctx.guild.icon if ctx.guild.icon is not None else "https://ik.imagekit.io/tcdn/cdn/6CB2B428-94B8-486A-B496-00BEA267E4E3_WmQKiqsY8.png")
+		sve.set_thumbnail(url=ctx.guild.icon if ctx.guild.icon is not None else "https://ik.imagekit.io/tcdn/cdn/6CB2B428-94B8-486A-B496-00BEA267E4E3_WmQKiqsY8.png")
 		sve.add_field(name="🆔 ID server",value=ctx.guild.id,inline=False)
 		sve.add_field(name="📅 Được tạo vào:",value=str(nextcord.utils.format_dt(ctx.guild.created_at, style="R")),inline=False)
 		sve.add_field(name=f"👥 Tổng thành viên ({ctx.guild.member_count})",value=f"**{online_count}** Online\n**{boost_count}** nâng cấp (boost)",inline=False)

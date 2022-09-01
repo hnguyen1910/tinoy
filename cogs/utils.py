@@ -7,7 +7,7 @@ import random
 import func
 from qrcode import QRCode
 from nextcord.ext import commands
-from nextcord import Color,Embed,VerificationLevel,Status,TextChannel,VoiceChannel,InvalidArgument
+from nextcord import Color,Embed,VerificationLevel,Status,TextChannel,VoiceChannel,InvalidArgument,Member
 from nextcord.ext.commands import has_permissions,bot_has_permissions
 import googletrans
 from asyncio import sleep
@@ -548,8 +548,38 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 					else:
 						url = str(j["short_url"])
 						return await ctx.send(f"Đã rút gọn link: {url}")
-
-
-
+						
+	@commands.command(aliases=["t2e"])
+	async def text2emo(self,ctx, *, text):
+		emoji = []
+		for i in text.lower():
+			if i.isdecimal():
+				num = {"0": "zero","1": "one","2": "two","3": "three","4": "four","5": "five","6": "six","7": "seven","8": "eight","9": "nine"}
+				emoji.append(f":{num.get(i)}:")
+			elif i.isalpha():
+				emoji.append(f":regional_indicator_{i}: ")
+			else:
+				emoji.append(i)
+			await ctx.send("".join(emoji))
+			
+	@commands.command()
+	async def poll(self,ctx, *, question):
+		await ctx.message.delete()
+		msg = await ctx.send(question)
+		await msg.add_reaction("👍")
+		await msg.add_reaction("👎")
+		
+	@commands.command()
+	async def invites(self,ctx, usr: Member = None):
+		if usr == None:
+			user = ctx.author
+		else:
+			user = usr
+		total_invites = 0
+		for i in await ctx.guild.invites():
+			if i.inviter == user:
+				total_invites += i.uses
+		await ctx.send(f"{user} đã mời {total_invites} người vào server!")
+	
 def setup(bot):
 	bot.add_cog(Utils(bot))
