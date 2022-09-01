@@ -130,6 +130,7 @@ class Tinoy(commands.Bot):
 		await self.wait_until_ready()
 
 	async def on_ready(self):
+
 		import aiosqlite
 		async with aiosqlite.connect("databases/economy.sqlite") as db:
 			async with db.cursor() as cs:

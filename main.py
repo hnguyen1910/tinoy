@@ -1041,9 +1041,11 @@ for filename in os.listdir('./cogs'):
 				else:
 					pass
 def main():
-	bot.version = "0.1.1"
 	bot.ipc.start()
+	bot.version = "0.1.1"
+
 	loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
+
 	loop.run_until_complete(bot.run(Token,reconnect=True))
 
 if __name__ == "__main__":
