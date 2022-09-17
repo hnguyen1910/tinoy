@@ -56,7 +56,7 @@ nextcord==2.0.0a10
 nextcord-ext-activities==2022.6.11
 nextcord-ext-ipc @ https://files.pythonhosted.org/packages/6a/4b/8ce54432ee2340e294fe8a2ba676ef73e51bb194877633a48d4b1662fa66/nextcord_ext_ipc-2.2.1-py3-none-any.whl#sha256=6297176a0a008f2bbba658d3769f61eea8e9c5df48cf0c7f9432676b797cf6b6
 numpy @ https://files.pythonhosted.org/packages/2c/5b/ba2f6d662dfc0c8c9927c05faf2e722a7a7f417ad4665800f819174b818f/numpy-1.23.2-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl#sha256=bd5b7ccae24e3d8501ee5563e82febc1771e73bd268eef82a1e8d2b4d556ae66
-oauthlib==3.2.0
+oauthlib==3.2.1
 packaging @ https://files.pythonhosted.org/packages/05/8e/8de486cbd03baba4deef4142bd643a3e7bbe954a784dc1bb17142572d127/packaging-21.3-py3-none-any.whl#sha256=ef103e05f519cdc783ae24ea4e2e0f508a9c99b2d4969652eed6a2e1ea5bd522
 pafy @ https://files.pythonhosted.org/packages/74/69/829919eeadff695338f98fa12bb99e45490761a2010c8d688d88b6df194a/pafy-0.5.5-py2.py3-none-any.whl#sha256=769e35aa6988686d47fa2ab235d15c9952c7873c470f6a6b05cf6bcd93e62515
 parso @ https://files.pythonhosted.org/packages/05/63/8011bd08a4111858f79d2b09aad86638490d62fbf881c44e434a6dfca87b/parso-0.8.3-py2.py3-none-any.whl#sha256=c001d4636cd3aecdaf33cbb40aebb59b094be2a74c556778ef5576c175e19e75
