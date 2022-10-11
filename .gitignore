@@ -272,3 +272,4 @@ cython_debug/
 replit.nix
 
 discord.log
+error.log
