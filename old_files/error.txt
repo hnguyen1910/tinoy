@@ -1,0 +1,354 @@
+@bot.command()
+async def bjtest(ctx,tiencuoc:int):
+	id = str(ctx.author.id)
+	if id not in cashdata:
+		await ctx.send('Bạn chưa có tài khoản!Hãy tạo một tài khoản bằng lệnh t!motaikhoan')
+	elif cashdata[id] < tiencuoc:
+		await ctx.send('Bạn không có đủ tiền để cược!')
+	else:
+		em = Embed(title='LOADING...',color=Color.darker_grey())
+		em.add_field(name='Đang phát bài...', value='- - - - - - - - - -', inline=False)
+		message = await ctx.send(embed=em)
+		await sleep(2)
+		em2 = Embed(description='Số tiền cược: {} Ticoin'.format(tiencuoc))
+		em2.set_author(name='Một ván bài xì dách đã bắt đầu!!!',icon_url=ctx.author.avatar_url)
+		dealer = []
+		you = []
+		while len(dealer) != 2:
+			dealer.append(randint(1,10))
+			if len(dealer) == 2:
+				em2.add_field(name='Đối thủ:', value=f'{dealer[0]},X \n Tổng cộng: ???', inline=False)
+		while len(you) != 2:
+			you.append(randint(1,10))
+			if len(you) == 2:
+				em2.add_field(name='Bạn:', value=f"{you} \n Tổng cộng: {sum(you)}", inline=False)
+			await message.edit(embed=em2)
+		em3= Embed(description='Số tiền cược: {} Ticoin'.format(tiencuoc))
+		em3.set_author(name='Một ván bài xì dách đã kết thúc!!!',icon_url=ctx.author.avatar_url)
+		if sum(dealer) == 21:
+			em3.add_field(name='Đối thủ đã thắng!', value='{} \n Tổng cộng : 21'.format(dealer), inline=False)
+			em3.add_field(name='Bạn đã thua!', value='{} \n Tổng cộng: {}'.format(you,sum(you)), inline=False)
+			cashdata[id] -= tiencuoc
+			savecash()
+		elif sum(dealer) > 21:
+			em3.add_field(name='Đối thủ đã thua!', value='{} \n Tổng cộng: {}'.format(dealer,sum(dealer)), inline=False)
+			em3.add_field(name='Bạn đã thắng!', value='{} \n Tổng cộng: {}'.format(dealer,sum(dealer)), inline=False)
+			cashdata[id] += tiencuoc
+			savecash()
+		await message.edit(embed=em3)
+		em4 = Embed(description='Số tiền cược: {} Ticoin'.format(tiencuoc))
+		em4.set_author(name='Ván bài đang diễn ra',icon_url=ctx.author.avatar_url)
+		while sum(you) < 21:
+			await message.add_reaction("👊")
+			await message.add_reaction("⛔️")
+			def check(reaction, user):
+				return user == ctx.author and str(reaction.emoji) in ["👊","⛔️"]
+			while True:
+				try:
+					reaction, user = await bot.wait_for("reaction_add", timeout=60, check=check)
+					if str(reaction.emoji) == "👊":
+						you.append(randint(1,10))
+						em4.add_field(name='Bạn:',value= '{} \n Tổng cộng: {}'.format(you,sum(you)),inline=False)
+					else:
+						em4.add_field(name='Đối thủ:',value='{} \n Tổng cộng: {}'.format(dealer,sum(dealer)),inline=False)
+						em4.add_field(name='Bạn:',value= '{} \n Tổng cộng: {}'.format(you,sum(you)),inline=False)
+						if sum(dealer) > sum(you):
+							em4.add_field(name='Bạn đã thua!!',value= '{} \n Tổng cộng: {}'.format(you,sum(you)),inline=False)
+							em4.add_field(name='Đối thủ đã thắng!!',value='{} \n Tổng cộng: {}'.format(dealer,sum(dealer)),inline=False)
+							cashdata[id] -= tiencuoc
+							savecash()
+						else:
+							em4.add_field(name='Bạn đã thắng!!!',value= '{} \n Tổng cộng: {}'.format(you,sum(you)),inline=False)
+							em4.add_field(name='Đối thủ đã thua!!!',value='{} \n Tổng cộng: {}'.format(dealer,sum(dealer)),inline=False)
+							cashdata[id] += tiencuoc
+							savecash()
+							await message.edit(embed=em4)
+							await message.clear_reactions()
+							break
+
+@bot.command()
+async def baicao(ctx,tiencuoc:int):
+	id = str(ctx.author.id)
+	if id not in cashdata:
+		await ctx.send('Bạn chưa có tài khoản,oh no! Hãy mở tài khoản bằng lệnh {}motaikhoan nhé'.format(pf))
+	elif cashdata[id] < tiencuoc:
+		await ctx.send('Bạn không có đủ tiền để đặt cược :/ \n Tiền trong tài khoản: {}'.format(cashdata[id]))
+	else:
+		bcembedcb = Embed(title='Đang phát bài... \n - - - - - - - - - -',description='Số tiền cược: Đang tải...')
+		mes = await ctx.send(content='Đang bắt đầu ván bài mới...',embed=bcembedcb)
+		await sleep(2)
+		bot0 = []
+		me = []
+		bcembeds = Embed(title='Bấm 👊 để cược gấp 2 lần cho ván này, \n ⛔️ để từ chối',description='Số tiền cược: {}'.format(tiencuoc),color=Color.from_rgb(48,48,48))
+		bcembeds.set_author(name='{} đã bỏ {} để chơi bài cào!'.format(ctx.author,tiencuoc), icon_url=ctx.author.avatar_url)
+		bcembeds.set_fo
+		while len(bot0) != 3:
+			bot0.append(randint(1,10))
+			if len(bot0) == 3:
+				bcembeds.add_field(name='Đối thủ:', value='X,X,X \n Tổng cộng: ?', inline=False)
+		while len(me) != 3:
+			me.append(randint(1,10))
+			if len(me) == 3:
+				bcembeds.add_field(name='Bạn:', value='{},{},X \n Tổng cộng: {}'.format(me[0],me[1],sum(me[0],me[1])), inline=False)
+				mess = await mes.edit(embed=bcembeds)
+				mess.add_reaction("👊")
+				mess.add_reaction("⛔️")
+				def check(reaction,user):
+					return user == ctx.author and str(reaction.emoji) in ['👊','⛔️']
+				while True:
+					try:
+						reaction,user = await bot.wait_for('reaction_add',check=check,timeout=120)
+						if str(reaction.emoji) == '👊':
+							mess.clear_reaction()
+							x2tien = int(tiencuoc) * 2
+							if cashdata[id] < x2tien:
+								await ctx.send('Bạn không có đủ tiền để cược gấp đôi!!!',delete_after=2)
+							else:
+								bcembed1 = Embed(title='Bạn đã chọn cược gấp đôi!!!',description='Số tiền cược hiện tại: {}({} x 2 = {})'.format(x2tien,tiencuoc,x2tien))
+								bcembed1.set_author(name='{} đã cược {} để chơi bài cào!'.format(ctx.author,tiencuoc), icon_url=ctx.author.avatar_url)
+								if sum(me) < sum(bot0):
+									bcembed1.add_field(name='Đối thủ đã thắng!', value='{} \n Tổng cộng: {}'.format(bot0,sum(bot0)), inline=False)
+									bcembed1.add_field(name='Bạn đã thua :/ và mất {} Ticoin'.format(x2tien), value='{} \n Tổng cộng: {}'.format(me,sum(me)), inline=False)
+									cashdata[id] -= x2tien
+									savecash()
+									await mess.edit(embed=bcembed1)
+								elif sum(me) > sum(bot0):
+									bcembed1.add_field(name='Đối thủ đã thua', value='{} \n Tổng cộng: {}'.format(bot0,sum(bot0)), inline=False)
+									bcembed1.add_field(name='Bạn đã thắng và nhận được {} Ticoin'.format(x2tien), value='{} \n Tổng cộng: {}'.format(me,sum(me)), inline=False)
+									await mes.edit(embed=bcembed1)
+									cashdata[id] += x2tien
+									savecash()
+						else:
+							mess.clear_reactions()
+							bcembed2 = Embed(title='Bạn đã chọn không cược gấp đôi!',description='Số tiền cược: {}'.format(tiencuoc))
+							bcembed2.set_author(name='{} đã cược {} để chơi bài cào!'.format(ctx.author,tiencuoc),icon_url=ctx.author.avatar_url)
+							if sum(me) < sum(bot0):
+								bcembed2.add_field(name='Đối thủ đã thắng!', value='{} \n Tổng cộng: {}'.format(bot0,sum(bot0)), inline=False)
+								bcembed2.add_field(name='Bạn đã thua và mất {} Ticoin'.format(tiencuoc), value='{} \n Tổng cộng: {}'.format(me,sum(me)), inline=False)
+								cashdata[id] -= tiencuoc
+								savecash()
+								await mes.edit(embed=bcembed2)
+
+
+
+
+
+
+
+
+
+@bot.command(aliases=['h'])
+async def help(ctx):
+  hlpembed = discord.Embed(title='Danh sách các lệnh bot hiện có',color=discord.Color.random())
+  hlpembed.add_field(name=pf+'help', value='Hiện bảng lệnh này', inline=False)  
+  hlpembed.add_field(name=pf+'invite', value='Hiện link mời bot vào server của bạn', inline=False)
+  hlpembed.add_field(name='**Toán học**',value='==========================',inline=False)
+  hlpembed.add_field(name=pf+'cong <num1> <num2>', value='Cộng hai số đã cho', inline=False)
+  hlpembed.add_field(name=pf+'tru <num1> <num2>', value='Trừ hai số đã cho', inline=False) 
+  hlpembed.add_field(name=pf+'nhan <num1> <num2>', value='Nhân hai số đã cho', inline=False)  
+  hlpembed.add_field(name=pf+'chia <num1> <num2>', value='Chia hai số đã cho', inline=False)
+  hlpembed.add_field(name='**Biểu cảm**',value='==========================',inline=False)
+  hlpembed.add_field(name=pf+'sad', value='Bot buồn thay bạn', inline=False)  
+  hlpembed.add_field(name=pf+'cuoi', value='Bot cười giùm bạn', inline=False)
+  hlpembed.add_field(name='**Vui vẻ**',value='==========================', inline=False)  
+  hlpembed.add_field(name=pf+'randomn <số bạn muốn>', value='Quay ngẫu nhiên số từ 1 đến số bạn đã cho', inline=False) 
+  hlpembed.add_field(name=pf+'avatar (tag người nào đó)', value='Xem avatar của bạn hoặc người khác', inline=False)  
+  hlpembed.add_field(name=pf+'serverinfo', value='Bot tiết lộ vài thông tin về server', inline=False)
+  hlpembed.add_field(name='**Lệnh dành cho mod/admin**',value='==========================',inline=False)
+  hlpembed.add_field(name=pf+'purge <số lượng> hoặc all', value='Xoá tin nhắn', inline=False)
+  hlpembed.add_field(name=pf+'spam <số lượng> <tin nhắn>',value='Spam tin nhắn',inline=True)
+  hlpembed.add_field(name=pf+'nuke <1 hoặc 2>',value='Nuke server bạn :>',inline=True)
+  hlpembed.add_field(name='Server hỗ trợ', value='Đang xây dựng...', inline=False)
+  await ctx.send( embed = hlpembed
+
+
+
+
+SONGS_FOLDER = "songs/"
+SONGS_LIST = []
+CURRENT_SONG = 0
+YDL_OPTS = {
+    "outtmpl": SONGS_FOLDER + "%(title)s.%(ext)s",
+    "format": "bestaudio/best",
+    "postprocessors": [{
+        "key": "FFmpegExtractAudio",
+        "preferredcodec": "mp3",
+        "preferredquality": "192",}],
+    }
+
+@bot.command()
+async def join(ctx):
+	user_voice_channel = ctx.message.author.voice.channel
+	voice = get(bot.voice_clients, guild=ctx.guild)
+
+	if voice and voice.is_connected():
+		bot_voice_channel = voice.channel
+	
+	if user_voice_channel == bot_voice_channel:
+		await ctx.send("Tui đang ở {0} sẵn rồi mà :v".format(user_voice_channel))
+	else:
+		
+
+    
+    @commands.command()
+    async def leave(self, ctx):
+        user_voice_channel = ctx.message.author.voice.channel # The voice channel the user is in
+        voice = get(self.client.voice_clients, guild=ctx.guild) # Gets the specific bot voice client the user wants to disconnect
+
+        if voice and voice.is_connected(): # If there is a bot voice client, and it is connected
+            bot_voice_channel = voice.channel
+
+            if user_voice_channel != bot_voice_channel: # If the user and bot are in different channels
+                await ctx.send("You cannot disconnect this bot from {0} when you are in {1}".format(bot_voice_channel, user_voice_channel))
+            else:
+                await voice.disconnect() # Disconnects the voice client
+                await ctx.send("this bot has been disconnected from {0}".format(user_voice_channel))
+        else:
+            await ctx.send("There is no instance of this bot to disconnect from this voice channel currently")
+
+    @commands.command(aliases=["p"])
+    async def play(self, ctx):
+        await self.client.get_command("join").callback(self, ctx) # Joins the channel the user is in
+        voice = get(self.client.voice_clients, guild=ctx.guild)
+
+        async def play_next(self, ctx):
+            global CURRENT_SONG
+            for file in os.listdir("./songs"):
+                print(file)
+                print("CURRENT SONG = {0}".format(CURRENT_SONG))
+                if file.endswith(".mp3"):
+                    file_prefix = int(file[:3])
+
+                    if CURRENT_SONG < file_prefix:
+                        print("Current song has been changed")
+                        CURRENT_SONG = file_prefix
+                    
+                    if file_prefix == CURRENT_SONG and not voice.is_playing():
+                        await voice.play(discord.FFmpegPCMAudio(SONGS_FOLDER + file), after= await play_next(self, ctx))
+                        voice.source = discord.PCMVolumeTransformer(voice.source)
+                        voice.source.volume = 0.25
+        
+        await play_next(self, ctx)
+
+    
+    @commands.command(aliases=["q"])
+    async def queue(self, ctx, url: str):
+
+        song_prefix = lambda X: "00"+X if len(X) == 1 else "0"+X if len(X) == 2 else X
+
+        with youtube_dl.YoutubeDL(YDL_OPTS) as ydl:
+            ydl.download([url]) # Downloads the url
+        
+        song_number = 0
+
+        for file in os.listdir(SONGS_FOLDER):
+            filepath = SONGS_FOLDER + file            
+            if file.endswith(".mp3"):
+                song_number += 1
+                if not file[:3].isdigit():
+                    print(file)
+                    print(filepath)
+
+@bot.command()
+async def setticket(ctx, channel: discord.TextChannel, *, chude):
+    view1 = View(timeout=None)
+    view = View(timeout=None)
+    with open("userdata/ticket.json", "r") as f:
+        counter = json.load(f)
+    if str(ctx.guild.id) not in counter:
+        counter[str(ctx.guild.id)] = 0
+    elif str(ctx.channel.id) not in counter:
+        counter[str(ctx.channel.id)] = 0
+    elif int(counter[str(ctx.guild.id)]) >= 5:
+        await ctx.send("Tối đa được tạo 5 phòng vé")
+    return
+
+    counter[str(ctx.guild.id)] += 1
+    counter[str(ctx.channel.id)] += 1
+    with open("userdata/ticket.json", "w") as f:
+        json.dump(counter, f)
+    ticketcount = counter[str(ctx.channel.id)]
+    ticketem = Embed(title=f"{chude}", description="Bấm vào nút 🎫 để tạo vé!")
+    ticketem.set_footer(text="UwU")
+    ticketbutton = Button(label="Tạo vé",emoji="🎫",style=buttontype.secondary)
+    async def callback1(interaction):
+		    overwrite = {interaction.user:discord.PermissionOverwrite(read_messages=True,send_messages=True),interaction.guild.default_role:discord.PermissionOverwrite(read_messages=False)}
+		    channelticket = await interaction.guild.create_text_channel(name=f"Ticket #{ticketcount}",overwrites=overwrite)
+		    deletebutton = Button(label="Xoá kênh",style=buttontype.danger,emoji="🗑")
+		    async def callback(interaction):
+				    await interaction.channel.delete()
+		    deletebutton.callback = callback
+		    view.add_item(deletebutton)
+    await channelticket.send(f"{ctx.author.mention},chào mừng đến với kênh :D", view=view)
+    ticketbutton.callback = callback1
+    view1.add_item(ticketbutton)
+    await bot.get_channel(channel.id).send(embed=ticketem, view=view1)
+
+@setticket.error
+async def ticket_error(ctx,error):
+	await ctx.send(error)
+	raise error
+
+
+
+@bot.command()
+@has_permissions(administrator=True)
+async def reset(ctx, y=None):
+    if y == None:
+        await ctx.send("Hiện tại chỉ có lệnh reset ticket")
+    elif y == "ticket":
+        with open("userdata/ticket.json", "r") as f:
+            counter = json.load(f)
+        counter[str(ctx.guild.id)] = 0
+        with open("userdata/ticket.json", "w") as f:
+            json.dump(counter, f)
+        await ctx.send("Đã reset thành công!")
+
+	@commands.command(aliases=["canhbao"])
+	@has_permissions(kick_members=True )
+	async def warn(self,ctx,user:Member,*,reason:str):
+		data = readjson("userdata/warn.json")
+		if str(ctx.guild.id) not in data:
+			data[str(ctx.guild.id)] = {}
+			dumpjson("userdata/warn.json",data)
+		if str(ctx.author.id) not in data[str(ctx.guild.id)]:
+			data[str(ctx.guild.id)][str(ctx.author.id)] = {}
+			data[str(ctx.guild.id)][str(ctx.author.id)]["count"] = {}
+			dumpjson("userdata/warn.json", data)
+		userdata = data[str(ctx.guild.id)][str(ctx.author.id)]
+		userdata["count"]["count"] = 
+		userdata["count"]["reason"] = reason
+		dumpjson("userdata/warn.json",userdata)
+		count = int(userdata["count"])
+		em = Embed(title="Đã thêm cảnh báo!")
+		em.add_field(name=f"Lý do cảnh báo: {reason}", value=f"Tổng số lần cảnh báo: {count}\nBạn muốn xem danh sách cảnh báo?Dùng {ctx.prefix}warnings", inline=False)
+		em.set_footer(text=f"Được cảnh báo bởi {ctx.author}",icon_url=ctx.author.avatar)
+		em.set_author(name=user,icon_url=user.avatar)
+		await ctx.send(embed=em)
+		log = readjson("userdata/logchannel.json")
+		if str(ctx.guild.id) in log:
+			logem = Embed(title="Đã có người được thêm cảnh báo!")
+			logem.add_field(name=f"Lý do: {reason}", value=f"Cảnh báo bởi: {ctx.author.mention}({ctx.author})\nNgười bị cảnh báo {user.mention}({user})", inline=False)
+			channelid = log[str(ctx.guild.id)]
+			channel = await self.bot.get_channel(int(channelid))
+			await channel.send(embed=logem)
+
+	@commands.command()
+	@commands.cooldown(1,5,cdtype.user)
+	async def warnings(self,ctx,member:Member = None):
+		if member == None:
+			member = ctx.author
+		warns = readjson("userdata/warn.json")
+		if str(ctx.guild.id) not in warns:
+			warns[str(ctx.guild.id)] = {}
+		if str(ctx.author.id) not in warns[str(ctx.guild.id)]:
+			warns[str(ctx.guild.id)][str(ctx.author.id)] = {}
+		dumpjson("userdata/warn.json",warns)
+		userdata = warns[str(ctx.guild.id)][str(ctx.author.id)]
+		warnlist = []
+		for count in range(len(userdata["count"])):
+			for reason in range(len(userdata["count"]["reason"])):
+				warnlist.append(f"{count}.{reason}")
+		warnem = Embed(title="Danh sách cảnh báo",description="\n".join(warnlist))
+		await ctx.send(embed=warnem)
+		

@@ -1,0 +1,10 @@
+# fly.toml file generated for tinoy on 2022-10-14T13:00:27Z
+
+app = "tinoy"
+kill_signal = "SIGINT"
+kill_timeout = 5
+processes = []
+
+[env]
+prefix="."
+Token="MTAxMzA4ODY4NzE3ODkxMTgwNg.GPWHgt.LArE1xUgAlk6TcYplqoUsQM-Ebx_v68FNzouqA"
