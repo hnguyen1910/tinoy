@@ -1,37 +1,11 @@
 import os
-import json
-#import dashboard
-import logging
-import random
-import logging
-import asyncio
-import nextcord as discord
 import nextcord
-import contextlib
-import datetime
-import youtube_dl
-import inspect
-from nextcord.ext import commands,ipc,tasks
-from nextcord.ext.commands import has_permissions, has_role,  MissingPermissions, MissingRole, MissingRequiredArgument
-from coolerconsole import Console as cons
-from googlesearch import search
-from nextcord import Member, Color
-from nextcord import Embed, File
-from typing import Optional
-from random import choice
-from nextcord import Member
-from nextcord.ext.commands import has_permissions, MissingPermissions
-from asyncio import TimeoutError, sleep
-from nextcord.ext import commands
-from nextcord import File,Interaction
-from nextcord.ui import Button, View, Select
-from random import randint
-from asyncio import sleep
-from nextcord import ButtonStyle as buttontype
-from dotenv import load_dotenv
-from func import readjson 
 import aiosqlite
-from server import app,loop
+import logging
+from dotenv import load_dotenv
+from src import Tinoy
+from nextcord.ext import commands
+
 
 load_dotenv()
 
@@ -64,9 +38,9 @@ async def get_prefix(bot, message):
 				else:
 					return commands.when_mentioned_or(pf)(bot,message)
 				
-from src import Tinoy
+
         
-bot = Tinoy(prefix=get_prefix,intents=intent,status=nextcord.Status.idle,loop=loop)
+bot = Tinoy(prefix=get_prefix,intents=intent,status=nextcord.Status.idle)
 
 
 activities = None
@@ -129,27 +103,14 @@ for filename in os.listdir('./cogs'):
 		try:
 			bot.load_extension(f'cogs.{filename[:-3]}')
 			print(f"Đã cài {filename[:-3]}")
-		except Exception as e:
-			if noask is None:
-				print(f"Đã có lỗi xảy ra | {e}")
-				ans = input("Bạn có muốn raise lỗi? ")
-				if str(ans.lower()) == "y":
-					try:
-						for filename in os.listdir('./cogs'):
-							if filename.endswith('.py'):
-								bot.unload_extension(f"cogs.{filename[:-3]}")
-					except:
-						pass
-					raise e 
-				else:
-					pass
+		except:
+			print(f"Không thể cài {filename[:-3]}")
 def main():
 	bot.ipc.start()
 	bot.version = "0.1.1"
 
-	loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
-
-	loop.run_until_complete(bot.run(Token,reconnect=True))
+	#loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
+	bot.run(Token,reconnect=True)
 
 if __name__ == "__main__":
 	main()
