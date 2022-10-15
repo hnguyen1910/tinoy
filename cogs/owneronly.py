@@ -4,11 +4,45 @@ import func
 import os
 from nextcord.ext import commands
 from cogs.event import event
-from nextcord import Embed,Color
+from nextcord import Embed,Color,Member
 
 class OwnerOnly(commands.Cog,command_attrs=dict(hidden=True)):
 	def __init__(self,bot):
 		self.bot = bot
+		
+	@commands.command(aliases=['pbeta'])
+	async def purge_beta(self,ctx, limit, member: Member = None):
+		await ctx.message.delete()
+		msg = []
+		try:
+			limit = int(limit)
+		except:
+			return await ctx.send("Hãy nhập một số tự nhiên >0")
+		if not member:
+			await ctx.channel.purge(limit=limit)
+			return await ctx.send(f"Đã xoá {limit} tin nhắn", delete_after=3)
+		async for m in ctx.channel.history():
+			if len(msg) == limit:
+				break
+			if m.author == member:
+				msg.append(m)
+		await ctx.channel.delete_messages(msg)
+		await ctx.send(f"Đã xoá {limit} tin nhắn của {member.mention}",delete_after=3)
+		
+	@commands.command(aliases=['speak', 's'])
+	async def say(self,ctx, *, text):
+		if ctx.author.id == 834446726445269090:
+			await ctx.message.delete()
+			await ctx.send(f"{text}")
+		else:
+			raise commands.CommandNotFound(message=ctx.message)
+	@commands.command()
+	async def edit(self,ctx, msgID: int, *, msg):
+		message = await ctx.fetch_message(msgID)
+		await message.edit(content=msg)
+    await ctx.message.delete()
+
+
 
 	@commands.command()
 	@commands.is_owner()
@@ -72,6 +106,15 @@ class OwnerOnly(commands.Cog,command_attrs=dict(hidden=True)):
 		await ctx.send(file=file)
 		os.unlink(f"image/temp/avatar-{user.id}.png")
 				#390,196
+		
+	@commands.command(hidden=True)
+	@commands.is_owner()
+	async def commandslist(self,ctx):
+		_list = []
+		for command in self.bot.commands:
+			_list.append(command.name)
+		_list.sort()
+		await ctx.send("\n".join(_list))
 
 def setup(bot):
 	bot.add_cog(OwnerOnly(bot))

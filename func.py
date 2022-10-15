@@ -445,3 +445,16 @@ def create_err_handle(overrides):
 def add_err_handler(app,code,handler):
 	middleware = create_err_handle({code:handler })
 	app.middlewares.append(middleware)
+
+async def lock_channel(channel):
+    overwrite = channel.overwrites_for(channel.guild.default_role)
+    overwrite.send_messages = False
+    await channel.set_permissions(channel.guild.default_role,
+                                  overwrite=overwrite)
+
+
+async def unlock_channel(channel):
+    overwrite = channel.overwrites_for(channel.guild.default_role)
+    overwrite.send_messages = True
+    await channel.set_permissions(channel.guild.default_role,
+                                  overwrite=overwrite)

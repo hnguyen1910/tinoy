@@ -16,6 +16,13 @@ import aiosqlite
 class Event(commands.Cog):
 	def __init__(self,bot:commands.Bot):
 		self.bot = bot
+		
+	@event()
+	async def on_message(self,message):
+		if self.bot.user.mentioned_in(message):
+			await message.channel.send("Sao thế")
+		await self.bot.process_commands(message)
+
 
 	@event(name="on_command")
 	async def command_logger(self,ctx):
@@ -77,23 +84,7 @@ class Event(commands.Cog):
 			print(error)
 			raise error
 
-	@commands.Cog.listener()
-	async def on_message(self,ctx):
-		if not ctx.guild:
-			return
-		channelids = readjson("userdata/aichannel.json")
-		if ctx.author == self.bot.user:
-			return
-		if str(ctx.guild.id) in channelids:
-			if str(ctx.channel.id) == str(channelids[str(ctx.guild.id)]):
-				trans = Translator()
-				content = trans.translate(ctx.content,dest="en")
-				url = f"http://api.brainshop.ai/get?bid=162891&key=SKTtDY8wlBGW7dQx&uid={str(ctx.author.id)}&msg={content.text}"
-				response = requests.request("GET",url)
-				r = response.text[8:-2]
-				text = trans.translate(r,dest="vi")
-				await ctx.channel.send(text.text)
-				
+			
 
 
 	@event()

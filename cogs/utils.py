@@ -4,6 +4,7 @@ import json
 import typing
 import datetime
 import random
+import os
 import func
 from qrcode import QRCode
 from nextcord.ext import commands
@@ -14,6 +15,8 @@ from asyncio import sleep
 from func import in_math,convert
 from io import BytesIO
 from aiohttp import ClientSession
+
+pf = os.getenv("prefix")
 
 class Giveaway:
 	def __init__(self,ctx,end:bool,winner_count:int=1):
@@ -580,6 +583,39 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 			if i.inviter == user:
 				total_invites += i.uses
 		await ctx.send(f"{user} đã mời {total_invites} người vào server!")
+
+	@commands.command(aliases=["remind", "remindme", "remind_me"])
+	@commands.bot_has_permissions(attach_files=True, embed_links=True)
+	async def reminder(self,ctx, time, *, reminder):
+		user = ctx.author
+		embed = Embed(color=0x55a7f7, timestamp=datetime.datetime.utcnow())
+		embed.set_footer(text="Cảm ơn bạn đã sử dụng bot!".format(pf),icon_url=user.avatar.url)
+		seconds = 0
+		if reminder is None:
+			embed.add_field(name='Lỗi lỗi!',value='Hãy nói thứ bạn đang cần nhắc nhở')
+		if time.lower().endswith("d"):
+			seconds += int(time[:-1]) * 60 * 60 * 24
+			counter = f"{seconds // 60 // 60 // 24} ngày"
+		if time.lower().endswith("h"):
+			seconds += int(time[:-1]) * 60 * 60
+			counter = f"{seconds // 60 // 60} giờ"
+		if time.lower().endswith("m"):
+			seconds += int(time[:-1]) * 60
+			counter = f"{seconds // 60} phút"
+		if time.lower().endswith("s"):
+			seconds += int(time[:-1])
+			counter = f"{seconds} giây"
+		if seconds == 0:
+			embed.add_field(name='Lỗi,lỗi!',value='Hãy nhập thời gian tôi sẽ nhắc bạn\nLưu ý: Tối thiểu 1m(1 phút),tối đa 90d(90 ngày)')
+		elif seconds < 60:embed.add_field(name='Lỗi Lỗi!',value='Thời gian bạn đã nhập quá ngắn\n Thời gian tối thiểu: 1m(1 phút)')
+		elif seconds > 7776000:
+			embed.add_field(name='Lỗi lỗi',value='Thời gian bạn đã nhập quá dài\n Thời gian tối đa: 90d (90 ngày)')
+		else:
+			await ctx.send(f"Hợp lệ! Ok tôi sẽ nhắc bạn **{reminder}** trong **{counter}** nữa")
+			await sleep(seconds)
+			await ctx.author.send(f"UwU! Chào bạn,nếu ko nhớ thì bạn đã nói mình nhắc bạn **{reminder}** trong {counter} trước đó :D")
+			return
+		await ctx.send(embed=embed)
 	
 def setup(bot):
 	bot.add_cog(Utils(bot))

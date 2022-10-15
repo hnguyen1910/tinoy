@@ -21,6 +21,16 @@ class Emotes(commands.Cog):
 			await ctx.send("Bạn phải tag ai đó để chúc mừng sinh nhật họ ")
 		else:
 			raise error
+			
+	@commands.command(aliases=['buon'])
+	async def sad(self,ctx):
+		await ctx.message.delete()
+		await ctx.send('Buồn quá 😭')
+		
+	@commands.command(aliases=['laugh'])
+	async def cuoi(self,ctx):
+		await ctx.message.delete()
+		await ctx.send('Mé nó mắc cười 🤣🤣🤣🤣🤣🤣')
 
 def setup(bot):
 	bot.add_cog(Emotes(bot))

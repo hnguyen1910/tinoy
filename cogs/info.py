@@ -12,6 +12,21 @@ pf = os.getenv("prefix")
 class InfoBot(commands.Cog,description="Lệnh về thông tin của bot"):
 	def __init__(self,bot):
 		self.bot = bot
+
+	@commands.command()
+	async def ping(self,ctx):
+		await ctx.send(
+			f'Pong!\n Trả lời trong {round(self.bot.latency * 1000)}ms({round(self.bot.latency * 1000)}miligiây)')
+		
+	@commands.command(name='invite', aliases=['iv'])
+	async def invite(self,ctx):
+		invembed = Embed(description=
+        '<:addbot:959043465663119360> Add bot: [Link](https://discord.com/oauth2/authorize?client_id=906191476113961071&permissions=8&scope=bot%20applications.commands)\n<:topgg:959040942340440084> Top.gg: [Link](https://top.gg/bot/906191476113961071)',color=Color.blue())
+		await ctx.send(embed=invembed)
+		
+	@commands.command()
+	async def vote(self,ctx):
+		await ctx.invoke(self.invite)
 		
 	@commands.command()
 	async def infobot(self,ctx):

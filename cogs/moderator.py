@@ -12,6 +12,23 @@ from nextcord.ext.commands import BucketType as cdtype
 class Moderator(commands.Cog,description="Những lệnh dùng để quản lý server"):
 	def __init__(self,bot):
 		self.bot = bot
+		
+	@commands.command(aliases=['delete', 'dm'])
+	@has_permissions(kick_members=True)
+	async def purge(self,ctx, amount):
+		if amount == 'all':
+			await ctx.channel.purge()
+			await ctx.send('Đã xoá tất cả tin nhắn', delete_after=5)
+		else:
+			await ctx.channel.purge(limit=int(amount) + 1)
+			await ctx.send(f"Đã xoá {amount} tin nhắn", delete_after=5)
+			
+	@purge.error
+	async def purge_error(ctx, error):
+		if isinstance(error, MissingPermissions):
+			await ctx.send('Nói đơn giản là bạn thiếu quyền đấy :)')
+		else:
+			raise error
 
 	@commands.command(aliases=["timeout"])
 	@bot_has_permissions(moderate_members=True)

@@ -6,6 +6,7 @@ import datetime
 import json
 import os
 import asyncio
+from googlesearch import search
 from nextcord.ext import commands,activities
 from nextcord import Member,Embed,Color,File,utils
 from asyncio import sleep
@@ -14,9 +15,9 @@ import func
 import aiohttp
 from PIL import Image,ImageFont,ImageDraw
 import textwrap
-from test import Act
-from func import process_kbb,kqkbb
+from func import process_kbb,kqkbb,lock_channel,unlock_channel
 from typing import Optional
+
 
 rsa_authkey = os.getenv("rsa_authkey")
 
@@ -451,6 +452,49 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 				list.append(f"👉 {j}")
 			embed0 = Embed(description="\n \n".join(list))
 			await ctx.send(f"{author} Nếu cần tìm thứ gì đoá nhớ dùng lệnh t!askgoogle để hỏi chị nha!:D",embed=embed0)
+			
+	@commands.command(aliases=['doanso', 'ds', 'gtn'])
+	@commands.has_role("HOST_gtn")
+	async def guessthenumber(self,ctx, limit: int, timeout: int):
+		await lock_channel(ctx.channel)
+		await ctx.send('Tôi đang nghĩ đến số từ 1 đến {},hãy đoán nó nhé!\nBạn có {} giây'.format(limit, timeout))
+		await ctx.send("3")
+		await sleep(1)
+		await ctx.send('2')
+		await sleep(1)
+		await ctx.send('1')
+		await sleep(1)
+		await unlock_channel(ctx.channel)
+		await ctx.send('Bắt đầu!')
+		def is_num(m):
+			return m.content.isnumeric() and m.channel == ctx.channel
+		gtn = random.randint(1, limit)
+		while True:
+			response = await self.bot.wait_for('message', check=is_num, timeout=timeout)
+			guess = int(response.content)
+			if guess == gtn:
+				await response.reply('Đúng gòi')
+				await response.pin()
+				await lock_channel(ctx.channel)
+				await ctx.send('Người chiến thắng là {}!!!'.format(response.author.mention))
+				mes = await ctx.send('Bạn có muốn xoá tất cả tin nhắn không?\nGiới hạn xoá: 100 tin nhắn')
+				await mes.add_reaction("✅")
+				await mes.add_reaction("❌")
+				def check(user, reaction):
+					return user == ctx.author and str(reaction.emoji) in ['✅', '❌']
+				try:
+					reaction, user = await self.bot.wait_for('reaction_add',check=check,timeout=60)
+					if str(reaction.emoji) == "✅":
+						await ctx.channel.purge()
+					else:
+						await mes.clear_reactions()
+						break
+				except asyncio.TimeoutError:
+					await ctx.send('Đã hết thời gian :/')
+			elif guess < gtn:
+				await response.reply('Cao hơn')
+			elif guess > gtn:	
+				await response.reply('Thấp hơn')
 
 def setup(bot):
 	bot.add_cog(Fun(bot))
