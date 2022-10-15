@@ -21,7 +21,6 @@ class Event(commands.Cog):
 	async def on_message(self,message):
 		if self.bot.user.mentioned_in(message):
 			await message.channel.send("Sao thế")
-		await self.bot.process_commands(message)
 
 
 	@event(name="on_command")
