@@ -381,6 +381,53 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 		view.add_item(nextcord.ui.Button(label="Vào game",style=nextcord.ButtonStyle.link,url=str(inv_link)))
 		await ctx.send(embed=em,view=view)
 
+	
+	@play_in_vc.command(name="word_snacks",aliases=("ws"))
+	async def act_word_snacks(self,ctx,channel:nextcord.VoiceChannel=None):
+		if channel is None:
+			if not ctx.author.voice or not ctx.author.voice.channel:
+				await ctx.send("Vui lòng vào một kênh voice hoặc tag một kênh voice nào đó để tạo game")
+				return
+			else:
+				channel = ctx.author.voice.channel
+		try:
+			inv_link = await channel.create_activity_invite(activities.Activity.word_snacks)
+		except Exception as e:
+			await ctx.send(e)
+			return
+
+		em = Embed(title="UwU!!!!!",description=f"{ctx.author.mention} đã bắt đầu Word Snacks")
+		em.set_thumbnail(url="https://ik.imagekit.io/tcdn/cdn/word_snacks.png?ik-sdk-version=javascript-1.4.3&updatedAt=1665847779323")
+		em.set_author(name=ctx.author,icon_url=ctx.author.avatar.url)
+		em.add_field(name="Cách tham gia?",value="Nhấn vào nút bên dưới! 👇",inline=False)
+		em.set_footer(text="Lưu ý: Có thể chức năng này sẽ không thể hoạt động trên điện thoại")
+		view = nextcord.ui.View(timeout=180)
+		view.add_item(nextcord.ui.Button(label="Vào game",style=nextcord.ButtonStyle.link,url=str(inv_link)))
+		await ctx.send(embed=em,view=view)
+
+	@play_in_vc.command(name="betrayal")
+	async def act_betrayal(self,ctx,channel:nextcord.VoiceChannel=None):
+		if channel is None:
+			if not ctx.author.voice or not ctx.author.voice.channel:
+				await ctx.send("Vui lòng vào một kênh voice hoặc tag một kênh voice nào đó để tạo game")
+				return
+			else:
+				channel = ctx.author.voice.channel
+		try:
+			inv_link = await channel.create_activity_invite(activities.Activity.betrayal)
+		except Exception as e:
+			await ctx.send(e)
+			return
+
+		em = Embed(title="UwU!!!!!",description=f"{ctx.author.mention} đã bắt đầu Betrayal")
+		em.set_thumbnail(url="https://ik.imagekit.io/tcdn/cdn/sketch.png?ik-sdk-version=javascript-1.4.3&updatedAt=1647144533238")
+		em.set_author(name=ctx.author,icon_url=ctx.author.avatar.url)
+		em.add_field(name="Cách tham gia?",value="Nhấn vào nút bên dưới! 👇",inline=False)
+		em.set_footer(text="Lưu ý: Có thể chức năng này sẽ không thể hoạt động trên điện thoại")
+		view = nextcord.ui.View(timeout=180)
+		view.add_item(nextcord.ui.Button(label="Vào game",style=nextcord.ButtonStyle.link,url=str(inv_link)))
+		await ctx.send(embed=em,view=view)
+
 	@play_in_vc.command(name="sketch")
 	async def act_sketch(self,ctx,channel:nextcord.VoiceChannel=None):
 		if channel is None:

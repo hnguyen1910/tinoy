@@ -5,7 +5,6 @@ import logging
 from dotenv import load_dotenv
 from src import Tinoy
 from nextcord.ext import commands
-from server import loop,app
 
 
 load_dotenv()
@@ -41,7 +40,7 @@ async def get_prefix(bot, message):
 				
 
         
-bot = Tinoy(prefix=get_prefix,intents=intent,status=nextcord.Status.idle,loop=loop)
+bot = Tinoy(prefix=get_prefix,intents=intent,status=nextcord.Status.idle)
 
 
 activities = None
@@ -110,7 +109,7 @@ def main():
 	bot.ipc.start()
 	bot.version = "0.1"
 
-	loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
+	#loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
 	bot.run(Token,reconnect=True)
 
 if __name__ == "__main__":
