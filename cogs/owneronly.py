@@ -18,7 +18,7 @@ class OwnerOnly(commands.Cog,command_attrs=dict(hidden=True)):
 			limit = int(limit)
 		except:
 			return await ctx.send("Hãy nhập một số tự nhiên >0")
-		if not member:
+		if member is None:
 			await ctx.channel.purge(limit=limit)
 			return await ctx.send(f"Đã xoá {limit} tin nhắn", delete_after=3)
 		async for m in ctx.channel.history():
@@ -81,7 +81,15 @@ class OwnerOnly(commands.Cog,command_attrs=dict(hidden=True)):
 			await ctx.send("Lệnh này đã bị tắt")
 		else:
 			raise error
-
+			
+	@commands.command(aliases=['rep'])
+	async def reply(self,ctx, *, text):
+		reference = ctx.message.reference
+		if reference is None:
+			return await ctx.reply("Bạn chưa trả lời tin nhắn nào cả!")
+		await reference.resolved.reply(text)
+		await ctx.message.delete()
+	
 	@commands.command()
 	@commands.is_owner()
 	async def addcash(self,ctx,user:nextcord.Member,num:int):
