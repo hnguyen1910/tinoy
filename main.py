@@ -40,7 +40,7 @@ async def get_prefix(bot, message):
 				
 
         
-bot = Tinoy(prefix=get_prefix,intents=intent,status=nextcord.Status.idle)
+bot = Tinoy(prefix=get_prefix,intents=intent,status=nextcord.Status.idle,activity=nextcord.CustomActivity(name="Alo",emoji="😀"))
 
 
 activities = None
