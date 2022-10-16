@@ -10,7 +10,6 @@ from googlesearch import search
 from nextcord.ext import commands,activities
 from nextcord import Member,Embed,Color,File,utils
 from asyncio import sleep
-from cogs.event import event
 import func
 import aiohttp
 from PIL import Image,ImageFont,ImageDraw
@@ -67,6 +66,7 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 			headers = {'Authorization': 'chrnMsqPx8Ww'}
 			async with cs.get("https://v6.rsa-api.xyz/anime/art") as r:
 				j = await r.json()
+				await ctx.send(str(j))
 				return await ctx.send("BETA")
 		
 	@commands.command(aliases=['love'],description="Hai bạn có yêu nhau không?? ❤️")
@@ -159,7 +159,7 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 				memeem.set_footer(text=f"Reddit:{subreddit} | API: {url}")
 				await ctx.send(embed=memeem)
 		
-	@event()
+	@commands.Cog.listener()
 	async def on_message_delete(self,ctx):
 		time1 = ctx.created_at
 		time9 = time1.tzinfo
@@ -382,7 +382,7 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 		await ctx.send(embed=em,view=view)
 
 	
-	@play_in_vc.command(name="word_snacks",aliases=("ws"))
+	@play_in_vc.command(name="word_snacks",aliases=["ws"])
 	async def act_word_snacks(self,ctx,channel:nextcord.VoiceChannel=None):
 		if channel is None:
 			if not ctx.author.voice or not ctx.author.voice.channel:

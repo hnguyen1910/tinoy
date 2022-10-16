@@ -103,7 +103,8 @@ for filename in os.listdir('./cogs'):
 		try:
 			bot.load_extension(f'cogs.{filename[:-3]}')
 			print(f"Đã cài {filename[:-3]}")
-		except:
+		except Exception as e:
+			raise e
 			print(f"Không thể cài {filename[:-3]}")
 def main():
 	bot.ipc.start()

@@ -40,7 +40,7 @@ class OwnerOnly(commands.Cog,command_attrs=dict(hidden=True)):
 	async def edit(self,ctx, msgID: int, *, msg):
 		message = await ctx.fetch_message(msgID)
 		await message.edit(content=msg)
-    await ctx.message.delete()
+		await ctx.message.delete()
 
 
 
