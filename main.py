@@ -40,7 +40,7 @@ async def get_prefix(bot, message):
 				
 
         
-bot = Tinoy(prefix=get_prefix,intents=intent,status=nextcord.Status.idle,activity=nextcord.CustomActivity(name="Alo",emoji="😀"))
+bot = Tinoy(prefix=get_prefix,intents=intent,status=nextcord.Status.idle)
 
 
 activities = None
@@ -104,6 +104,7 @@ for filename in os.listdir('./cogs'):
 			bot.load_extension(f'cogs.{filename[:-3]}')
 			print(f"Đã cài {filename[:-3]}")
 		except Exception as e:
+			raise e
 			print(f"Không thể cài {filename[:-3]}")
 def main():
 	bot.ipc.start()
