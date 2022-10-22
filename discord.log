@@ -1,34 +1,34 @@
-2022-10-22 08:30:10,476:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Config
-2022-10-22 08:30:10,511:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Economy
-2022-10-22 08:30:10,513:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Emotes
-2022-10-22 08:30:10,515:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Event
-2022-10-22 08:30:10,517:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Hook
-2022-10-22 08:30:10,519:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog InfoBot
-2022-10-22 08:30:10,520:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog IpcRoutes
-2022-10-22 08:30:10,522:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Moderator
-2022-10-22 08:30:10,523:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog NSFW
-2022-10-22 08:30:10,526:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Slash
-2022-10-22 08:30:10,535:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Utils
-2022-10-22 08:30:10,556:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Voice
-2022-10-22 08:30:10,877:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Fun
-2022-10-22 08:30:10,881:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog OwnerOnly
-2022-10-22 08:30:10,885:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Voice
-2022-10-22 08:30:10,893:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Fun
-2022-10-22 08:30:10,897:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog OwnerOnly
-2022-10-22 08:30:10,899:INFO:nextcord.client: logging in using static token
-2022-10-22 08:30:11,018:DEBUG:nextcord.http: GET https://discord.com/api/v9/users/@me with None has returned 401
-2022-10-22 08:30:11,032:INFO:nextcord.client: Cleaning up tasks.
-2022-10-22 08:30:11,033:INFO:nextcord.client: Closing the event loop.
+2022-10-22 15:23:32,920:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Config
+2022-10-22 15:23:32,925:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Economy
+2022-10-22 15:23:32,927:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Emotes
+2022-10-22 15:23:32,969:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Event
+2022-10-22 15:23:32,971:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Hook
+2022-10-22 15:23:32,974:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog InfoBot
+2022-10-22 15:23:32,975:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog IpcRoutes
+2022-10-22 15:23:32,979:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Moderator
+2022-10-22 15:23:32,980:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog NSFW
+2022-10-22 15:23:32,983:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Slash
+2022-10-22 15:23:32,994:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Utils
+2022-10-22 15:23:33,038:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Voice
+2022-10-22 15:23:33,127:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Fun
+2022-10-22 15:23:33,145:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog OwnerOnly
+2022-10-22 15:23:33,149:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Voice
+2022-10-22 15:23:33,157:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Fun
+2022-10-22 15:23:33,160:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog OwnerOnly
+2022-10-22 15:23:33,182:INFO:nextcord.client: logging in using static token
+2022-10-22 15:23:33,324:DEBUG:nextcord.http: GET https://discord.com/api/v9/users/@me with None has returned 401
+2022-10-22 15:23:33,340:INFO:nextcord.client: Cleaning up tasks.
+2022-10-22 15:23:33,340:INFO:nextcord.client: Closing the event loop.
 t.ipc.server: Updated routes for Cog NSFW
-2022-10-22 08:30:10,526:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Slash
-2022-10-22 08:30:10,535:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Utils
-2022-10-22 08:30:10,556:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Voice
-2022-10-22 08:30:10,877:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Fun
-2022-10-22 08:30:10,881:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog OwnerOnly
-2022-10-22 08:30:10,885:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Voice
-2022-10-22 08:30:10,893:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Fun
-2022-10-22 08:30:10,897:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog OwnerOnly
-2022-10-22 08:30:10,899:INFO:nextcord.client: logging in using static token
-2022-10-22 08:30:11,018:DEBUG:nextcord.http: GET https://discord.com/api/v9/users/@me with None has returned 401
-2022-10-22 08:30:11,032:INFO:nextcord.client: Cleaning up tasks.
-2022-10-22 08:30:11,033:INFO:nextcord.client: Closing the event loop.
+2022-10-22 15:23:32,983:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Slash
+2022-10-22 15:23:32,994:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Utils
+2022-10-22 15:23:33,038:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Voice
+2022-10-22 15:23:33,127:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Fun
+2022-10-22 15:23:33,145:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog OwnerOnly
+2022-10-22 15:23:33,149:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Voice
+2022-10-22 15:23:33,157:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog Fun
+2022-10-22 15:23:33,160:DEBUG:nextcord.ext.ipc.server: Updated routes for Cog OwnerOnly
+2022-10-22 15:23:33,182:INFO:nextcord.client: logging in using static token
+2022-10-22 15:23:33,324:DEBUG:nextcord.http: GET https://discord.com/api/v9/users/@me with None has returned 401
+2022-10-22 15:23:33,340:INFO:nextcord.client: Cleaning up tasks.
+2022-10-22 15:23:33,340:INFO:nextcord.client: Closing the event loop.
