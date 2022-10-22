@@ -21,7 +21,7 @@ class InfoBot(commands.Cog,description="Lệnh về thông tin của bot"):
 	@commands.command(name='invite', aliases=['iv'])
 	async def invite(self,ctx):
 		invembed = Embed(description=
-        '<:addbot:959043465663119360> Add bot: [Link](https://discord.com/oauth2/authorize?client_id=906191476113961071&permissions=8&scope=bot%20applications.commands)\n<:topgg:959040942340440084> Top.gg: [Link](https://top.gg/bot/906191476113961071)',color=Color.blue())
+        '<:addbot:959043465663119360> Add bot: [Link](https://discord.com/api/oauth2/authorize?client_id=1013088687178911806&permissions=8&scope=bot%20applications.commands)\n<:topgg:959040942340440084> Top.gg: [Link](https://top.gg/bot/906191476113961071)',color=Color.blue())
 		await ctx.send(embed=invembed)
 		
 	@commands.command()
