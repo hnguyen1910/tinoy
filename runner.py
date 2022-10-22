@@ -20,6 +20,6 @@ async def runner():
 			await db.commit()
 
 asyncio.run(runner())
-#os.system("python main.py")
+os.system("python main.py")
 
 		
