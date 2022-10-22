@@ -131,23 +131,7 @@ class Tinoy(commands.Bot):
 
 	async def on_ready(self):
 
-		import aiosqlite
-		async with aiosqlite.connect("databases/economy.sqlite") as db:
-			async with db.cursor() as cs:
-				await cs.execute("CREATE TABLE IF NOT EXISTS economy (user_id INTEGER,money_count INTEGER)")
-			await db.commit()
-		async with aiosqlite.connect("databases/prefixes.sqlite") as db:
-			async with db.cursor() as cs:
-				await cs.execute("CREATE TABLE IF NOT EXISTS prefixes (prefix TEXT,guild INTEGER)")
-			await db.commit()
-		async with aiosqlite.connect("databases/logging.sqlite") as db:
-			async with db.cursor() as cs:
-				await cs.execute("CREATE TABLE IF NOT EXISTS logging (channel INTEGER,guild INTEGER)")
-			await db.commit()
-		async with aiosqlite.connect("guilds.db") as db:
-			async with db.cursor() as cs:
-				await cs.execute("CREATE TABLE IF NOT EXISTS ar (guild INTEGER,ar_dict TEXT)")
-			await db.commit()
+
 		self.guild_count =await self.ipc_client.request("get_guild_count")
 		self.user_count =  await self.ipc_client.request("get_user_count")
 		self.change_status.start()
