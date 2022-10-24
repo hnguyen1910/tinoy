@@ -243,7 +243,12 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		else:
 			raise error
 
-	@commands.command(aliases=["uploademo","emoadd2","makeemo","createemo","taoemo"])
+	@commands.group(aliases=["emo","emoji"])
+	async def emojis(self,ctx):
+		if ctx.invoked_subcommand is None:
+			await ctx.send_help(ctx.command)
+
+	@emojis.command(aliases=["upload","add2","make","create","tao"],help="Thêm emoji từ hình ảnh")
 	@commands.has_permissions(manage_guild=True)
 	async def lamemoji(self,ctx,*,name):
 		name = name.replace(" ","_")
@@ -260,7 +265,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		else:
 			await ctx.send("Và vâng,tôi hình như không thấy tệp hình ảnh bạn đã gửi.1 là bạn đúng,2 là mình đúng.")
 
-	@commands.command(aliases=["stealemo","cuopemoji","cuopemo","emoadd"])
+	@emojis.command(aliases=["steal","cuop","add"],help="Thêm emoji bằng link hình ảnh")
 	@commands.has_permissions(manage_guild=True)
 	async def stealemoji(self,ctx,url,*,name):
 		name = name.replace(" ","_")
@@ -283,7 +288,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 				except nextcord.HTTPException as e:
 					await ctx.send(f"Link này bị gì ấy | {e}")
 
-	@commands.command(aliases=["cuopemo2","stealemo2","emoadd3"])
+	@emojis.command(aliases=["cuop2","steal2","add3"],help="Thêm emoji bằng emoji từ server khác (dùng Nitro)")
 	async def stealemo_nitroway(self,ctx,emoji:nextcord.Emoji,name=None):
 		name = name.replace(" ","_") if name is not None else emoji.name
 		value = BytesIO(await emoji.read()).getvalue()
@@ -516,17 +521,6 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		em.add_field(name="Thành viên trong server:",value=f"{memcount2}/{memcount}",inline=False)
 		em.add_field(name="Hết hạn vào: ",value=f"{canuse}",inline=False)
 		await ctx.send(embed=em)
-
-	@commands.command(help="Rút gọn link bằng api của shorter.tins.ml")
-	async def shortlink(self,ctx,link:str):
-		async with ClientSession() as cs:
-			h = {"url":link}
-			async with cs.get("http://shorter.tins.ml/api/new",headers=h) as r:
-				j = await r.json()
-				if str(j["message"]).lower() == "OK":
-					url = j["short_url"]
-					await ctx.send(f"Link đã rút gọn: {url}")
-
 	
 
 	@commands.command()
