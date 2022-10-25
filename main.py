@@ -96,7 +96,7 @@ logger.addHandler(handler)
 
 
 
-folders = ["slash","message"]
+folders = ["message","slash"]
 
 for filename in os.listdir('./cogs'):
 	if filename.endswith('.py'):
@@ -111,14 +111,14 @@ for f in folders:
 	for filename in os.listdir(f'./cogs/{f}'):
 		if filename.endswith('.py'):
 			try:
-				bot.load_extension(f'cogs.{filename[:-3]}')
+				bot.load_extension(f'cogs.{f}.{filename[:-3]}')
 				print(f"Đã cài {filename[:-3]}")
 			except Exception as e:
 				raise e
 				print(f"Không thể cài {filename[:-3]}")
 def main():
 	bot.ipc.start()
-	bot.version = "0.2"
+	bot.version = "0.3"
 
 	#loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
 	bot.run(Token,reconnect=True)
