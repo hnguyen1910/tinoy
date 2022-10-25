@@ -69,5 +69,11 @@ class InfoBot(commands.Cog,description="Lệnh về thông tin của bot"):
 					else:
 						return await ctx.send("Bạn đã quên prefix rồi à? Đừng lo,prefix của tôi tại máy chủ này là: `{}`\nBạn luôn có thể dùng prefix gốc: `{}`".format(pf,pf))
 
+	@commands.command(aliases=["ver"])
+	async def version(self,ctx):
+		await ctx.send(f"Current version: {self.bot.version}")
+
+						
+
 def setup(bot):
 	bot.add_cog(InfoBot(bot))

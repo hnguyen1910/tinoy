@@ -5,6 +5,7 @@ import typing
 import datetime
 import random
 import os
+import base64
 import func
 from qrcode import QRCode
 from nextcord.ext import commands
@@ -15,6 +16,9 @@ from asyncio import sleep
 from func import in_math,convert
 from io import BytesIO
 from aiohttp import ClientSession
+from craiyon import Craiyon
+from PIL import Image
+
 
 pf = os.getenv("prefix")
 
@@ -507,6 +511,21 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 			await ctx.author.send(f"UwU! Chào bạn,nếu ko nhớ thì bạn đã nói mình nhắc bạn **{reminder}** trong {counter} trước đó :D")
 			return
 		await ctx.send(embed=embed)
+
+	@commands.group(aliases=["gen"])
+	async def generate(self,ctx):
+		pass
+
+	@generate.command(aliases=["aiim"])
+	async def aiimage(self,ctx,*,text):
+		ETA = int(datetime.datetime.now() + 60)
+		msg = await ctx.send(f"Lấy một cốc một ly coffee đi,việc tạo ảnh có thể mất 1 thời gian... ETA: <t:{ETA}:R>")
+		gener = Craiyon()
+		r = gener.generate(text)
+		for i in r.images:
+			image = BytesIO(base64.decodebytes(i.encode("utf-8")))
+			return await msg.edit(content="Hình đã được tạo bởi api của **craiyon.com**",file=nextcord.File(image,"ai-image.png"))
+		
 	
 def setup(bot):
 	bot.add_cog(Utils(bot))
