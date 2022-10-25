@@ -23,12 +23,31 @@ from PIL import Image
 
 pf = os.getenv("prefix")
 
-class Giveaway:
-	def __init__(self,ctx,end:bool,winner_count:int=1):
-		self.ended = end
-		self.channel = ctx.channel
-		self.win_count = winner_count
-		self._ctx = ctx
+class AiImageDd(nextcord.ui.Select):
+	def __init__(self,images):
+		self.images=images
+		soptions = []
+		for i in len(images)
+			soptions.append(nextcord.SelectOption(label=str(i+1), default=False))
+		super().__init__(placeholder="Chọn hình bạn muốn xem",min_values=1,max_values=1,options=soptions)
+		
+	async def callback(self,inter):
+		value = int(self.values[0]) -1
+		i = self.images[value]
+		image = BytesIO(base64.decodebytes(i.encode("utf-8")))
+		await inter.edit_original_message(content="Hình đã được tạo bởi api của **craiyon.com**",file=nextcord.File(image,"ai-image.png"),view=self.view)
+
+class AiImageView(nextcord.ui.View):
+	def __init__(self,images):
+		super().__init__()
+		self.add_item(AiImageDd(images=images))
+
+	@nextcord.ui.button(emoji="🗑",style=nextcord.ButtonStyle.red)
+	async def btn(self,button,inter):
+		await inter.delete_original_message()
+		self.stop()
+
+			
 
 class Utils(commands.Cog,description="Những lệnh công cụ"):
 	def __init__(self,bot):
@@ -519,9 +538,8 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		msg = await ctx.send(f"Lấy một cốc một ly coffee đi,việc tạo ảnh có thể mất 1 thời gian... ETA: <t:{ETA}:R>")
 		gener = Craiyon()
 		r = gener.generate(text)
-		for i in r.images:
-			image = BytesIO(base64.decodebytes(i.encode("utf-8")))
-			return await msg.edit(content="Hình đã được tạo bởi api của **craiyon.com**",file=nextcord.File(image,"ai-image.png"))
+		await msg.edit(content="Chọn một bức hình",view=AiImageView(r.images)))
+		
 		
 	
 def setup(bot):

@@ -41,7 +41,7 @@ class DABtn(nextcord.ui.View):
 			button.emoji = "👥"
 			newtitle = self.embed.author.name.replace("cá nhân","máy chủ")
 			self.embed.author.name = newtitle
-			await interaction.message.edit(embed=self.embed)
+			await interaction.edit_original_message(embed=self.embed)
 
 		else:
 			button.label = "Avatar máy chủ"
@@ -49,7 +49,7 @@ class DABtn(nextcord.ui.View):
 			self.embed.set_image(url=self.embed.user.avatar.url)
 			newtitle = self.embed.author.name.replace("máy chủ","cá nhân")
 			self.embed.author.name = newtitle
-			await interaction.message.edit(embed=self.embed)
+			await interaction.edit_original_message(embed=self.embed)
 
 
 class Fun(commands.Cog,description="Những lệnh vui nhộn"):
