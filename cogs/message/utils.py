@@ -27,7 +27,7 @@ class AiImageDd(nextcord.ui.Select):
 	def __init__(self,images):
 		self.images=images
 		soptions = []
-		for i in len(images)
+		for i in len(images):
 			soptions.append(nextcord.SelectOption(label=str(i+1), default=False))
 		super().__init__(placeholder="Chọn hình bạn muốn xem",min_values=1,max_values=1,options=soptions)
 		
