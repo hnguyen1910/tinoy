@@ -538,7 +538,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		msg = await ctx.send(f"Lấy một cốc một ly coffee đi,việc tạo ảnh có thể mất 1 thời gian... ETA: <t:{ETA}:R>")
 		gener = Craiyon()
 		r = gener.generate(text)
-		await msg.edit(content="Chọn một bức hình",view=AiImageView(r.images)))
+		await msg.edit(content="Chọn một bức hình",view=AiImageView(r.images))
 		
 		
 	
