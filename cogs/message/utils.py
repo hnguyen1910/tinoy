@@ -5,6 +5,7 @@ import typing
 import datetime
 import random
 import os
+import time
 import base64
 import func
 from qrcode import QRCode
@@ -512,13 +513,9 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 			return
 		await ctx.send(embed=embed)
 
-	@commands.group(aliases=["gen"])
-	async def generate(self,ctx):
-		pass
-
-	@generate.command(aliases=["aiim"])
+	@commands.command(aliases=["aiim"])
 	async def aiimage(self,ctx,*,text):
-		ETA = int(datetime.datetime.now() + 60)
+		ETA = int(time.time() + 60)
 		msg = await ctx.send(f"Lấy một cốc một ly coffee đi,việc tạo ảnh có thể mất 1 thời gian... ETA: <t:{ETA}:R>")
 		gener = Craiyon()
 		r = gener.generate(text)
