@@ -17,30 +17,33 @@ from asyncio import sleep
 from func import in_math,convert
 from io import BytesIO
 from aiohttp import ClientSession
-from craiyon import Craiyon
 from PIL import Image
 
 
 pf = os.getenv("prefix")
 
 class AiImageDd(nextcord.ui.Select):
-	def __init__(self,images):
+	def __init__(self,msg,images,user):
+		self.msg = msg
 		self.images=images
-		soptions = []
-		for i in range(len(images)):
-			soptions.append(nextcord.SelectOption(label=str(i+1), default=False))
+		self.user = user
+		soptions=[nextcord.SelectOption(label=str(i + 1)) for i in range(9)]
 		super().__init__(placeholder="Chọn hình bạn muốn xem",min_values=1,max_values=1,options=soptions)
 		
 	async def callback(self,inter):
+		if not int(self.user) == int(inter.user.id):
+			await inter.response.send_message("Bạn không thể dùng được cái này",ephemeral=True)
 		value = int(self.values[0]) -1
-		i = self.images[value]
-		image = BytesIO(base64.decodebytes(i.encode("utf-8")))
-		await inter.edit_original_message(content="Hình đã được tạo bởi api của **craiyon.com**",file=nextcord.File(image,"ai-image.png"),view=self.view)
+		image = BytesIO(base64.decodebytes(self.images[value].encode("utf-8")))
+		await self.msg.edit(content="Hình đã được tạo bởi api của **craiyon.com**",file=nextcord.File(image,"ai-image.png"),view=AiImageView(self.msg,self.images,self.user))
 
 class AiImageView(nextcord.ui.View):
-	def __init__(self,images):
+	def __init__(self,msg,images,user):
+		self.msg = msg
+		self.images=images
+		self.user = user
 		super().__init__()
-		self.add_item(AiImageDd(images=images))
+		self.add_item(AiImageDd(self.msg,self.images,self.user))
 
 	@nextcord.ui.button(emoji="🗑",style=nextcord.ButtonStyle.red)
 	async def btn(self,button,inter):
@@ -536,9 +539,12 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 	async def aiimage(self,ctx,*,text):
 		ETA = int(time.time() + 60)
 		msg = await ctx.send(f"Lấy một cốc một ly coffee đi,việc tạo ảnh có thể mất 1 thời gian... ETA: <t:{ETA}:R>")
-		gener = Craiyon()
-		r = await self.bot.loop.run_in_executor(gener.generate(text))
-		await msg.edit(content="Chọn một bức hình",view=AiImageView(r.images))
+		async with ClientSession() as cs:
+			async with cs.post("https://backend.craiyon.com/generate",json={"prompt":text}) as r:
+				j = await r.json()
+				images = j["images"]
+				await msg.edit(content="Ảnh đã được tạo bời api của **craiyon.com**",file=nextcord.File(images[0],"ai-image.png"),view=AiImageView(msg,images,ctx.author.id))
+				return
 		
 		
 	

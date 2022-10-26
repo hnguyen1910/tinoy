@@ -118,7 +118,7 @@ for f in folders:
 				print(f"Không thể cài {filename[:-3]}")
 def main():
 	bot.ipc.start()
-	bot.version = "0.3.3"
+	bot.version = "0.3.3.2"
 
 	#loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
 	bot.run(Token,reconnect=True)
