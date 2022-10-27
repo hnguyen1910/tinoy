@@ -539,7 +539,7 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 				await lock_channel(ctx.channel)
 				await ctx.send('Người chiến thắng là {}!!!'.format(response.author.mention))
 				await ctx.send("Bạn có muốn xoá tin nhắn?",view=gtnView())
-		elif guess < gtn:
+			elif guess < gtn:
 				await response.reply('Cao hơn')
 			elif guess > gtn:	
 				await response.reply('Thấp hơn')
