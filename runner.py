@@ -1,7 +1,7 @@
 import aiosqlite
 import os
 import asyncio
-import si
+
 
 async def loaddatabase():
 	#money
