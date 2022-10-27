@@ -1,8 +1,9 @@
 import aiosqlite
 import os
 import asyncio
+import si
 
-async def runner():
+async def loaddatabase():
 	#money
 	async with aiosqlite.connect("databases/economy.sqlite") as db:
 		async with db.cursor() as cs:
@@ -19,7 +20,7 @@ async def runner():
 			await cs.execute("CREATE TABLE IF NOT EXISTS logging (channel INTEGER,guild INTEGER)")
 			await db.commit()
 
-asyncio.run(runner())
+asyncio.run(loaddatabase())
 os.system("python main.py")
 
 		

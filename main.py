@@ -5,6 +5,7 @@ import logging
 from dotenv import load_dotenv
 from src import Tinoy
 from nextcord.ext import commands
+import signal
 
 
 load_dotenv()
@@ -116,7 +117,28 @@ for f in folders:
 			except Exception as e:
 				raise e
 				print(f"Không thể cài {filename[:-3]}")
+
+async def sigint_handler(sig,fra):
+	for filename in os.listdir('./cogs'):
+		if filename.endswith('.py'):
+			try:
+				bot.load_extension(f'cogs.{filename[:-3]}')
+				print(f"Đã cài {filename[:-3]}")
+			except Exception as e:
+				raise e
+				print(f"Không thể cài {filename[:-3]}")
+	for f in folders:
+		for filename in os.listdir(f'./cogs/{f}'):
+			if filename.endswith('.py'):
+				try:
+					bot.load_extension(f'cogs.{f}.{filename[:-3]}')
+					print(f"Đã cài {filename[:-3]}")
+				except Exception as e:
+					raise e
+					print(f"Không thể cài {filename[:-3]}")
+	
 def main():
+	signal.signal(signal.SIGINT,sigint_handler)
 	bot.ipc.start()
 	bot.version = "0.3.3.3"
 

@@ -474,16 +474,16 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 	@commands.command(aliases=["t2e"])
 	async def text2emo(self,ctx, *, text):
 		emoji = []
+		text = unidecode(text)
 		for i in text.lower():
 			if i.isdecimal():
 				num = {"0": "zero","1": "one","2": "two","3": "three","4": "four","5": "five","6": "six","7": "seven","8": "eight","9": "nine"}
 				emoji.append(f":{num.get(i)}:")
 			elif i.isalpha():
-				i =unidecode(i)
 				emoji.append(f":regional_indicator_{i}: ")
 			else:
 				emoji.append(i)
-			await ctx.send("".join(emoji))
+		await ctx.send("".join(emoji))
 			
 	@commands.command()
 	async def poll(self,ctx, *, question):
