@@ -20,6 +20,20 @@ from typing import Optional
 
 rsa_authkey = os.getenv("rsa_authkey")
 
+class gtnView(nextcord.ui.View):
+	def __init__(self):
+		super().__init__()
+
+	@nextcord.ui.button(emoji="🗑",style=nextcord.ButtonStyle.red)
+	async def gtndel(self,button,inter):
+		await inter.channel.purge()
+		await inter.delete_original_message()
+		self.stop()
+
+	@nextcord.ui.button(emoji="❌")
+	async def gtnno(self,button,inter):
+		self.stop()
+
 class AVEmbed(Embed):
 	def __init__(self,user,*args,**kwargs):
 		self.user = user
@@ -41,7 +55,7 @@ class DABtn(nextcord.ui.View):
 			button.emoji = "👥"
 			newtitle = self.embed.author.name.replace("cá nhân","máy chủ")
 			self.embed.author.name = newtitle
-			await interaction.edit_original_message(embed=self.embed)
+			await interaction.response.edit_message(embed=self.embed)
 
 		else:
 			button.label = "Avatar máy chủ"
@@ -49,7 +63,7 @@ class DABtn(nextcord.ui.View):
 			self.embed.set_image(url=self.embed.user.avatar.url)
 			newtitle = self.embed.author.name.replace("máy chủ","cá nhân")
 			self.embed.author.name = newtitle
-			await interaction.edit_original_message(embed=self.embed)
+			await interaction.response.edit_message(embed=self.embed)
 
 
 class Fun(commands.Cog,description="Những lệnh vui nhộn"):
@@ -524,21 +538,8 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 				await response.pin()
 				await lock_channel(ctx.channel)
 				await ctx.send('Người chiến thắng là {}!!!'.format(response.author.mention))
-				mes = await ctx.send('Bạn có muốn xoá tất cả tin nhắn không?\nGiới hạn xoá: 100 tin nhắn')
-				await mes.add_reaction("✅")
-				await mes.add_reaction("❌")
-				def check(user, reaction):
-					return user == ctx.author and str(reaction.emoji) in ['✅', '❌']
-				try:
-					reaction, user = await self.bot.wait_for('reaction_add',check=check,timeout=60)
-					if str(reaction.emoji) == "✅":
-						await ctx.channel.purge()
-					else:
-						await mes.clear_reactions()
-						break
-				except asyncio.TimeoutError:
-					await ctx.send('Đã hết thời gian :/')
-			elif guess < gtn:
+				await ctx.send("Bạn có muốn xoá tin nhắn?",view=gtnView())
+		elif guess < gtn:
 				await response.reply('Cao hơn')
 			elif guess > gtn:	
 				await response.reply('Thấp hơn')
