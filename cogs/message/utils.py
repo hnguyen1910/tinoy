@@ -8,6 +8,7 @@ import os
 import time
 import base64
 import func
+from func import vi2en
 from qrcode import QRCode
 from nextcord.ext import commands
 from nextcord import Color,Embed,VerificationLevel,Status,TextChannel,VoiceChannel,InvalidArgument,Member
@@ -478,6 +479,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 				num = {"0": "zero","1": "one","2": "two","3": "three","4": "four","5": "five","6": "six","7": "seven","8": "eight","9": "nine"}
 				emoji.append(f":{num.get(i)}:")
 			elif i.isalpha():
+				i = vi2en(i)
 				emoji.append(f":regional_indicator_{i}: ")
 			else:
 				emoji.append(i)
