@@ -461,3 +461,4 @@ async def unlock_channel(channel):
     overwrite.send_messages = True
     await channel.set_permissions(channel.guild.default_role,
                                   overwrite=overwrite)
+
