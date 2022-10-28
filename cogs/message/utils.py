@@ -144,29 +144,12 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		await ctx.send(embed=transem)
 
 	@commands.command()
-	@commands.check(in_math)
-	async def math(self,ctx,num1:int,math,num2:int):
-		try:
-			num1 = int(num1)
-			num2 = int(num2)
-		except:
-			await ctx.send("Bạn đã nhập một số không hợp lệ,vui lòng thử lại")
-			return
-		if math == "+" :
-			kq = str(num1+num2)
-		elif math == "-":
-			kq = str(num1 - num2)
-		elif math == "x":
-			kq = str(num1 * num2)
-		elif math == ":":
-			kq = str(num1 / num2)
+	async def math(self,ctx,m):
+		kq = func.calculate(m)
+		if kq is None:
+			return await ctx.send("Bạn đã nhập phép tính không hợp lệ")
 		await ctx.send(f"Kết quả là: {kq}")
-	@math.error
-	async def math_error(self,ctx,error):
-		if isinstance(error,commands.errors.CheckFailure):
-			await ctx.send("Bạn đã nhập sai cú pháp hoặc phép tính!\nCú pháp: t!math <num1> <dấu> <num2>\n(Các dấu là : [+,-,x,:])")
-		else:
-			raise error
+
 
 	@commands.group(aliases=["emo","emoji"])
 	async def emojis(self,ctx):
@@ -546,7 +529,6 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 				j = await r.json()
 				images = j["images"]
 				await msg.edit(content=str("Ảnh đã được tạo bời api của **craiyon.com**"),file=nextcord.File(images[0],"ai-image.png"),view=AiImageView(msg,images,ctx.author.id))
-				return
 		
 		
 	

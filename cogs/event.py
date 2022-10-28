@@ -125,6 +125,8 @@ class Event(commands.Cog):
 				if data:
 					channelid = data[0]
 					logem = Embed(description=ctx.content,timestamp=ctx.created_at,color=Color.red())
+					if ctx.attachments:
+						logem.set_image(url=ctx.attachments[0].proxy_url)
 					logem.set_author(name="Một tin nhắn đã bị xoá!",icon_url="https://ik.imagekit.io/tcdn/cdn/trashcan_o0M5Vc7BS.png?ik-sdk-version=javascript-1.4.3&updatedAt=1648974850965")
 					logem.set_footer(text=f"Được gửi bởi {ctx.author} trong kênh {ctx.channel}",icon_url=ctx.author.avatar)
 					channel = self.bot.get_channel(int(channelid))

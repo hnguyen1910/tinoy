@@ -462,3 +462,12 @@ async def unlock_channel(channel):
     await channel.set_permissions(channel.guild.default_role,
                                   overwrite=overwrite)
 
+def calculate(exp):
+	o = exp.replace('x', '*')
+	o = o.replace(':', '/')
+	result = ''
+	try:
+		result = str(eval(o))
+	except:
+		result = None
+	return result
