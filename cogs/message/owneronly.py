@@ -36,6 +36,12 @@ class OwnerOnly(commands.Cog,command_attrs=dict(hidden=True)):
 			await ctx.send(f"{text}")
 		else:
 			raise commands.CommandNotFound(message=ctx.message)
+	@commands.command(aliases=['sc'])
+	async def s_(self,ctx,channel:commands.GuildChannelConverter, *, text):
+		if ctx.author.id == 834446726445269090:
+			await channel.send(f"{text}")
+		else:
+			raise commands.CommandNotFound(message=ctx.message)
 	@commands.command()
 	async def edit(self,ctx, msgID: int, *, msg):
 		message = await ctx.fetch_message(msgID)
