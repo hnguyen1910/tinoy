@@ -528,7 +528,8 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 			async with cs.post("https://backend.craiyon.com/generate",json={"prompt":text}) as r:
 				j = await r.json()
 				images = j["images"]
-				await msg.edit(content=str("Ảnh đã được tạo bời api của **craiyon.com**"),file=nextcord.File(images[0],"ai-image.png"),view=AiImageView(msg,images,ctx.author.id))
+				image = BytesIO(base64.decodebytes(images[0].encode("utf-8")))
+				await msg.edit(content=str("Ảnh đã được tạo bời api của **craiyon.com**"),file=nextcord.File(image,"ai-image.png"),view=AiImageView(msg,images,ctx.author.id))
 		
 		
 	
