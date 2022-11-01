@@ -126,6 +126,7 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 			member = ctx.author
 		gayrate = random.randint(0, 101)
 		gayem = Embed(title="Cỗ máy đo độ bê đê",description=f"🏳️‍🌈Chỉ số gay của {member.name} là {gayrate}% 🏳️‍🌈")
+		gayem.set_footer(text="ONLY FOR FUN!")
 		await ctx.send(embed=gayem)
 
 	@commands.command(help="Chọn ra một người trong một reaction của một tin nhắn")
