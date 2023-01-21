@@ -32,5 +32,11 @@ class Emotes(commands.Cog):
 		await ctx.message.delete()
 		await ctx.send('Mé nó mắc cười 🤣🤣🤣🤣🤣🤣')
 
+	@commands.command(aliases=["hny","fw"])
+	async def fireworks(self,ctx):
+		e = Embed(title="Happy New Year!")
+		e.set_image(url="https://ik.imagekit.io/tcdn/cdn/fireworks.gif?ik-sdk-version=javascript-1.4.3&updatedAt=1674318501773")
+		await ctx.send(embed=e)
+
 def setup(bot):
 	bot.add_cog(Emotes(bot))
