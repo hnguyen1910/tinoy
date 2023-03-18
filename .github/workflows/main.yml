@@ -22,9 +22,9 @@ jobs:
           prerelease: false
           automatic_release_tag: "${{ github.ref_name }}"
           title: "Data ${{ github.ref_name }}"
-					files: |
-					  economy.sqlite
-					  logging.sqlite
+	  files: |
+            economy.sqlite
+	    logging.sqlite
 					  prefixes.sqlite
 
 
