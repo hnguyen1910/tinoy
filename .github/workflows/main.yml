@@ -16,9 +16,9 @@ jobs:
       - uses: "marvinpinto/action-automatic-releases@latest"
         with:
           repo_token: "${{ secrets.GITHUB_TOKEN }}"
-          automatic_release_tag: "latest"
+          automatic_release_tag: "${{github.ref_name}}"
           prerelease: true
-          title: "Development Build"
-          files: "*.sqlite"
+          title: "${{github.ref_name}}"
+          files: ./databases/*.sqlite
       - uses: "superfly/flyctl-actions/setup-flyctl@master"
       - run: "flyctl deploy --remote-only"
