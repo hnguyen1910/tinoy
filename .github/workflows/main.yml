@@ -7,31 +7,18 @@ on:
   workflow_dispatch:
 env:
   FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-jobs: 
-  bkdata:
-    name: Backup Databases
-    runs-on: ubuntu-latest
+jobs:     
+  deploy:
+    name: "Deploy"
+    runs-on: "ubuntu-latest"
     steps:
-      - name: Backup Databases
-      - id: backup-databases
-      - uses: marvinpinto/action-automatic-releases@latest
+      - uses: "actions/checkout@v3"
+      - uses: "marvinpinto/action-automatic-releases@latest"
         with:
           repo_token: "${{ secrets.GITHUB_TOKEN }}"
-          prerelease: false
-          automatic_release_tag: "${{ github.ref_name }}"
-          title: "Data ${{ github.ref_name }}"
-	  files: |
-            economy.sqlite
-	    logging.sqlite
-	    prefixes.sqlite
-	    
-  deploy:
-    name: Deploy
-    needs: bkdata
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-	    
-      - name: Deploy
-      - uses: superfly/flyctl-actions/setup-flyctl@master
-      - run: flyctl deploy --remote-only
+          automatic_release_tag: "latest"
+          prerelease: true
+          title: "Development Build"
+          files: "*.sqlite"
+      - uses: "superfly/flyctl-actions/setup-flyctl@master"
+      - run: "flyctl deploy --remote-only"
