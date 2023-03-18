@@ -4,7 +4,7 @@ RUN apt-get -y update && apt-get -y upgrade && apt-get install -y --no-install-r
 RUN type -p curl >/dev/null || apt install curl -y && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg && chmod go+r /usr/share/keyrings/githubcli-archive-keyring.gpg && echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | tee /etc/apt/sources.list.d/github-cli.list > /dev/null && apt update && apt install gh -y
 ENV GH_TOKEN = $GITHUB_TOKEN
 ENV GITHUB_TOKEN=$GITHUB_TOKEN
-RUN gh release download -p "*.sqlite" -D /databases
+RUN gh release download -p "*.sqlite" -D /databases -R hnguyen1910/tinoy
 RUN pip install --upgrade pip
 COPY requirements.txt /bot/
 RUN pip install -r requirements.txt
