@@ -2,27 +2,23 @@
 [![Mời tôi!](https://custom-icon-badges.herokuapp.com/badge/-Mời%20tôi%20vào%20server%20của%20bạn-bec3fd?logo=discord)](https://discord.com/oauth2/authorize?client_id=906191476113961071&permissions=8&scope=bot%20applications.commands)
 
 # Tinoy
-## A discord bot
-#### My prefix is : t!
+### A discord bot
+##### My prefix is : .
 (If you don't like it,you can change it!)
 ##### [Invite me](https://discord.com/oauth2/authorize?client_id=906191476113961071&permissions=8&scope=bot%20applications.commands)
 
 
 
-### These is some commands:
+
+
+Use .help
 ```
-t!ship
-t!random
-t!mute/unmute
-```
-#### And many more! Use t!help for more!
-```
-|__   __| |               | |        | |                            | |
-   | |  | |__   __ _ _ __ | | _____  | |_ ___    _   _  ___  _   _  | |
-   | |  | '_ \ / _` | '_ \| |/ / __| | __/ _ \  | | | |/ _ \| | | | | |
-   | |  | | | | (_| | | | |   <\__ \ | || (_) | | |_| | (_) | |_| | |_|
-   |_|  |_| |_|\__,_|_| |_|_|\_\___/  \__\___/   \__, |\___/ \__,_| (_)
-                                                  __/ |
-                                                 |___/
+|__   __| |               | |                             | |
+   | |  | |__   __ _ _ __ | | _____      _   _  ___  _    | |
+   | |  | '_ \ / _` | '_ \| |/ / __|  | | | |/ _ \| | | | | |
+   | |  | | | | (_| | | | |   <\__ \  | |_| | (_) | |_| | |_|
+   |_|  |_| |_|\__,_|_| |_|_|\_\___/   \__, |\___/ \__,_| (_)
+                                        __/ |
+                                       |___/
 ```
 And goodbye!
