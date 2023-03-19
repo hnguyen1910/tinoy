@@ -7,4 +7,6 @@ processes = []
 
 [env]
 prefix="."
-
+[mounts]
+source="databases"
+destination="/databases"
