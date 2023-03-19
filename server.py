@@ -5,6 +5,7 @@ import dotenv
 from nextcord.ext import ipc
 from quart import redirect,url_for,render_template,request,Quart
 import aiosqlite
+
 from func import create_new_account,get_balance,update_balance
 try:
 	import quart_nextcord
@@ -12,6 +13,11 @@ except:
 	os.system("pip install quart-nextcord")
 from quart_nextcord import DiscordOAuth2Session,Unauthorized,requires_authorization
 
+class Data:
+	def __init__():
+		url = None
+
+bot = Data()
 
 dotenv.load_dotenv()
 

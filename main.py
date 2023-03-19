@@ -6,6 +6,8 @@ from dotenv import load_dotenv
 from src import Tinoy
 from nextcord.ext import commands
 import signal
+from server import app
+from nextcord import Embed
 
 
 load_dotenv()
@@ -132,7 +134,7 @@ def main():
 	bot.ipc.start()
 	bot.version = "0.3"
 
-	#loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
+	bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
 	bot.run(Token,reconnect=True)
 
 if __name__ == "__main__":
