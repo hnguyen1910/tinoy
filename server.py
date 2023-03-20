@@ -14,7 +14,7 @@ except:
 from quart_nextcord import DiscordOAuth2Session,Unauthorized,requires_authorization
 
 class Data:
-	def __init__():
+	def __init__(self):
 		url = None
 
 bot = Data()
