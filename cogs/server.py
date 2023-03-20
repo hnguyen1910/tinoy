@@ -5,7 +5,6 @@ import dotenv
 from nextcord.ext import ipc
 from quart import redirect,url_for,render_template,request,Quart
 import aiosqlite
-from .main import bot as b
 from func import create_new_account,get_balance,update_balance
 try:
 	import quart_nextcord
@@ -29,7 +28,7 @@ app.config["DISCORD_BOT_TOKEN"] = os.getenv("Token")
 
 ipc_client = ipc.Client(secret_key="tinoy")
 discord = DiscordOAuth2Session(app)
-loop = asyncio.get_event_loop()
+
 
 
 @app.route("/")
@@ -76,14 +75,14 @@ async def login():
 
 @app.errorhandler(Unauthorized)
 async def redirect_unauthorized(e):
-  b.url = request.url
+  app.config["url"] = request.url
   return redirect(url_for("login"))
 
 @app.route("/callback/")
 async def callback():
 	await discord.callback()
 	try:
-		return redirect(b.url)
+		return redirect(app.config["url"])
 	except:
 		return redirect(url_for("check"))
 
