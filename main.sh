@@ -1,0 +1,1 @@
+flyctl secrets set  redirect_url=https://fwt.tinvn.eu.org/callback/ client_id=1013088687178911806 client_secret=nSeB8ebs-5dEMcM0k26USTQnWXLAzBNn

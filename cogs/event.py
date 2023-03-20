@@ -3,13 +3,11 @@ import requests
 import nextcord
 import datetime
 import func
-from googletrans import Translator
 from nextcord import Embed,Color
 from nextcord.ext import commands
 from asyncio import sleep
 from nextcord.ext.commands import Cog
 event = Cog.listener
-from func import readjson
 import aiosqlite
  
 
