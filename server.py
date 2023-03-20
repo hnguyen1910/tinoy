@@ -13,9 +13,7 @@ except:
 	os.system("pip install quart-nextcord")
 from quart_nextcord import DiscordOAuth2Session,Unauthorized,requires_authorization
 
-class Data:
-	url = None
-bot = Data()
+
 
 dotenv.load_dotenv()
 
