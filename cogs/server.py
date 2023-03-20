@@ -5,12 +5,12 @@ import dotenv
 from nextcord.ext import ipc
 from quart import redirect,url_for,render_template,request,Quart
 import aiosqlite
-from main import bot
+from main import bot as b
 from func import create_new_account,get_balance,update_balance
 try:
 	import quart_nextcord
 except:
-	os.system("pip install quart-nextcord")
+	os.system("pip install Quart-Nextcord")
 from quart_nextcord import DiscordOAuth2Session,Unauthorized,requires_authorization
 
 
@@ -76,14 +76,14 @@ async def login():
 
 @app.errorhandler(Unauthorized)
 async def redirect_unauthorized(e):
-  bot.url = request.url
+  b.url = request.url
   return redirect(url_for("login"))
 
 @app.route("/callback/")
 async def callback():
 	await discord.callback()
 	try:
-		return redirect(bot.url)
+		return redirect(b.url)
 	except:
 		return redirect(url_for("check"))
 
@@ -141,5 +141,6 @@ async def _400(e):
 	<h1>400 Bad Request</h1>
 	""",400
 
-
+def setup(bot):
+	bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
 
