@@ -7,7 +7,7 @@ async-timeout
 audioread
 gTTS 
 google
-googletrans==4.0.0rc1
+git+https://github.com/hnguyen1910/py-googletrans@master
 humanfriendly
 nextcord-ext-activities
 nextcord-ext-ipc
