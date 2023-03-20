@@ -10,7 +10,7 @@ prefix="."
 
 [mounts]
 source="databases"
-destination="/databases"
+destination="/bot/databases"
 
 [[services]]
   internal_port = 8080

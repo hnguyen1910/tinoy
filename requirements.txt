@@ -21,7 +21,7 @@ qrcode
 wikipedia
 youtube_dl
 quart
-h11=0.13.0
+h11=>0.13.0
 httpcore
 unidecode
 Quart-Nextcord
