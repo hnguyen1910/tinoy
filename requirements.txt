@@ -7,7 +7,7 @@ async-timeout
 audioread
 gTTS 
 google
-googletrans==3.1.0a0
+googletrans==4.0.0rc1
 humanfriendly
 nextcord-ext-activities
 nextcord-ext-ipc
@@ -25,3 +25,4 @@ h11>=0.13.0
 httpcore
 unidecode
 Quart-Nextcord
+httpx
