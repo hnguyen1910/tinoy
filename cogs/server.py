@@ -5,7 +5,7 @@ import dotenv
 from nextcord.ext import ipc
 from quart import redirect,url_for,render_template,request,Quart
 import aiosqlite
-from main import bot as b
+from ..main import bot as b
 from func import create_new_account,get_balance,update_balance
 try:
 	import quart_nextcord
