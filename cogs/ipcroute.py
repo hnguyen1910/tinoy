@@ -52,7 +52,7 @@ class IpcRoutes(commands.Cog):
 					else:
 						prefix = "t!"
 			await db.commit()
-		guild_data = {"name":guild.name,"id":guild.id,"prefix":prefix}
+		guild_data = {"name":guild.name,"id":guild.id,"prefix":prefix,"icon":guild.icon.url}
 		return guild_data
 
 
