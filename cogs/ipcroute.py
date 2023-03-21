@@ -45,14 +45,14 @@ class IpcRoutes(commands.Cog):
 					prefix = str(data[0])
 				else:
 					await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES(?,?)",("t!",guild.id,))
-					await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild.id))
+					await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild.id,))
 					data = await cursor.fetchone()
 					if data:
 						prefix = str(data[0])
 					else:
 						prefix = "t!"
 			await db.commit()
-		guild_data = dict(name=guild.name,id=guild.id,prefix=prefix)
+		guild_data = {"name":guild.name,"id":guild.id,"prefix":prefix,"guild":guild}
 		return guild_data
 
 
