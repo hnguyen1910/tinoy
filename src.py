@@ -106,7 +106,7 @@ class TinoyHelp(commands.HelpCommand):
 class Tinoy(commands.Bot):
 	def __init__(self,prefix,*args,**kwargs):
 		super().__init__(command_prefix=prefix,*args,**kwargs)
-		self.ipc = ipc.Server(self,host="0.0.0.0",multicast_port=8080,secret_key="tinoy")
+		self.ipc = ipc.Server(self,host="0.0.0.0",port=8081,secret_key="tinoy")
 		self.ipc_client = ipc.Client(secret_key="tinoy")
 		self.help_command = TinoyHelp()
 		if self.is_ws_ratelimited():
