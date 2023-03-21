@@ -13,7 +13,7 @@ source="databases"
 destination="/bot/databases"
 
 [[services]]
-  internal_port = [8080,8081]
+  internal_port = 8080
   protocol = "tcp"
 
   [services.concurrency]
@@ -33,9 +33,6 @@ destination="/bot/databases"
     handlers = ["tls", "http"]
     port = "8080"
 
-  [[services.ports]]
-    handlers = [ "http"]
-    port = "8081"
 		
   [[services.tcp_checks]]
     interval = 10000
