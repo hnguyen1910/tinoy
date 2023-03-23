@@ -140,6 +140,6 @@ async def _400(e):
 	<h1>400 Bad Request</h1>
 	""",400
 
-def setup(bot):
-	bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
+#def setup(bot):
+#	bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
 
