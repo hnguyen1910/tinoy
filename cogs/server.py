@@ -143,6 +143,6 @@ async def _400(e):
 	""",400
 
 def setup(bot):
-	asyncio.run(serve(app,config),debug=True)
+	bot.loop.create_task(serve(app,config))
 #	bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
 
