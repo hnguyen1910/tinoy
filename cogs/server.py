@@ -7,6 +7,7 @@ from nextcord.ext import ipc
 from quart import redirect,url_for,render_template,request,Quart
 import aiosqlite
 from func import create_new_account,get_balance,update_balance
+from configs import config
 try:
 	import quart_nextcord
 except:
@@ -142,6 +143,6 @@ async def _400(e):
 	""",400
 
 def setup(bot):
-	asyncio.run(serve(app),debug=True)
+	asyncio.run(serve(app,config),debug=True)
 #	bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
 
