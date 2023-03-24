@@ -2,6 +2,7 @@ import asyncio
 import os
 #import quart
 import dotenv
+from hypercorn.asyncio import serve
 from nextcord.ext import ipc
 from quart import redirect,url_for,render_template,request,Quart
 import aiosqlite
@@ -140,6 +141,7 @@ async def _400(e):
 	<h1>400 Bad Request</h1>
 	""",400
 
-#def setup(bot):
+def setup(bot):
+	asyncio.run(serve(app),debug=True)
 #	bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
 

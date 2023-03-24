@@ -1,8 +1,6 @@
 import aiosqlite
 import os
 import asyncio
-
-
 async def loaddatabase():
 	#money
 	async with aiosqlite.connect("databases/economy.sqlite") as db:
@@ -21,6 +19,6 @@ async def loaddatabase():
 			await db.commit()
 
 asyncio.run(loaddatabase())
-os.system("python main.py")
 
+os.system("python main.py")
 		

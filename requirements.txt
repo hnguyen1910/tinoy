@@ -26,3 +26,4 @@ httpcore
 unidecode
 Quart-Nextcord
 httpx
+hypercorn
