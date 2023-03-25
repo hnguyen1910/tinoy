@@ -47,7 +47,7 @@ async def home():
 @requires_authorization
 async def manage():
 	userguilds = await discord.fetch_guilds()
-	guildids = await ipc_client.request("get_guild_ids")
+	guildids = await discord.fetch_guilds()
 	user = await discord.fetch_user()
 	guilds = []
 	for guild in userguilds:
