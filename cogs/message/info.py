@@ -2,26 +2,28 @@ import os
 import sys
 import nextcord
 import aiosqlite
-from nextcord import Embed,Color
+from nextcord import Embed,Color,Permissions
 from nextcord.ext import commands
 from psutil import virtual_memory as ram
 from func import convert
+from nextcord.utils import oauth_url
 
 pf = os.getenv("prefix")
+client_id = os.getenv("client_id")
 
 class InfoBot(commands.Cog,description="Lệnh về thông tin của bot"):
 	def __init__(self,bot):
 		self.bot = bot
 
-	@commands.command()
+	@commands.command(description="Xem ping của bot")
 	async def ping(self,ctx):
 		await ctx.send(
 			f'Pong!\n Trả lời trong {round(self.bot.latency * 1000)}ms({round(self.bot.latency * 1000)}miligiây)')
 		
-	@commands.command(name='invite', aliases=['iv'])
+	@commands.command(name='invite', aliases=['iv'],description="Mời bot và server")
 	async def invite(self,ctx):
-		invembed = Embed(description=
-        '<:addbot:959043465663119360> Add bot: [Link](https://discord.com/api/oauth2/authorize?client_id=1013088687178911806&permissions=8&scope=bot%20applications.commands)',color=Color.blue())
+		iv = oauth_url(client_id=client_id,permissions=Permissions.administrator,scopes=('bot','applications.commands',))
+		invembed = Embed(description=f'<:addbot:959043465663119360> Add bot: [Link]({iv})',color=Color.blue())
 		await ctx.send(embed=invembed)
 		
 	@commands.command()
@@ -60,7 +62,7 @@ class InfoBot(commands.Cog,description="Lệnh về thông tin của bot"):
 					return await ctx.send("Bạn đã quên prefix rồi à? Đừng lo,prefix của tôi tại máy chủ này là: `{}`\nBạn luôn có thể dùng prefix gốc: `{}`".format(prefix,pf))
 				else:
 					await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES(?,?)",(pf,ctx.guild.id,))
-					await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(message.guild.id,))
+					await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(ctx.guild.id,))
 					await db.commit()
 					data = await cursor.fetchone()
 					if data:

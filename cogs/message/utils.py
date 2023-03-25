@@ -6,6 +6,7 @@ import datetime
 import random
 import os
 import time
+import aiohttp
 import base64
 import func
 from qrcode import QRCode
@@ -22,6 +23,7 @@ from unidecode import unidecode
 
 
 pf = os.getenv("prefix")
+WT_APIKEY = os.getenv("weather_api_key")
 
 class AiImageDd(nextcord.ui.Select):
 	def __init__(self,msg,images,user):
@@ -58,7 +60,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		self.bot = bot
 		self.ended = {}
 
-	@commands.command(aliases=["infosv","svinfo","infoserver","server"])
+	@commands.command(aliases=["infosv","svinfo","infoserver","server"],description="Xem thông tin server")
 	async def serverinfo(self,ctx:commands.Context,guildid:int=None):
 		if guildid is None:
 			guild = ctx.guild
@@ -108,17 +110,17 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		if ctx.invoked_subcommand is None:
 			await ctx.send_help(ctx.command)
 
-	@roles.command()
+	@roles.command(description="Hiện tất cả vai trò trong server")
 	async def all(self,ctx):
 		roles = []
 		for role in ctx.guild.roles:
 			roles.append(role.mention)
 		roles.reverse()
 		stry = "\n".join(roles)
-		rolese = Embed(title=f"Các vai trò của server({len(ctx.guild.roles)} vai trò) ",description=stry)
+		rolese = Embed(title=f"Các vai trò của server({len(ctx.guild.roles)} vai trò) (theo thứ tự cao đến thấp) ",description=stry)
 		await ctx.send(embed=rolese)
 
-	@roles.command()
+	@roles.command(description="Tìm vai trò trong server")
 	async def find(self,ctx,*,keywords):
 		_l = list()
 		for role in ctx.guild.roles:
@@ -130,7 +132,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		await ctx.send(embed=rolese)
 
 
-	@commands.command(aliases=['trans','dich'])
+	@commands.command(aliases=['trans','dich'],description="Dịch văn bản sang nhều ngôn ngữ")
 	@commands.cooldown(1,5,commands.BucketType.user)
 	async def translate(self,ctx,lang,*,text):
 		trans = googletrans.Translator(raise_exception=True)
@@ -143,7 +145,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		transem.set_footer(text=f'Được dịch từ *{text}*')
 		await ctx.send(embed=transem)
 
-	@commands.command()
+	@commands.command(description="Tính toán các phép tính cơ bản")
 	async def math(self,ctx,m):
 		kq = func.calculate(m)
 		if kq is None:
@@ -228,7 +230,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		if ctx.invoked_subcommand is None:
 			await ctx.send_help(ctx.command)
 		
-	@giveaway.command(name='start', aliases=["s"])
+	@giveaway.command(name='start', aliases=["s"],description="Bắt đầu một giveaway")
 	async def start(self,ctx, time, sowin, *, prize):
 		sowin = int(sowin.replace("w", " "))
 		counter = convert.timecall(time)
@@ -298,7 +300,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		else:
 			raise error
 
-	@giveaway.command(aliases=["rr"])
+	@giveaway.command(aliases=["rr"],description="Chọn lại người thắng từ một giveaway đã kết thúc")
 	async def reroll(self,ctx,id,channel:nextcord.TextChannel=None):
 		if channel is None:
 			channel = ctx.channel
@@ -317,7 +319,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 			raise e
 			return
 		if ended is False:
-			await ctx.send("Giveaway này chưa kết thúc .-. Nếu muốn kết thúc nó,hãy dùng lệnh **{ctx.prefix}ga end <id tin nhắn>**")
+			await ctx.send(f"Giveaway này chưa kết thúc .-. Nếu muốn kết thúc nó,hãy dùng lệnh **{ctx.prefix}ga end <id tin nhắn>**")
 			return
 		for reaction in message.reactions:
 			if str(reaction.emoji) == "🎉":
@@ -340,7 +342,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 				em = Embed(description=f"[Link tới tin nhắn]({link})")
 				await ctx.send(f"Người thắng mới là: {winner}",embed=em)
 
-	@giveaway.command(name="end")
+	@giveaway.command(name="end",aliases=["e"],description="Kết thúc ngay một giveaway")
 	async def ga_end(self,ctx,id:int,channel:nextcord.TextChannel=None):
 		#return await ctx.send("Lệnh vẫn còn đang thử nghiệm | The command already in lab")
 		if channel is None:
@@ -384,7 +386,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 				em = Embed(description=f"[Link tới tin nhắn]({link})")
 				await ctx.send(f"Người thắng mới là: {winner}",embed=em)
 
-	@commands.command()
+	@commands.command(description="Các ngôn ngữ được *trans* hỗ trợ")
 	async def langlist(self,ctx):
 		str_of_lang = ""
 		for i in range(len(googletrans.LANGUAGES) + 1):
@@ -396,7 +398,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		em = Embed(title="Các ngôn ngữ hiện đang hỗ trợ",description=str_of_lang)
 		await ctx.send(embed=em)
 
-	@commands.command(aliases=["nhandien","dt"])
+	@commands.command(aliases=["nhandien","dt"],description="Nhận diện ngôn ngữ từ văn bản")
 	async def detect(self,ctx,*,text):
 		detector = googletrans.Translator()
 		kq = detector.detect(text)
@@ -431,7 +433,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		await ctx.send(embed=em)
 	
 
-	@commands.command()
+	@commands.command(description="Tạo một qrcode từ văn bản")
 	async def qrcode(self,ctx,*,data:str):
 		qr = QRCode()
 		qr.add_data(data)
@@ -442,10 +444,10 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		file = nextcord.File(buff,filename=f"qrcode_by_tinoy-{ctx.author.id}.png")
 		await ctx.send(file=file)
 
-	@commands.command()
+	@commands.command(description="Rút gọn link (không hẳn)")
 	async def short(self,ctx,url):
 		async with ClientSession() as cs:
-				async with cs.get("https://r.tins.ml/api/new/",params={"url":url}) as r:
+				async with cs.get("https://r.tinvn.eu.org/api/new/",params={"url":url}) as r:
 					j = await r.json()
 					mes = str(j["message"])
 					if mes.lower() != "ok":
@@ -454,7 +456,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 						url = str(j["short_url"])
 						return await ctx.send(f"Đã rút gọn link: {url}")
 						
-	@commands.command(aliases=["t2e"])
+	@commands.command(aliases=["t2e"],description="Chuyển văn bản thành emoji")
 	async def text2emo(self,ctx, *, text):
 		emoji = []
 		text = unidecode(text)
@@ -468,14 +470,14 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 				emoji.append(i)
 		await ctx.send("".join(emoji))
 			
-	@commands.command()
+	@commands.command(description="Tạo cuộc bầu chọn đơn giản")
 	async def poll(self,ctx, *, question):
 		await ctx.message.delete()
 		msg = await ctx.send(question)
 		await msg.add_reaction("👍")
 		await msg.add_reaction("👎")
 		
-	@commands.command()
+	@commands.command(description="Xem số người người này đã mời vào server (beta)")
 	async def invites(self,ctx, usr: Member = None):
 		if usr == None:
 			user = ctx.author
@@ -487,7 +489,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 				total_invites += i.uses
 		await ctx.send(f"{user} đã mời {total_invites} người vào server!")
 
-	@commands.command(aliases=["remind", "remindme", "remind_me"])
+	@commands.command(aliases=["remind", "remindme", "remind_me"],description="Nhắc nhở bạn về gì đó qua DM")
 	@commands.bot_has_permissions(attach_files=True, embed_links=True)
 	async def reminder(self,ctx, time, *, reminder):
 		user = ctx.author
@@ -520,7 +522,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 			return
 		await ctx.send(embed=embed)
 
-	@commands.command(aliases=["aiim"])
+	@commands.command(aliases=["aiim"],description="Tạo một ảnh với API của craiyon.com")
 	async def aiimage(self,ctx,*,text):
 		ETA = int(time.time() + 60)
 		msg = await ctx.send(f"Lấy một cốc một ly coffee đi,việc tạo ảnh có thể mất 1 thời gian... ETA: <t:{ETA}:R>")
@@ -530,8 +532,19 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 				images = j["images"]
 				image = BytesIO(base64.decodebytes(images[0].encode("utf-8")))
 				await msg.edit(content=str("Ảnh đã được tạo bời api của **craiyon.com**"),file=nextcord.File(image,"ai-image.png"),view=AiImageView(msg,images,ctx.author.id))
-		
-		
+
+	@commands.command(aliases=["wt","tt","thoitiet"],description="Trong quá trình hoàn thiện...")
+	async def weather(self,ctx,*,city):
+		api = "http://http://api.weatherapi.com/v1/current.json"
+		params = {
+			"key": WT_APIKEY,
+			"q": city,
+			"aqi":"no"
+		}
+		async with aiohttp.ClientSession() as cs:
+			async with cs.get(api,params=params) as r:
+				j = await r.json()
+				await ctx.send(str(j))
 	
 def setup(bot):
 	bot.add_cog(Utils(bot))

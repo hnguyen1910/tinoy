@@ -1,1 +1,1 @@
-flyctl secrets set  redirect_url=https://fwt.tinvn.eu.org/callback/ client_id=1013088687178911806 client_secret=nSeB8ebs-5dEMcM0k26USTQnWXLAzBNn Token=MTAxMzA4ODY4NzE3ODkxMTgwNg.GtOWJa.dY6xd_OzSSrF1A1rH5rZQFBiEARPfWjcGxAv4w
+flyctl secrets set  redirect_url=https://fwt.tinvn.eu.org/callback/ client_id=1013088687178911806 client_secret=nSeB8ebs-5dEMcM0k26USTQnWXLAzBNn Token=MTAxMzA4ODY4NzE3ODkxMTgwNg.GtOWJa.dY6xd_OzSSrF1A1rH5rZQFBiEARPfWjcGxAv4w weather_api_key=fb01a71e06c643fda7a84744232503

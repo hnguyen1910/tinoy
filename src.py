@@ -71,7 +71,7 @@ class TinoyHelp(commands.HelpCommand):
 				
 	async def send_command_help(self, command):
 		signature = self.get_command_signature(command) 
-		embed = HelpEmbed(title=signature, description=command.help or "Không có mô tả")
+		embed = HelpEmbed(title=signature, description=command.description or command.help or "Không có mô tả")
 		if cog := command.cog:
 			embed.add_field(name="Danh mục", value=cog.qualified_name)
 		if command._buckets and (cooldown := command._buckets._cooldown): 
@@ -82,7 +82,7 @@ class TinoyHelp(commands.HelpCommand):
 		embed = HelpEmbed(title=title, description=description or "Không có mô tả")
 		if filtered_commands := await self.filter_commands(commands):
 			for command in filtered_commands:
-				embed.add_field(name=self.get_command_signature(command), value=command.help or "Không có mô tả")
+				embed.add_field(name=self.get_command_signature(command), value=command.description or command.help or "Không có mô tả")
 		await self.send(embed=embed)
 				
 	async def send_group_help(self, group):

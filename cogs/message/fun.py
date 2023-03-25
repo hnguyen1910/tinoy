@@ -19,6 +19,7 @@ from typing import Optional
 
 
 rsa_authkey = os.getenv("rsa_authkey")
+prefix = os.getenv("prefix")
 
 class gtnView(nextcord.ui.View):
 	def __init__(self):
@@ -74,7 +75,7 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 	def cog_check(self,ctx):
 		return True
 
-	@commands.command(aliases=["aniart"])
+	@commands.command(aliases=["aniart"],description="Đang thử nghiệm...")
 	async def animeart(self,ctx):
 		async with aiohttp.ClientSession() as cs:
 			headers = {'Authorization': 'chrnMsqPx8Ww'}
@@ -114,13 +115,13 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 			await sleep(5)
 			await message.edit(embed=loveem)
 				
-	@commands.command(name="random",aliases=['rd'])
+	@commands.command(name="random",aliases=['rd'],description="Chọn ngẫu nhiên một số bất kì")
 	async def _random(self,ctx, num: int):
 		if num is None:
 			num = 6
 		await ctx.send(f'<a:sparkle:958718759403659365> Số ngẫu nhiên của bạn là **{random.randint(0, num)}** <a:sparkle:958718759403659365>')
 			
-	@commands.command(aliases=['howgay', 'gay', 'gr', 'bd', 'bede'])
+	@commands.command(aliases=['howgay', 'gay', 'gr', 'bd', 'bede',"howles","les","lgbt","lgbtrate"],description="Bạn có bao nhêu phần trăm thuộc LGBT?")
 	async def gayrate(self,ctx, member: nextcord.Member = None):
 		if member == None:
 			member = ctx.author
@@ -129,7 +130,7 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 		gayem.set_footer(text="ONLY FOR FUN!")
 		await ctx.send(embed=gayem)
 
-	@commands.command(help="Chọn ra một người trong một reaction của một tin nhắn")
+	@commands.command(description="Chọn ra một người trong một reaction của một tin nhắn")
 	async def randomuser(self,ctx,emoji,count:int,mesid:int):
 		msg = ctx.fetch_message(mesid)
 		for reaction in msg.reactions:
@@ -145,7 +146,7 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 					wstring = ",".join(mention)
 					await ctx.send("Tôi chọn...{}".format(wstring))
 
-	@commands.command()
+	@commands.command(description="Xem những người cùng tag với bạn")
 	async def sametag(self,ctx):
 		embed = Embed(title="Những người cùng tag với bạn")
 		embed.set_author(name=f"Tag của bạn là: #{ctx.author.discriminator}",icon_url=ctx.author.avatar)
@@ -157,7 +158,7 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 		embed.description = "\n".join(listfordes) or "Không có ai cùng tag với bạn cả"
 		await ctx.send(embed=embed)
 
-	@commands.command()
+	@commands.command(description="Một meme tiếng anh ngẫu nhiên")
 	async def meme(self,ctx):
 		url = "https://meme-api.herokuapp.com/gimme"
 		async with aiohttp.ClientSession() as cs:
@@ -190,7 +191,7 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 			self.bot.snipe[str(ctx.channel.id)] = ctx.content,ctx.author,time0,ctx.id
 
 			
-	@commands.command()
+	@commands.command(description="Xem tin nhắn đã xoá gần nhất")
 	async def snipe(self,ctx):
 		have_image = False
 		try:
@@ -284,7 +285,7 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 		if channel2 is not None:
 			await channel2.delete()
 
-	@commands.command()
+	@commands.command(description="Chọn giùm bạn")
 	async def choose(self,ctx,soluong,*,choices:str):
 		try:
 			soluong = int(soluong)
@@ -315,7 +316,7 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 					embed.set_image(url=data['data'][gif_choice]['images']['original']['url'])
 		await ctx.send(embed=embed)
 				
-	@commands.command(aliases=['av', 'ava'])
+	@commands.command(aliases=['av', 'ava'],description="Xem avatar của ai đó")
 	async def avatar(self,ctx, user:nextcord.Member = None):
 		if user is None:
 			user = ctx.author
@@ -333,7 +334,7 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 		if ctx.invoked_subcommand is None:
 			await ctx.send_help(ctx.command)
 		
-	@dog.command(name="speak")
+	@dog.command(name="speak",description="Kêu chó nhà tui sủa cho bạn nghe")
 	async def dog_speak(self,ctx,*,msg):
 		font = ImageFont.truetype("font/PatrickHand-Regular.ttf", 50)
 		img = Image.open("image/dog.jpeg")
@@ -491,7 +492,7 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 		if not r:
 			await ctx.send(f"{member.mention} không có nitro")
 			return
-	@commands.command()
+	@commands.command(description="Treo bản truy nã ai đó ")
 	async def wanted(self,ctx,user:Optional[nextcord.Member]=None,*,money:Optional[str]=None):
 		if user is None:
 			user = ctx.author
@@ -501,10 +502,15 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 		img = await func.make_wanted(user,money)
 		img.save(f"image/temp/avatar-{user.id}.png")
 		file = nextcord.File(f"image/temp/avatar-{user.id}.png")
-		await ctx.send(f"Phát lệnh truy nã {user.mention}!!!",file=file)
+		mes = await ctx.send(f"Phát lệnh truy nã {user.mention}!!!",file=file)
 		os.unlink(f"image/temp/avatar-{user.id}.png")
+		try:
+			mes.pin()
+		except:
+			return
+
 		
-	@commands.command()
+	@commands.command(description="Hỏi chuỵ Gu Gồ")
 	@commands.cooldown(1, 10, commands.BucketType.user)
 	async def askgoogle(self,ctx, *,tukhoa):
 		author = ctx.author.mention
@@ -513,9 +519,10 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 			for j in search(tukhoa,tld="co.in",num=5,stop=5,pause=2):
 				list.append(f"👉 {j}")
 			embed0 = Embed(description="\n \n".join(list))
-			await ctx.send(f"{author} Nếu cần tìm thứ gì đoá nhớ dùng lệnh t!askgoogle để hỏi chị nha!:D",embed=embed0)
 			
-	@commands.command(aliases=['doanso', 'ds', 'gtn'])
+			await ctx.send(f"{author} Nếu cần tìm thứ gì đoá nhớ dùng lệnh {prefix}askgoogle để hỏi chị nha!:D",embed=embed0)
+			
+	@commands.command(aliases=['doanso', 'ds', 'gtn'],description="Bắt dsaafu trò chơi đoán số")
 	@commands.has_role("HOST_gtn")
 	async def guessthenumber(self,ctx, limit: int, timeout: int):
 		await lock_channel(ctx.channel)

@@ -6,7 +6,7 @@ class Emotes(commands.Cog):
 	def __init__(self,bot):
 		self.bot = bot
 
-	@commands.command(aliases=["hpbd","háp_pi_bớt_đây","chúc_mừng_sinh_nhật","cmsn"])
+	@commands.command(aliases=["hpbd","háp_pi_bớt_đây","chúc_mừng_sinh_nhật","cmsn"],description="Chúc mừng sinh nhật ai đó")
 	async def happybirthday(self,ctx,member:Member):
 		membername = "bản thân :(("if member == ctx.author else member
 		hpbdem = Embed(title="Chúc mừng sinh nhật! | Happy Birthday!")
@@ -32,7 +32,7 @@ class Emotes(commands.Cog):
 		await ctx.message.delete()
 		await ctx.send('Mé nó mắc cười 🤣🤣🤣🤣🤣🤣')
 
-	@commands.command(aliases=["hny","fw"])
+	@commands.command(aliases=["hny","fw"],description="Bắn pháo hoa nào!")
 	async def fireworks(self,ctx):
 		e = Embed(title="Happy New Year!")
 		e.set_image(url="https://ik.imagekit.io/tcdn/cdn/fireworks.gif?ik-sdk-version=javascript-1.4.3&updatedAt=1674318501773")
