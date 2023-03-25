@@ -26,4 +26,4 @@ unidecode
 Quart-Nextcord
 httpx
 hypercorn
-git+https://github.com/hnguyen1910/py-googletrans@master
+git+https://github.com/hnguyen1910/py-googletrans@main
