@@ -142,11 +142,11 @@ async def _400(e):
 	<h1>400 Bad Request</h1>
 	""",400
 
-def setup(bot):
+async def setup(bot):
 	await bot.wait_until_ready()
-	asyncio.sleep(5)
+	await asyncio.sleep(5)
 	a = bot.loop.create_task(serve(app,config))
-	asyncio.sleep(5)
+	await .sleep(5)
 	bot.loop.run_in_executor(None,a)
 #	bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
 
