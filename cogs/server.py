@@ -145,6 +145,6 @@ async def _400(e):
 def setup(bot):
 	await bot.wait_until_ready()
 	a = bot.loop.create_task(serve(app,config))
-	await a()
+	a()
 #	bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
 
