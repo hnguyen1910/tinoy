@@ -144,7 +144,9 @@ async def _400(e):
 
 def setup(bot):
 	bot.loop.run_in_executor(None,bot.wait_until_ready)
+	await asyncio.sleep(5)
 	a = bot.loop.create_task(serve(app,config))
+	await asyncio.sleep(5)
 	bot.loop.run_in_executor(None,a)
 #	bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
 
