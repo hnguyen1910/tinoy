@@ -133,7 +133,7 @@ async def manage_guild(guild_id):
 	user = await discord.fetch_user()
 	guild = await ipc_client.request(endpoint="get_guild_data",guild_id=guild_id)
 	if guild is None:
-		return redirect(f"https://discord.com/api/oauth2/authorize?client_id=906191476113961071&permissions=8&guild_id={guild_id}&redirect_uri=https%3A%2F%2Ftinoy.tins.ml%2Fcallback%2F&response_type=code&scope=bot%20applications.commands")
+		return redirect(f"https://discord.com/api/oauth2/authorize?client_id={discord.client_id}&permissions=8&guild_id={guild_id}&redirect_uri={ discord.redirect_url }")
 	return await render_template("server.html",guildname=guild["name"],guild=guild,user=user)
 	
 @app.errorhandler(400)

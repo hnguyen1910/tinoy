@@ -1,6 +1,10 @@
 from nextcord.ext import commands,ipc
 import func
+import os
 import aiosqlite
+
+dprefix= str(os.getenv("prefix"))
+
 
 class IpcRoutes(commands.Cog):
 	def __init__(self,bot:commands.Bot):
@@ -44,13 +48,13 @@ class IpcRoutes(commands.Cog):
 				if data:
 					prefix = str(data[0])
 				else:
-					await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES(?,?)",("t!",guild.id,))
+					await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES(?,?)",(dprefix,guild.id,))
 					await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild.id,))
 					data = await cursor.fetchone()
 					if data:
 						prefix = str(data[0])
 					else:
-						prefix = "t!"
+						prefix = dprefix
 			await db.commit()
 		guild_data = {"name":guild.name,"id":guild.id,"prefix":prefix,"icon":guild.icon.url}
 		return guild_data
