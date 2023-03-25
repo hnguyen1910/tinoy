@@ -142,7 +142,7 @@ async def _400(e):
 	<h1>400 Bad Request</h1>
 	""",400
 
-async def setup(bot):
+def setup(bot):
 	a = bot.loop.create_task(serve(app,config))
 	bot.loop.run_in_executor(None,a)
 #	bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
