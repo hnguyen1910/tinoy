@@ -143,7 +143,7 @@ async def _400(e):
 	""",400
 
 async def setup(bot):
-	await bot.wait_until_ready(
+	await bot.wait_until_ready()
 	a = bot.loop.create_task(serve(app,config))
 	await asyncio.sleep(2)
 	bot.loop.run_in_executor(None,a)
