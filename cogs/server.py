@@ -133,7 +133,7 @@ async def manage_guild(guild_id):
 	user = await discord.fetch_user()
 	guild = await ipc_client.request(endpoint="get_guild_data",guild_id=guild_id)
 	if guild is None:
-		return redirect(f"https://discord.com/api/oauth2/authorize?client_id={discord.client_id}&permissions=8&guild_id={guild_id}&redirect_uri={ discord.redirect_url }")
+		return redirect(f"https://discord.com/api/oauth2/authorize?client_id={discord.client_id}&permissions=8&guild_id={guild_id}&redirect_uri={ discord.redirect_uri }")
 	return await render_template("server.html",guildname=guild["name"],guild=guild,user=user)
 	
 @app.errorhandler(400)

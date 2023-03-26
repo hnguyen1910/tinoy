@@ -8,6 +8,7 @@ audioread
 gTTS 
 google
 humanfriendly
+nextcord
 nextcord-ext-activities
 nextcord-ext-ipc
 numpy

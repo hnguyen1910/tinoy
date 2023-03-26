@@ -17,11 +17,11 @@ class InfoBot(commands.Cog,description="Lệnh về thông tin của bot"):
 	@commands.command(description="Xem ping của bot")
 	async def ping(self,ctx):
 		await ctx.send(
-			f'Pong!\n Trả lời trong {round(self.bot.latency * 1000)}ms({round(self.bot.latency * 1000)}miligiây)')
+			f'Pong!\nTrả lời trong {round(self.bot.latency * 1000)}ms({round(self.bot.latency * 1000)}miligiây)')
 		
 	@commands.command(name='invite', aliases=['iv'],description="Mời bot và server")
 	async def invite(self,ctx):
-		iv = str(nextcord.utils.oauth_url(client_id=client_id,permissions=Permissions.administrator,scopes=('bot','applications.commands',)))
+		iv = str(nextcord.utils.oauth_url(client_id=client_id,scopes=('bot','applications.commands',)))+"&permissions=8"
 		invembed = Embed(description=f'<:addbot:959043465663119360> Add bot: [Link]({iv})',color=Color.blue())
 		await ctx.send(embed=invembed)
 		
