@@ -1,0 +1,12 @@
+
+[Interface]
+PrivateKey = 7f8DAMDXV7ps+pCfIE7zmdaVHbWo67sG6GBz0wr39Xs=
+Address = fdaa:0:bb2c:a7b:8cfe:0:a:3302/120
+DNS = fdaa:0:bb2c::3
+
+[Peer]
+PublicKey = q+cTUCrE9NekeuZEF/gCYxr2wNBjvYgGoqYwV1logEI=
+AllowedIPs = fdaa:0:bb2c::/48
+Endpoint = iad2.gateway.6pn.dev:51820
+PersistentKeepalive = 15
+

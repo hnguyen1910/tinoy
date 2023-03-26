@@ -143,6 +143,7 @@ async def _400(e):
 	""",400
 
 def setup(bot):
+	app.bot = bot
 	a = bot.loop.create_task(serve(app,config))
 	bot.loop.run_in_executor(None,a)
 #	bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))

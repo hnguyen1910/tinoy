@@ -6,7 +6,6 @@ from nextcord import Embed,Color,Permissions
 from nextcord.ext import commands
 from psutil import virtual_memory as ram
 from func import convert
-from nextcord.utils import oauth_url
 
 pf = os.getenv("prefix")
 client_id = os.getenv("client_id")
@@ -22,7 +21,7 @@ class InfoBot(commands.Cog,description="Lệnh về thông tin của bot"):
 		
 	@commands.command(name='invite', aliases=['iv'],description="Mời bot và server")
 	async def invite(self,ctx):
-		iv = oauth_url(client_id=client_id,permissions=Permissions.administrator,scopes=('bot','applications.commands',))
+		iv = str(nextcord.utils.oauth_url(client_id=client_id,permissions=Permissions.administrator,scopes=('bot','applications.commands',)))
 		invembed = Embed(description=f'<:addbot:959043465663119360> Add bot: [Link]({iv})',color=Color.blue())
 		await ctx.send(embed=invembed)
 		

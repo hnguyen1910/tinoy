@@ -130,14 +130,15 @@ class Tinoy(commands.Bot):
 		await self.wait_until_ready()
 
 	async def on_ready(self):
-
+		self.on_time = nextcord.utils.utcnow()
+		print('Bot đang đăng nhập vào {0.user}\n==========================='.format(self))
 
 		self.guild_count =await self.ipc_client.request("get_guild_count")
 		self.user_count =  await self.ipc_client.request("get_user_count")
 		self.change_status.start()
 		self.bot_update.start()
-		print('Bot đang đăng nhập vào {0.user}\n==========================='.format(self))
-		self.on_time = nextcord.utils.utcnow()
+
+
 		#self.pinging.start()
 
 	async def on_ipc_ready(self):
