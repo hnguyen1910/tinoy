@@ -14,7 +14,6 @@ nextcord-ext-ipc
 numpy
 pafy
 psutil
-pysqlite3
 python-dotenv
 pytz
 qrcode 
