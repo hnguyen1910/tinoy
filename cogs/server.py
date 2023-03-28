@@ -2,6 +2,7 @@ import asyncio
 import os
 #import quart
 import dotenv
+import nextcord
 from hypercorn.asyncio import serve
 from nextcord.ext import ipc
 from quart import redirect,url_for,render_template,request,Quart
@@ -102,7 +103,8 @@ async def logout():
 
 @app.route("/invite/")
 async def invite():
-	return await discord.create_session(scope=["identify","guilds","bot","applications.commands"], permissions=8)
+	iv = str(nextcord.utils.oauth_url(client_id=os.getenv("client_id"),scopes=('bot','applications.commands',)))+"&permissions=8"
+	return redirect(iv)
 
 @app.errorhandler(404)
 async def _404_handler(e):
@@ -133,7 +135,8 @@ async def manage_guild(guild_id):
 	user = await discord.fetch_user()
 	guild = await ipc_client.request(endpoint="get_guild_data",guild_id=guild_id)
 	if guild is None:
-		return redirect(f"https://discord.com/api/oauth2/authorize?client_id={discord.client_id}&permissions=8&guild_id={guild_id}&redirect_uri={ discord.redirect_uri }")
+		url = str(nextcord.utils.oauth_url(client_id=os.getenv("client_id"),scopes=('bot','applications.commands',),redirect_uri=os.getenv(""),))+"&permissions=8"
+		return redirect(url)
 	return await render_template("server.html",guildname=guild["name"],guild=guild,user=user)
 	
 @app.errorhandler(400)
@@ -142,9 +145,11 @@ async def _400(e):
 	<h1>400 Bad Request</h1>
 	""",400
 
-#def setup(bot):
+#async def setup(bot):
 #	app.bot = bot
+#	await bot.wait_until_ready()
 #	a = bot.loop.create_task(serve(app,config))
+#	await asyncio.sleep(5)
 #	bot.loop.run_in_executor(None,a)
 #	bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
 

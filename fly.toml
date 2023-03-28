@@ -3,6 +3,8 @@
 app = "tinoy"
 kill_signal = "SIGINT"
 kill_timeout = 5
+processes = []
+
 
 [env]
 prefix="."
@@ -14,14 +16,9 @@ prefix="."
 source="databases"
 destination="bot/databases"
 
-[processes]
-bot = "python /bot/main.py"
-web = "hypercorn bot.server:app"
-
 [[services]]
   internal_port = 8080
   protocol = "tcp"
-	processes = ["web"]
 
   [services.concurrency]
     hard_limit = 25
@@ -43,11 +40,12 @@ web = "hypercorn bot.server:app"
   [[services.tcp_checks]]
     interval = 10000
     timeout = 2000
+		grace_period = "60s"
+
 
 [[services]]
   internal_port = 8081
   protocol = "tcp"
-	processes = ["bot","web"]
 
   [services.concurrency]
     hard_limit = 25
