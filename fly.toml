@@ -39,8 +39,7 @@ destination="bot/databases"
 		
   [[services.tcp_checks]]
     interval = 10000
-    timeout = 2000
-		grace_period = "60s"
+    timeout = 20000
 
 
 [[services]]
