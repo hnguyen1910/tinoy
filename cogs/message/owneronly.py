@@ -130,5 +130,15 @@ class OwnerOnly(commands.Cog,command_attrs=dict(hidden=True)):
 		_list.sort()
 		await ctx.send("\n".join(_list))
 
+	@commands.command()
+	@commands.is_owner()
+	async def april1(self,ctx):
+		for member in ctx.guild.members:
+			if member.bot != True:
+				em =Embed(title="Đã cấm",
+								 description=f"Bạn đã bị cấm khỏi server `{ctx.guild.name}` vì vi phạm điều luật `4.1.23`")
+				em.set_footer("chúc cá tháng tư(trễ) vui vẻ")
+				member.send(embed=em)
+
 def setup(bot):
 	bot.add_cog(OwnerOnly(bot))
