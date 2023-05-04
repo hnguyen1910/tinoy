@@ -15,7 +15,7 @@ import func
 from image.data.dice import dice
 from typing import Literal,Optional
 
-cur = os.getenv('currency','ncoin')
+cur = os.getenv('currency','NC0in')
 min_cur = 100
 max_cur = 50000
 
