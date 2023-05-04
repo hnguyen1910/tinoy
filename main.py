@@ -132,8 +132,8 @@ async def sigint_handler(sig,fra):
 def main():
 	signal.signal(signal.SIGINT,sigint_handler)
 	bot.ipc.start()
-	bot.version = "0.4.1b2"
-	bot.vername = "ECONOMY Update 💰"
+	bot.version = "0.4.2"
+	bot.vername = "DASHBOARD UPDATE"
 
 	#bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
 	bot.run(Token,reconnect=True)

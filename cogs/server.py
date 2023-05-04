@@ -42,7 +42,7 @@ async def home():
 		mem = await discord.fetch_user()
 		money = await get_balance(mem.id)
 		return await render_template("index.html",logged=logged,balance=money,user=mem.name)
-	return await render_template("index.html",logged=logged)
+	return await render_template("dashboard.html",logged=logged)
 
 @app.route("/manage/")
 @requires_authorization
@@ -56,15 +56,7 @@ async def manage():
 			guild.classcolor = "greenborder" if guild.id in guildids else "redborder"
 			guilds.append(guild)
 	guilds.sort(key=lambda x:x.classcolor == "redborder")
-	return await render_template("dashboard.html",user=user,guilds=guilds)
-
-
-
-@app.route("/about/")
-async def about():
-	tu = await ipc_client.request("get_user_count")
-	tg = await ipc_client.request("get_guild_count")
-	return await render_template("test.html",total_users=tu,total_guilds=tg)
+	return await render_template("manage.html",user=user,guilds=guilds)
 
 
 

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+	  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.8.0/css/bulma.min.css">
+  <title>Dashboard</title>
+</head>
+<body>
+	<h1>Chào mừng {{user}} đến với trang chỉ huy!</h1>
+	<h2>ID của bạn là: {{user.id}}</h2>
+<br>
+<div>
+	<h2>Hãy chọn một server để quản lý!</h2>
+	<section>
+		{% for guild in guilds %}
+		<div>
+			<a href="/manage/{{guild.id}}">
+				{% if guild.icon != none %}
+				<figure class="image is-128x128"
+					<img src="{{guild['icon']}}" class="{{guild.classcolor}} is-rounded"/>
+				</figure>
+				{% else %}
+				<figure class="image is-128x128">
+					<img src="https://ik.imagekit.io/tcdn/cdn/noimagesv.png?updatedAt=1679728338145" class="{{guild.classcolor}} is-rounded"/>
+				</figure>
+				{% endif %}
+			</a>
+		</div>
+		<a href="/manage/{{guild.id}}">
+		{{guild.name}}
+		</a>
+	</section>
+	{% endfor %}
+</div>
+<br />
+</body>
+</html>

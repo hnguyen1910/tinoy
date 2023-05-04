@@ -468,7 +468,7 @@ class Economy(commands.Cog,description=f"Các lệnh liên quan đến {cur}"):
 		bot0 = []
 		me = []
 		bcembeds = Embed(title='Bấm 👊 để cược gấp 2 lần cho ván này, \n ⛔️ để từ chối',description='Số tiền cược: {}'.format(tiencuoc),color=Color.from_rgb(48,48,48))
-		bcembeds.set_author(name='{} đã bỏ {} để chơi bài cào!'.format(ctx.author,tiencuoc), icon_url=ctx.author.avatar_url)
+		bcembeds.set_author(name='{} đã bỏ {} để chơi bài cào!'.format(ctx.author,tiencuoc), icon_url=ctx.author.avatar.url)
 		bcembeds.set_footer(text="JUST FOR FUN")
 		while len(bot0) != 3:
 			bot0.append(randint(1,10))
@@ -492,7 +492,7 @@ class Economy(commands.Cog,description=f"Các lệnh liên quan đến {cur}"):
 							await ctx.send('Bạn không có đủ tiền để cược gấp đôi!!!',delete_after=2)
 						else:
 							bcembed1 = Embed(title='Bạn đã chọn cược gấp đôi!!!',description='Số tiền cược hiện tại: {}({} x 2 = {})'.format(x2tien,tiencuoc,x2tien))
-							bcembed1.set_author(name='{} đã cược {} để chơi bài cào!'.format(ctx.author,tiencuoc), icon_url=ctx.author.avatar_url)
+							bcembed1.set_author(name='{} đã cược {} để chơi bài cào!'.format(ctx.author,tiencuoc), icon_url=ctx.author.avatar.url)
 							if sum(me) < sum(bot0):
 								bcembed1.add_field(name='Đối thủ đã thắng!', value='{} \n Tổng cộng: {}'.format(bot0,sum(bot0)), inline=False)
 								bcembed1.add_field(name=f'Bạn đã thua :/ và mất {x2tien} {cur}', value='{} \n Tổng cộng: {}'.format(me,sum(me)), inline=False)
@@ -506,7 +506,7 @@ class Economy(commands.Cog,description=f"Các lệnh liên quan đến {cur}"):
 								func.update_balance(ctx.author.id,int(mybal + x2tien))
 					else:
 						bcembed1 = Embed(title='Bạn đã không chọn cược gấp đôi!!!',description='Số tiền cược hiện tại: {}'.format(tiencuoc,tiencuoc))
-						bcembed1.set_author(name='{} đã cược {} để chơi bài cào!'.format(ctx.author,tiencuoc), icon_url=ctx.author.avatar_url)
+						bcembed1.set_author(name='{} đã cược {} để chơi bài cào!'.format(ctx.author,tiencuoc), icon_url=ctx.author.avatar.url)
 						if sum(me) < sum(bot0):
 							bcembed1.add_field(name='Đối thủ đã thắng!', value='{} \n Tổng cộng: {}'.format(bot0,sum(bot0)), inline=False)
 							bcembed1.add_field(name=f'Bạn đã thua :/ và mất {tiencuoc} {cur}', value='{} \n Tổng cộng: {}'.format(me,sum(me)), inline=False)
@@ -520,7 +520,7 @@ class Economy(commands.Cog,description=f"Các lệnh liên quan đến {cur}"):
 							func.update_balance(ctx.author.id,int(mybal + tiencuoc))
 				except asyncio.TimeoutError:
 					bcembed1 = Embed(title='Bạn đã không chọn cược gấp đôi!!!',description='Số tiền cược hiện tại: {}'.format(tiencuoc,tiencuoc))
-					bcembed1.set_author(name='{} đã cược {} để chơi bài cào!'.format(ctx.author,tiencuoc), icon_url=ctx.author.avatar_url)
+					bcembed1.set_author(name='{} đã cược {} để chơi bài cào!'.format(ctx.author,tiencuoc), icon_url=ctx.author.avatar.url)
 					if sum(me) < sum(bot0):
 						bcembed1.add_field(name='Đối thủ đã thắng!', value='{} \n Tổng cộng: {}'.format(bot0,sum(bot0)), inline=False)
 						bcembed1.add_field(name=f'Bạn đã thua :/ và mất {tiencuoc} {cur}', value='{} \n Tổng cộng: {}'.format(me,sum(me)), inline=False)
