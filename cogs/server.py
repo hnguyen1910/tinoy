@@ -129,6 +129,7 @@ async def manage_guild(guild_id):
 	if guild is None:
 		url = str(nextcord.utils.oauth_url(client_id=os.getenv("client_id"),scopes=('bot','applications.commands',),redirect_uri=os.getenv(""),))+"&permissions=8"
 		return redirect(url)
+	print(guild)
 	return await render_template("server.html",guildname=guild["name"],guild=guild,user=user)
 	
 @app.errorhandler(400)

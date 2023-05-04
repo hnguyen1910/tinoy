@@ -57,6 +57,7 @@ class IpcRoutes(commands.Cog):
 						prefix = dprefix
 			await db.commit()
 		guild_data = {"name":guild.name,"id":guild.id,"prefix":prefix,"icon":guild.icon.url}
+		print(guild_data)
 		return guild_data
 
 
