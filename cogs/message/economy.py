@@ -440,7 +440,7 @@ class Economy(commands.Cog,description=f"Các lệnh liên quan đến {cur}"):
 	@commands.command()
 	@commands.cooldown(1, 10, commands.BucketType.user)
 	async def baicao(self,ctx,tiencuoc:int):
-		mybal = func.get_balance(ctx.user.id)
+		mybal = func.get_balance(ctx.author.id)
 		bcembedcb = Embed(title='Đang phát bài... \n - - - - - - - - - -',description='Số tiền cược: Đang tải...')
 		mes = await ctx.send(content='Đang bắt đầu ván bài mới...',embed=bcembedcb)
 		await sleep(2)
@@ -475,42 +475,42 @@ class Economy(commands.Cog,description=f"Các lệnh liên quan đến {cur}"):
 							if sum(me) < sum(bot0):
 								bcembed1.add_field(name='Đối thủ đã thắng!', value='{} \n Tổng cộng: {}'.format(bot0,sum(bot0)), inline=False)
 								bcembed1.add_field(name=f'Bạn đã thua :/ và mất {x2tien} {cur}', value='{} \n Tổng cộng: {}'.format(me,sum(me)), inline=False)
-								func.update_balance(ctx.user.id,int(mybal - x2tien))
+								func.update_balance(ctx.author.id,int(mybal - x2tien))
 								
 								await mess.edit(embed=bcembed1)
 							elif sum(me) > sum(bot0):
 								bcembed1.add_field(name='Đối thủ đã thua', value='{} \n Tổng cộng: {}'.format(bot0,sum(bot0)), inline=False)
 								bcembed1.add_field(name=f'Bạn đã thắng và nhận được {x2tien} {cur}'.format(x2tien), value='{} \n Tổng cộng: {}'.format(me,sum(me)), inline=False)
 								await mes.edit(embed=bcembed1)
-								func.update_balance(ctx.user.id,int(mybal + x2tien))
+								func.update_balance(ctx.author.id,int(mybal + x2tien))
 					else:
 						bcembed1 = Embed(title='Bạn đã không chọn cược gấp đôi!!!',description='Số tiền cược hiện tại: {}'.format(tiencuoc,tiencuoc))
 						bcembed1.set_author(name='{} đã cược {} để chơi bài cào!'.format(ctx.author,tiencuoc), icon_url=ctx.author.avatar_url)
 						if sum(me) < sum(bot0):
 							bcembed1.add_field(name='Đối thủ đã thắng!', value='{} \n Tổng cộng: {}'.format(bot0,sum(bot0)), inline=False)
 							bcembed1.add_field(name=f'Bạn đã thua :/ và mất {tiencuoc} {cur}', value='{} \n Tổng cộng: {}'.format(me,sum(me)), inline=False)
-							func.update_balance(ctx.user.id,int(mybal - tiencuoc))
+							func.update_balance(ctx.author.id,int(mybal - tiencuoc))
 							
 							await mess.edit(embed=bcembed1)
 						elif sum(me) > sum(bot0):
 							bcembed1.add_field(name='Đối thủ đã thua', value='{} \n Tổng cộng: {}'.format(bot0,sum(bot0)), inline=False)
 							bcembed1.add_field(name=f'Bạn đã thắng và nhận được {tiencuoc} {cur}', value='{} \n Tổng cộng: {}'.format(me,sum(me)), inline=False)
 							await mes.edit(embed=bcembed1)
-							func.update_balance(ctx.user.id,int(mybal + tiencuoc))
+							func.update_balance(ctx.author.id,int(mybal + tiencuoc))
 				except asyncio.TimeoutError:
 					bcembed1 = Embed(title='Bạn đã không chọn cược gấp đôi!!!',description='Số tiền cược hiện tại: {}'.format(tiencuoc,tiencuoc))
 					bcembed1.set_author(name='{} đã cược {} để chơi bài cào!'.format(ctx.author,tiencuoc), icon_url=ctx.author.avatar_url)
 					if sum(me) < sum(bot0):
 						bcembed1.add_field(name='Đối thủ đã thắng!', value='{} \n Tổng cộng: {}'.format(bot0,sum(bot0)), inline=False)
 						bcembed1.add_field(name=f'Bạn đã thua :/ và mất {tiencuoc} {cur}', value='{} \n Tổng cộng: {}'.format(me,sum(me)), inline=False)
-						func.update_balance(ctx.user.id,int(mybal - tiencuoc))
+						func.update_balance(ctx.author.id,int(mybal - tiencuoc))
 						
 						await mess.edit(embed=bcembed1)
 					elif sum(me) > sum(bot0):
 						bcembed1.add_field(name='Đối thủ đã thua', value='{} \n Tổng cộng: {}'.format(bot0,sum(bot0)), inline=False)
 						bcembed1.add_field(name=f'Bạn đã thắng và nhận được {tiencuoc} {cur}', value='{} \n Tổng cộng: {}'.format(me,sum(me)), inline=False)
 						await mes.edit(embed=bcembed1)
-						func.update_balance(ctx.user.id,int(mybal + tiencuoc))
+						func.update_balance(ctx.author.id,int(mybal + tiencuoc))
 
 
 
