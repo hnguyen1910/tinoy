@@ -1,0 +1,11 @@
+IN ORDER TO RUN THIS BOT,YOU'LL NEED:
+Token: bot token
+currency: bot currency
+prefix: bot prefix
+max_cur,min_cur:  edit in cogs/message/economy.py
+
+DASHBOARD
+client_secret: bot client secret
+client_id : bot client id
+redirect_url: bot redirect url
+

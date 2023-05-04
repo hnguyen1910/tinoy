@@ -34,7 +34,7 @@ class InfoBot(commands.Cog,description="Lệnh về thông tin của bot"):
 		app = await self.bot.application_info()
 		inbot =Embed(title='Một số thông tin về bot',color=Color.red(),description=f"**Owner**: [{app.owner}](https://discordapp.com/users/{app.owner.id})\n```Nextcord: {nextcord.__version__}({nextcord.version_info.releaselevel})\nBuild: {sys.version}```")
 		inbot.set_author(name=self.bot.user,icon_url=self.bot.user.avatar)
-		inbot.add_field(name="Phiên bản Bot",value=self.bot.version,inline=False)
+		inbot.add_field(name="Phiên bản Bot",value=f'{self.bot.version} ({self.bot.vername})',inline=False)
 		inbot.add_field(name='Tên của bot',value='{0.user}'.format(self.bot),inline=False)
 		inbot.add_field(name="Ngày sinh", value=nextcord.utils.format_dt(self.bot.user.created_at), inline=False)
 		inbot.add_field(name="Nơi sinh", value="Việt Nam (Vietnamese) 🇻🇳", inline=False)
@@ -72,7 +72,7 @@ class InfoBot(commands.Cog,description="Lệnh về thông tin của bot"):
 
 	@commands.command(aliases=["ver"])
 	async def version(self,ctx):
-		await ctx.send(f"Current version: {self.bot.version}")
+		await ctx.send(f"Current version: {self.bot.version}:{self.bot.vername}")
 
 						
 

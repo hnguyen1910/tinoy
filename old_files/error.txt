@@ -66,68 +66,7 @@ async def bjtest(ctx,tiencuoc:int):
 							await message.clear_reactions()
 							break
 
-@bot.command()
-async def baicao(ctx,tiencuoc:int):
-	id = str(ctx.author.id)
-	if id not in cashdata:
-		await ctx.send('Bạn chưa có tài khoản,oh no! Hãy mở tài khoản bằng lệnh {}motaikhoan nhé'.format(pf))
-	elif cashdata[id] < tiencuoc:
-		await ctx.send('Bạn không có đủ tiền để đặt cược :/ \n Tiền trong tài khoản: {}'.format(cashdata[id]))
-	else:
-		bcembedcb = Embed(title='Đang phát bài... \n - - - - - - - - - -',description='Số tiền cược: Đang tải...')
-		mes = await ctx.send(content='Đang bắt đầu ván bài mới...',embed=bcembedcb)
-		await sleep(2)
-		bot0 = []
-		me = []
-		bcembeds = Embed(title='Bấm 👊 để cược gấp 2 lần cho ván này, \n ⛔️ để từ chối',description='Số tiền cược: {}'.format(tiencuoc),color=Color.from_rgb(48,48,48))
-		bcembeds.set_author(name='{} đã bỏ {} để chơi bài cào!'.format(ctx.author,tiencuoc), icon_url=ctx.author.avatar_url)
-		bcembeds.set_fo
-		while len(bot0) != 3:
-			bot0.append(randint(1,10))
-			if len(bot0) == 3:
-				bcembeds.add_field(name='Đối thủ:', value='X,X,X \n Tổng cộng: ?', inline=False)
-		while len(me) != 3:
-			me.append(randint(1,10))
-			if len(me) == 3:
-				bcembeds.add_field(name='Bạn:', value='{},{},X \n Tổng cộng: {}'.format(me[0],me[1],sum(me[0],me[1])), inline=False)
-				mess = await mes.edit(embed=bcembeds)
-				mess.add_reaction("👊")
-				mess.add_reaction("⛔️")
-				def check(reaction,user):
-					return user == ctx.author and str(reaction.emoji) in ['👊','⛔️']
-				while True:
-					try:
-						reaction,user = await bot.wait_for('reaction_add',check=check,timeout=120)
-						if str(reaction.emoji) == '👊':
-							mess.clear_reaction()
-							x2tien = int(tiencuoc) * 2
-							if cashdata[id] < x2tien:
-								await ctx.send('Bạn không có đủ tiền để cược gấp đôi!!!',delete_after=2)
-							else:
-								bcembed1 = Embed(title='Bạn đã chọn cược gấp đôi!!!',description='Số tiền cược hiện tại: {}({} x 2 = {})'.format(x2tien,tiencuoc,x2tien))
-								bcembed1.set_author(name='{} đã cược {} để chơi bài cào!'.format(ctx.author,tiencuoc), icon_url=ctx.author.avatar_url)
-								if sum(me) < sum(bot0):
-									bcembed1.add_field(name='Đối thủ đã thắng!', value='{} \n Tổng cộng: {}'.format(bot0,sum(bot0)), inline=False)
-									bcembed1.add_field(name='Bạn đã thua :/ và mất {} Ticoin'.format(x2tien), value='{} \n Tổng cộng: {}'.format(me,sum(me)), inline=False)
-									cashdata[id] -= x2tien
-									savecash()
-									await mess.edit(embed=bcembed1)
-								elif sum(me) > sum(bot0):
-									bcembed1.add_field(name='Đối thủ đã thua', value='{} \n Tổng cộng: {}'.format(bot0,sum(bot0)), inline=False)
-									bcembed1.add_field(name='Bạn đã thắng và nhận được {} Ticoin'.format(x2tien), value='{} \n Tổng cộng: {}'.format(me,sum(me)), inline=False)
-									await mes.edit(embed=bcembed1)
-									cashdata[id] += x2tien
-									savecash()
-						else:
-							mess.clear_reactions()
-							bcembed2 = Embed(title='Bạn đã chọn không cược gấp đôi!',description='Số tiền cược: {}'.format(tiencuoc))
-							bcembed2.set_author(name='{} đã cược {} để chơi bài cào!'.format(ctx.author,tiencuoc),icon_url=ctx.author.avatar_url)
-							if sum(me) < sum(bot0):
-								bcembed2.add_field(name='Đối thủ đã thắng!', value='{} \n Tổng cộng: {}'.format(bot0,sum(bot0)), inline=False)
-								bcembed2.add_field(name='Bạn đã thua và mất {} Ticoin'.format(tiencuoc), value='{} \n Tổng cộng: {}'.format(me,sum(me)), inline=False)
-								cashdata[id] -= tiencuoc
-								savecash()
-								await mes.edit(embed=bcembed2)
+
 
 
 
