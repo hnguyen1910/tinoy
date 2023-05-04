@@ -5,11 +5,11 @@ requires = ["poetry-core>=1.0.0"]
 [tool]
 [tool.poetry]
 authors = ["hnguyen1910 <nguyenpeo120@gmail.com>"]
-description = "Con bot discord của tôi (Tins)"
-homepage = "https://tinoy.tins.ml"
+description = "Con bot discord của tôi "
+homepage = "https://fwt.tinvn.eu.org"
 name = "My bot"
 readme = "README.md"
-repository = "https://github.com/hnguyen1910/tinoy-rewrite"
+repository = "https://github.com/hnguyen1910/tinoy"
 version = "0.0.1"
 [tool.poetry.dependencies]
 Pillow = "^9.0.0"

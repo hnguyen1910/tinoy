@@ -440,7 +440,28 @@ class Economy(commands.Cog,description=f"Các lệnh liên quan đến {cur}"):
 	@commands.command()
 	@commands.cooldown(1, 10, commands.BucketType.user)
 	async def baicao(self,ctx,tiencuoc:int):
-		mybal = func.get_balance(ctx.author.id)
+		mybal = await func.get_balance(ctx.author.id)
+		if tiencuoc == "all":
+			if max_cur < mybal:
+				tiencuoc = max_cur
+			else:
+				tiencuoc = int(mybal)
+		if tiencuoc is None:
+			tiencuoc = 100
+		try:
+			tiencuoc = int(tiencuoc)
+		except:
+			await ctx.send("Bạn phải nhập một số tự nhiên hoặc 'all'" )
+			return
+		if tiencuoc > mybal:
+			await ctx.send("Bạn làm gì có nhiều tiền như thế :v")
+			return
+		elif tiencuoc < min_cur:
+			await ctx.send(f"Cược ít quá,chơi lớn hơn đi :).Tối thiểu đặt cược {min_cur} {cur}")
+			return
+		elif tiencuoc > max_cur:
+			await ctx.send(f"Úi giồi ôi,cược nhiều quá sao tui trả nổi :/.Tối đa đặt cược là {max_cur} {cur}")
+			return
 		bcembedcb = Embed(title='Đang phát bài... \n - - - - - - - - - -',description='Số tiền cược: Đang tải...')
 		mes = await ctx.send(content='Đang bắt đầu ván bài mới...',embed=bcembedcb)
 		await sleep(2)
