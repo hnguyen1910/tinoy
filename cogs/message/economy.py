@@ -438,7 +438,7 @@ class Economy(commands.Cog,description=f"Các lệnh liên quan đến {cur}"):
 		await ctx.send(f"**Lệnh vẫn còn trong quá trình thử nghiệm! {ctx.author.mention}**")
 		
 	@commands.command()
-	@commands.cooldown(1, 1010, commands.BucketType.user)
+	@commands.cooldown(1, 10, commands.BucketType.user)
 	async def baicao(self,ctx,tiencuoc:int):
 		mybal = func.get_balance(ctx.user.id)
 		bcembedcb = Embed(title='Đang phát bài... \n - - - - - - - - - -',description='Số tiền cược: Đang tải...')
