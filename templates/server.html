@@ -4,15 +4,15 @@
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{guildname}}'s Manage page</title>
+  <title>{{guild.name}}'s Manage page</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.8.0/css/bulma.min.css">
   <script defer src="https://use.fontawesome.com/releases/v6.0.0/js/all.js"></script>
 </head>
 <body>
-  <h1>Chào mừng {{user}} đến với trang quản lý của server {{guildname}}</h1>
+  <h1>Chào mừng {{user}} đến với trang quản lý của server {{guild.name}}</h1>
 	<h4><strong>{{message}}</strong></h4>
-	<p>Prefix hiện tại của server là {{guild["prefix"]}}</p>
-	<form method="post">
+	<p>Prefix hiện tại của server là {{guild.prefix}}</p>
+	<form method="POST">
 		<div class="field">
 		<label class="label">Prefix mới</label>
 		<div class="control has-icons-left">

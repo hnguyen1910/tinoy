@@ -37,7 +37,7 @@ class IpcRoutes(commands.Cog):
 
 	@ipc.server.route()
 	async def get_guild_data(self,data):
-		guild = self.bot.fetch_guild(data.guild_id)
+		guild = self.bot.get_guild(data.guild_id)
 		if guild is None:
 			return None
 			
@@ -56,9 +56,9 @@ class IpcRoutes(commands.Cog):
 					else:
 						prefix = dprefix
 			await db.commit()
-		guild_data = {"name":guild.name,"id":guild.id,"prefix":prefix,"icon":guild.icon.url}
+		guild_data = {"name":guild.name,"id":guild.id,"prefix":prefix,"icon":str(guild.icon.url)}
 		print(guild_data)
-		return guild_data
+		return dict(guild_data)
 
 
 def setup(bot):

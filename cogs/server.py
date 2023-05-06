@@ -55,6 +55,8 @@ async def manage():
 	guilds = []
 	for guild in userguilds:
 		if guild.permissions.manage_guild or guild.permissions.administrator:
+			gdata = await ipc_client.request('get_guild_data',guild_id=guild.id)
+			guild.icon = gdata['icon']
 			guild.classcolor = "greenborder" if guild.id in guildids else "redborder"
 			guilds.append(guild)
 	guilds.sort(key=lambda x:x.classcolor == "redborder")
@@ -132,7 +134,7 @@ async def manage_guild(guild_id):
 		url = str(nextcord.utils.oauth_url(client_id=os.getenv("client_id"),scopes=('bot','applications.commands',),redirect_uri=os.getenv(""),))+"&permissions=8"
 		return redirect(url)
 	print(guild)
-	return await render_template("server.html",guildname=guild["name"],guild=guild,user=user)
+	return await render_template("server.html",guild=guild,user=user)
 	
 @app.errorhandler(400)
 async def _400(e):
