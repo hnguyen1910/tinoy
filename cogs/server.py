@@ -56,7 +56,7 @@ async def manage():
 	for guild in userguilds:
 		if guild.permissions.manage_guild or guild.permissions.administrator:
 			gdata = await ipc_client.request('get_guild_data',guild_id=guild.id)
-			guild.icon = gdata['icon']
+			guild.icon = gdata['icon'] if gdata is not None else None
 			guild.classcolor = "greenborder" if guild.id in guildids else "redborder"
 			guilds.append(guild)
 	guilds.sort(key=lambda x:x.classcolor == "redborder")
