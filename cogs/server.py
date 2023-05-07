@@ -56,7 +56,7 @@ async def manage():
 	for guild in userguilds:
 		if guild.permissions.manage_guild or guild.permissions.administrator:
 			gdata = await ipc_client.request('get_guild_data',guild_id=guild.id)
-			guild.icon = gdata['icon'] if gdata is not None else None
+			guild.icon = gdata['icon'] if gdata is not None and gdata['icon'] is not None else None
 			guild.classcolor = "greenborder" if guild.id in guildids else "redborder"
 			guilds.append(guild)
 	guilds.sort(key=lambda x:x.classcolor == "redborder")
@@ -92,6 +92,7 @@ async def check():
 	return redirect(url_for("home"))
 
 @app.route("/logout/")
+@requires_authorization
 async def logout():
 	discord.revoke()
 	return redirect(url_for("home"))
@@ -141,6 +142,12 @@ async def _400(e):
 	return """
 	<h1>400 Bad Request</h1>
 	""",400
+
+@app.errorhandler(500)
+async def _500(e):
+	return """
+	<h1>500 Internal Server Error </h1><br><p>There's something wrong with server<p>
+	""",500
 
 def setup(bot):
 	app.bot = bot
