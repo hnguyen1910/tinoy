@@ -56,7 +56,9 @@ class IpcRoutes(commands.Cog):
 					else:
 						prefix = dprefix
 			await db.commit()
-		guild_data = {"name":guild.name,"id":guild.id,"prefix":prefix,"icon":str(guild.icon.url)}
+		ic = guild.icon.url if guild.icon.url else "https://ik.imagekit.io/tcdn/cdn/noimagesv.png?updatedAt=1679728338145"
+
+		guild_data = {"name":guild.name,"id":guild.id,"prefix":prefix,"icon":ic}
 		print(guild_data)
 		return dict(guild_data)
 
