@@ -17,7 +17,7 @@
 		{% for guild in guilds %}
 		<div>
 			<a href="/manage/{{guild.id}}">
-				{% if guild.icon != none %}
+				{% if guild.icon != 'None' %}
 				<figure class="image is-128x128">
 					<img src="{{guild.icon_url}}" class="{{guild.classcolor}} is-rounded">
 				</figure>

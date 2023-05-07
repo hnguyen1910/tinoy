@@ -126,7 +126,7 @@ async def manage_guild(guild_id):
 					else:
 						await cs.execute("INSERT INTO prefixes (prefix,guild) VALUES (?,?)",(newprefix,guild_id,))
 				await db.commit()
-			return await render_template("server.html",guildname=guild["name"],guild=guild,user=user,message="Đã cập nhật prefix thành {}".format(newprefix))
+			return await render_template("server.html",guild=guild,user=user,message="Đã cập nhật prefix thành {}".format(newprefix))
 	user = await discord.fetch_user()
 	guild = await ipc_client.request(endpoint="get_guild_data",guild_id=guild_id)
 	if guild is None:
