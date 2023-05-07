@@ -9,26 +9,31 @@
   <script defer src="https://use.fontawesome.com/releases/v6.0.0/js/all.js"></script>
 </head>
 <body>
-  <h1>Chào mừng {{user}} đến với trang quản lý của server {{guild.name}}</h1>
-	<h4><strong>{{message}}</strong></h4>
-	<p>Prefix hiện tại của server là {{guild.prefix}}</p>
-	<form method="POST">
-		<div class="field">
-		<label class="label">Prefix mới</label>
-		<div class="control has-icons-left">
-		<input class="input" type="text" name="newprefix" placeholder="Nhập prefix mới vào đây!" required>
-		<span class="icon is-small is-left">
-      <i class="fas fa-gear"></i>
-    </span>
+	<div class="container">
+		<div class="block">
+			<h1>Chào mừng {{user}} đến với trang quản lý của server <strong>{{guild.name}}</strong></h1>
+			<h4><strong>{{message}}</strong></h4>
+			<p>Prefix hiện tại của server là <strong>{{guild.prefix}}</strong></p>
+		</div>
+		<div class="box">
+		<div class="block">
+			<form method="POST">
+				<div class="field">
+					<label class="label">Prefix mới</label>
+					<div class="control has-icons-left">
+						<input class="input" type="text" name="newprefix" placeholder="Nhập prefix mới vào đây!" required>
+						<span class="icon is-small is-left"><i class="fas fa-gear"></i></span>
+					</div>
+				</div>
+				<div class="field">
+					<p class="control">
+						<button class="button is-success" type="submit">
+							Đổi prefix
+						</button>
+					</p>
+				</div>
+			</form>
 		</div>
 		</div>
-		<div class="field">
-			<p class="control">
-				<button class="button is-success" type="submit">
-					Đổi prefix
-				</button>
-			</p>
-		</div>
-	</form>
-</body>
+	</body>
 </html>
