@@ -15,6 +15,7 @@ pf = os.getenv("prefix")
 import aiohttp
 from io import BytesIO
 from typing import Union,Literal
+import time
 
 class Error(Exception):
 	def __init__(self):
