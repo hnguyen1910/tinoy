@@ -56,7 +56,8 @@ async def manage():
 	for guild in userguilds:
 		if guild.permissions.manage_guild or guild.permissions.administrator:
 			guild.classcolor = "greenborder" if guild.id in guildids else "redborder"
-			guild.icon_url = guild.icon_url if guild.icon_url is not None else "https://ik.imagekit.io/tcdn/cdn/noimagesv.png?updatedAt=1679728338145"
+			if guild.icon_url is None:
+				guild.icon_url = "https://ik.imagekit.io/tcdn/cdn/noimagesv.png?updatedAt=1679728338145"
 			guilds.append(guild)
 	guilds.sort(key=lambda x:x.classcolor == "redborder")
 	return await render_template("manage.html",user=user,guilds=guilds)
@@ -144,9 +145,11 @@ async def _400(e):
 
 @app.errorhandler(500)
 async def _500(e):
-	raise e
-	return """
-	<h1>500 Internal Server Error </h1><br><p>There's something wrong with server<p>
+	return f"""
+	<h1>500 Internal Server Error </h1>
+	<br><p>There's something wrong with server<p>
+	<br>{e.__name__()}
+	<br>{e.__str__()}
 	""",500
 
 def setup(bot):
