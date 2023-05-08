@@ -154,9 +154,9 @@ class Economy(commands.Cog,description=f"Các lệnh liên quan đến {cur}"):
 			me = []
 			dealer = []
 			while len(dealer) != 3:
-				dealer.append(func.randomer(0,10))
+				dealer.append(random.randint(0,10))
 			while len(me) != 3:
-				me.append(func.randomer(0,10))
+				me.append(random.randint(0,10))
 			sumd = sum(dealer)
 			summ = sum(me)
 			summ1 = int(me[0]) + int(me[1])
@@ -217,13 +217,13 @@ class Economy(commands.Cog,description=f"Các lệnh liên quan đến {cur}"):
 			def check(reaction,user):
 				return user == ctx.author and str(reaction.emoji) in ["👊","❌"]
 			try:
-				reaction,user = await self.bot.wait_for("reaction_add",check=check,timeout=180)
+				reaction,user = await self.bot.wait_for("reaction_add",check=check,timeout=60)
 			except asyncio.TimeoutError:
 				await msg.edit(content="Bạn đã mất quá lâu để phản hồi.Bạn sẽ không bị **Mất tiền** cho trận đấu này")
 				return
 			if str(reaction.emoji) == "👊":
 				if int(tiencuoc) * 2 > mybal:
-					await ctx.send("Rất tiếc...Bạn không đủ {cur} để cược x2 ")
+					await ctx.send(f"Rất tiếc...Bạn không đủ {cur} để cược x2 ")
 				else:
 					tiencuoc = int(tiencuoc) * 2
 					
