@@ -146,8 +146,6 @@ async def _500(e):
 	return f"""
 	<h1>500 Internal Server Error </h1>
 	<br><p>There's something wrong with server<p>
-	<br>{e.original_exception}
-	<br>{e.original_exception.with_traceback()}
 	""",500
 
 def setup(bot):
