@@ -2,6 +2,7 @@ import os
 import json
 import random
 import nextcord
+import secrets
 import aiosqlite
 import asyncio
 import datetime
@@ -154,9 +155,9 @@ class Economy(commands.Cog,description=f"Các lệnh liên quan đến {cur}"):
 			me = []
 			dealer = []
 			while len(dealer) != 3:
-				dealer.append(random.randint(0,10))
+				dealer.append(secrets.randbelow(10))
 			while len(me) != 3:
-				me.append(random.randint(0,10))
+				me.append(secrets.randbelow(10))
 			sumd = sum(dealer)
 			summ = sum(me)
 			summ1 = int(me[0]) + int(me[1])
