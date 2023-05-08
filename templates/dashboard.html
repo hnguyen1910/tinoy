@@ -76,6 +76,33 @@
   padding-top: 24px;
 }
     </style>
+		<script>
+$('.counting').each(function() {
+  var $this = $(this),
+      countTo = $this.attr('data-count');
+  
+  $({ countNum: $this.text()}).animate({
+    countNum: countTo
+  },
+
+  {
+
+    duration: 4000,
+    easing:'linear',
+    step: function() {
+      $this.text(Math.floor(this.countNum));
+    },
+    complete: function() {
+      $this.text(this.countNum);
+    }
+
+  });  
+  
+
+});
+		</script>
+	
+		
   </head>
   
   <body style="background-color: var(--background);">
@@ -125,12 +152,12 @@
     <section>
       <div class="container-fluid text-white">
         <div class="row row-cols-3 justify-content-center" style="color: var(--secondary-text-color);">
-          <div class="col-auto col-md-6 col-lg-4 text-center pb-5 pt-5 number-item love_counter">
-            <h1 class="love_count" style="font-size: 70px;"><strong>{{total_guilds}}</strong></h1>
+          <div class="col-auto col-md-6 col-lg-4 text-center pb-5 pt-5 number-item">
+            <h1 class="counting" style="font-size: 70px;" data_count="{{total_guilds}}"><strong>0</strong></h1>
             <h4 style="color: var(--main-color);margin-top: -6px;">Tổng máy chủ</h4>
           </div>
           <div class="col-auto col-lg-4 text-center align-self-center pb-5 pt-5 love_counter">
-            <h1 class="love_count" style="font-size: 70px;"><strong>{{total_users}}</strong></h1>
+            <h1 class="counting" style="font-size: 70px;" data_count="{{total_users}}"><strong>0</strong></h1>
             <h4 style="color: var(--main-color);margin-top: -6px;">Tổng người dùng</h4>
           </div>
         </div>
