@@ -1,5 +1,4 @@
 """
-_____Docs_____
 Chứa những function cần thiết
 """
 
@@ -17,6 +16,7 @@ from io import BytesIO
 from typing import Union,Literal
 import time
 
+cur = os.getenv('currency','NC0in')
 class Error(Exception):
 	def __init__(self):
 		raise self
@@ -33,7 +33,6 @@ async def get_balance(user_id:int) -> int:
 			else:
 				await create_new_account(user_id)
 				return 0
-		await db.commit()
 
 async def create_new_account(user_id:int) -> None:
 	async with aiosqlite.connect("databases/economy.sqlite") as db:
@@ -69,20 +68,31 @@ async def new_table(name,value):
 		await db.commit()
 		return
 
-async def get_global_leaderboard(bot,limit=5):
+async def get_global_leaderboard(bot,limit:int=5):
 	async with aiosqlite.connect("databases/economy.sqlite") as db:
 		async with db.cursor() as cs:
 			await cs.execute(f"SELECT user_id,money_count FROM economy ORDER BY money_count DESC LIMIT {limit}")
 			data = await cs.fetchall()
 			if data:
-				_lb = f"```md\nTop {len(data)} người nhiều Ticoin nhất toàn bot\n\n"
-				for i in range(len(data)):
-					user = bot.get_user(data[i][0])
-					money = data[i][1]
-					s = f"#{i + 1}  {user.name}\n       Ticoin: {money}\n"
-					_lb += s
-				_lb += "\n```"
-				return _lb
+				if len(data) >= limit:
+					_lb = f"```md\nTop {limit} người nhiều {cur} nhất toàn bot\n\n"
+					for i in range(limit):
+						user = bot.get_user(data[i][0])
+						money = data[i][1]
+						s = f"#{i + 1}  {user.name}\n       {cur}: {money}\n"
+						_lb += s
+					_lb += "\n```"
+					return _lb
+				else:
+					_lb = f"```md\nTop {len(data)} người nhiều {cur} nhất toàn bot\n\n"
+					for i in range(len(data)):
+						user = bot.get_user(data[i][0])
+						money = data[i][1]
+						s = f"#{i + 1}  {user.name}\n       {cur}: {money}\n"
+						_lb += s
+					_lb += "\n```"
+					return _lb
+				
 
 async def get_server_leaderboard(bot,server,limit=5):
 	async with aiosqlite.connect("databases/economy.sqlite") as db:
@@ -96,22 +106,29 @@ async def get_server_leaderboard(bot,server,limit=5):
 					if user is not None:
 						e.append(data[i])
 				d = []
-				for i in range(limit):
-					try:
+				if len(data) >= limit:
+					for i in range(limit):
 						d.append(e[i])
-					except IndexError:
-						pass
-				_lb = f"```md\nTop {len(d)} người nhiều Ticoin nhất server {server.name}\n\n"
-				for i in range(len(d)):
-					user = bot.get_user(d[i][0])
-					try:
+						_lb = f"```md\nTop {limit} người nhiều {cur} nhất server {server.name}\n\n"
+						for i in range(limit):
+							user = server.get_member(d[i][0])
+							money = d[i][1]
+							s = f"#{i + 1}  {user.name}\n       {cur}: {money}\n"
+							_lb += s
+						_lb += "\n```"
+						return _lb
+				else:
+					d.append(e[i])
+					_lb = f"```md\nTop {len(d)} người nhiều {cur} nhất server {server.name}\n\n"
+					for i in range(len(d)):
+						user = bot.get_user(d[i][0])
+		
 						money = d[i][1]
-						s = f"#{i + 1}  {user.name}\n       Ticoin: {money}\n"
+						s = f"#{i + 1}  {user.name}\n       {cur}: {money}\n"
 						_lb += s
-					except IndexError:
-						pass
-				_lb += "\n```"
-				return _lb
+
+					_lb += "\n```"
+					return _lb
 
 def format_emoji(emoji:nextcord.Emoji):
 	"""Định dạng lại emoji thành dạng bot có thể gửi
