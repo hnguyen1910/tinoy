@@ -61,6 +61,33 @@ class IpcRoutes(commands.Cog):
 		guild_data = {"name":guild.name,"id":guild.id,"prefix":prefix,"icon":ic}
 		print(guild_data)
 		return dict(guild_data)
+	
+	@ipc.server.route()
+	async def fetch_guild_data(self,data):
+		guild = await self.bot.fetch_guild(data.guild_id)
+		if guild is None:
+			return None
+			
+		async with aiosqlite.connect("databases/prefixes.sqlite") as db:
+			async with db.cursor() as cursor:
+				await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild.id,))
+				data = await cursor.fetchone()
+				if data:
+					prefix = str(data[0])
+				else:
+					await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES(?,?)",(dprefix,guild.id,))
+					await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild.id,))
+					data = await cursor.fetchone()
+					if data:
+						prefix = str(data[0])
+					else:
+						prefix = dprefix
+			await db.commit()
+		ic = guild.icon.url if guild.icon.url else "https://ik.imagekit.io/tcdn/cdn/noimagesv.png?updatedAt=1679728338145"
+
+		guild_data = {"name":guild.name,"id":guild.id,"prefix":prefix,"icon":ic}
+		print(guild_data)
+		return dict(guild_data)
 
 
 def setup(bot):

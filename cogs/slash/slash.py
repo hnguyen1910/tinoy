@@ -6,6 +6,7 @@ from nextcord.ext import commands
 from nextcord import slash_command,SlashOption,Interaction,user_command,VerificationLevel,Status,VoiceChannel,TextChannel,Embed,Color
 from dotenv import load_dotenv
 from func import ModalTest
+import func
 
 load_dotenv()
 

@@ -8,7 +8,7 @@ import datetime
 #import errors
 from nextcord.ext import commands,ipc,tasks
 
-pf = os.getenv("prefix","t!")
+pf = os.getenv("prefix",".")
 load_dotenv()
 
 
@@ -16,14 +16,14 @@ class HelpEmbed(nextcord.Embed):
 	def __init__(self, **kwargs):
 		super().__init__(**kwargs)
 		self.timestamp = datetime.datetime.utcnow()
-		text = "Dùng t!help [tên lệnh] và t!<tên lệnh> -h để xem chi tiết về lệnh hoặc t!help [tên danh mục] để xem chi tiết về danh mục đó | <> là bắt buộc"" | [] là tuỳ chọn"
+		text = f"Dùng {pf}help [tên lệnh] và {pf}<tên lệnh> -h để xem chi tiết về lệnh hoặc {pf}help [tên danh mục] để xem chi tiết về danh mục đó | <> là bắt buộc"" | [] là tuỳ chọn"
 		self.set_footer(text=text)
 		self.color = nextcord.Color.blurple()
 
-class HelpView(nextcord.ui.View):
-	def __init__(self):
-		super().__init__(timeout=None)
-		self.add_item(nextcord.ui.Button(label="Server hỗ trợ(đang xây dựng)",style=nextcord.ButtonStyle.link,url="https://discord.gg/E9Qvadc8wz"))
+# class HelpView(nextcord.ui.View):
+# 	def __init__(self):
+# 		super().__init__(timeout=None)
+# 		self.add_item(nextcord.ui.Button(label="Server hỗ trợ(đang xây dựng)",style=nextcord.ButtonStyle.link,url="https://discord.gg/E9Qvadc8wz"))
 
 class TinoyHelp(commands.HelpCommand):
 	def __init__(self):
