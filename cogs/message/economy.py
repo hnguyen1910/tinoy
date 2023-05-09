@@ -481,7 +481,7 @@ class Economy(commands.Cog,description=f"Các lệnh liên quan đến {cur}"):
 				if len(you) == 2:
 					em2.add_field(name='Bạn:', value=f"{you} \n Tổng cộng: {sum(you)}", inline=False)
 			mes = await ctx.send(embed=em2)
-			em3= Embed(description='Số tiền cược: {} {cur}'.format(tiencuoc))
+			em3= Embed(description=f'Số tiền cược: {tiencuoc} {cur}')
 			em3.set_author(name='Một ván bài xì dách đã kết thúc!!!',icon_url=ctx.author.avatar.url)
 			if sum(dealer) == 21:
 				em3.add_field(name='Đối thủ đã thắng!', value='{} \n Tổng cộng : 21'.format(dealer), inline=False)
@@ -492,36 +492,37 @@ class Economy(commands.Cog,description=f"Các lệnh liên quan đến {cur}"):
 				em3.add_field(name='Bạn đã thắng!', value='{} \n Tổng cộng: {}'.format(dealer,sum(dealer)), inline=False)
 				func.update_balance(ctx.author.id,int(mybal+tiencuoc))
 			await mes.edit(embed=em3)
-			em4 = Embed(description='Số tiền cược: {} {cur}'.format(tiencuoc))
+			em4 = Embed(description=f'Số tiền cược: {tiencuoc} {cur}')
 			em4.set_author(name='Ván bài đang diễn ra',icon_url=ctx.author.avatar.url)
-			while sum(you) < 21:
-				while True:
-					try:
-						await mes.add_reaction("👊")
-						await mes.add_reaction("⛔️")
-						def check(reaction, user):
-							return user == ctx.author and str(reaction.emoji) in ["👊","⛔️"]
-						reaction, user = await self.bot.wait_for("reaction_add", timeout=60, check=check)
-						if str(reaction.emoji) == "👊":
-							you.append(secrets.randbelow(10))
-							em4.add_field(name='Bạn:',value= '{} \n Tổng cộng: {}'.format(you,sum(you)),inline=False)
+			while True:
+				await mes.add_reaction("👊")
+				await mes.add_reaction("⛔️")
+				def check(reaction, user):
+					return user == ctx.author and str(reaction.emoji) in ["👊","⛔️"]
+
+				try:
+
+					reaction, user = await self.bot.wait_for("reaction_add", timeout=60, check=check)
+					if str(reaction.emoji) == "👊":
+						you.append(secrets.randbelow(10))
+						em4.add_field(name='Bạn:',value= '{} \n Tổng cộng: {}'.format(you,sum(you)),inline=False)
+					else:
+						em4.add_field(name='Đối thủ:',value='{} \n Tổng cộng: {}'.format(dealer,sum(dealer)),inline=False)
+						em4.add_field(name='Bạn:',value= '{} \n Tổng cộng: {}'.format(you,sum(you)),inline=False)
+						if sum(dealer) > sum(you):
+							em4.add_field(name='Bạn đã thua!!',value= '{} \n Tổng cộng: {}'.format(you,sum(you)),inline=False)
+							em4.add_field(name='Đối thủ đã thắng!!',value='{} \n Tổng cộng: {}'.format(dealer,sum(dealer)),inline=False)
+							func.update_balance(ctx.author.id,int(mybal-tiencuoc))
+							break
 						else:
-							em4.add_field(name='Đối thủ:',value='{} \n Tổng cộng: {}'.format(dealer,sum(dealer)),inline=False)
-							em4.add_field(name='Bạn:',value= '{} \n Tổng cộng: {}'.format(you,sum(you)),inline=False)
-							if sum(dealer) > sum(you):
-								em4.add_field(name='Bạn đã thua!!',value= '{} \n Tổng cộng: {}'.format(you,sum(you)),inline=False)
-								em4.add_field(name='Đối thủ đã thắng!!',value='{} \n Tổng cộng: {}'.format(dealer,sum(dealer)),inline=False)
-								func.update_balance(ctx.author.id,int(mybal-tiencuoc))
-							else:
-								em4.add_field(name='Bạn đã thắng!!!',value= '{} \n Tổng cộng: {}'.format(you,sum(you)),inline=False)
-								em4.add_field(name='Đối thủ đã thua!!!',value='{} \n Tổng cộng: {}'.format(dealer,sum(dealer)),inline=False)
-								func.update_balance(ctx.author.id,int(mybal+tiencuoc))
-								await mes.edit(embed=em4)
-								break
-					except asyncio.TimeoutError:
-						await mes.edit(content="Bạn đã mất quá lâu để phản hồi.Bạn sẽ không bị **Mất tiền** cho trận đấu này")
-						break
-				break
+							em4.add_field(name='Bạn đã thắng!!!',value= '{} \n Tổng cộng: {}'.format(you,sum(you)),inline=False)
+							em4.add_field(name='Đối thủ đã thua!!!',value='{} \n Tổng cộng: {}'.format(dealer,sum(dealer)),inline=False)
+							func.update_balance(ctx.author.id,int(mybal+tiencuoc))
+							await mes.edit(embed=em4)
+							break
+				except asyncio.TimeoutError:
+					await mes.edit(content="Bạn đã mất quá lâu để phản hồi.Bạn sẽ không bị **Mất tiền** cho trận đấu này")
+					break
 		
 
 
