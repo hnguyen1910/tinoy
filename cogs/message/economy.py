@@ -126,8 +126,8 @@ class Economy(commands.Cog,description=f"Các lệnh liên quan đến {cur}"):
 		else:
 			await ctx.send('Đỉnh cao của sự xui xẻo đây roài! Bạn đi ăn xin và thu về tay trắng :/')
 
-	@commands.command(aliases=["bc"],help="Muốn làm giàu nhanh? Hãy cờ bạc (: (không khuyến khích)")
-	@commands.cooldown(1,5,commands.BucketType.user)
+	@commands.command(aliases=["bc"],help="Muốn làm giàu nhanh? Hãy bài cào (: (không khuyến khích)")
+	@commands.cooldown(1,10,commands.BucketType.user)
 	async def baicao(self,ctx,tiencuoc=None):
 		mybal = await func.get_balance(ctx.author.id)
 		if tiencuoc == "all":
@@ -152,6 +152,8 @@ class Economy(commands.Cog,description=f"Các lệnh liên quan đến {cur}"):
 			await ctx.send(f"Úi giồi ôi,cược nhiều quá sao tui trả nổi :/.Tối đa đặt cược là {max_cur} {cur}")
 			return
 		else:
+			embedcb = Embed(title='Đang phát bài... \n - - - - - - - - - -',description='Số tiền cược: Đang tải...')
+			await ctx.send(content='Đang bắt đầu ván bài mới...',embed=embedcb,delete_after=2)
 			me = []
 			dealer = []
 			while len(dealer) != 3:
@@ -437,6 +439,89 @@ class Economy(commands.Cog,description=f"Các lệnh liên quan đến {cur}"):
 			top = await func.get_server_leaderboard(self.bot,ctx.guild,limit=limit)
 			await ctx.send(top)
 		await ctx.send(f"**Lệnh vẫn còn trong quá trình thử nghiệm! {ctx.author.mention}**")
+
+	@commands.command(aliases=['bj'],help="Chơi lớn? Hãy xì dách (: (không khuyến khích)")
+	@commands.cooldown(1,10,commands.BucketType.user)
+	async def xidach(self,ctx,tiencuoc:int):
+		mybal = await func.get_balance(ctx.author.id)
+		if tiencuoc == "all":
+			if max_cur < mybal:
+				tiencuoc = max_cur
+			else:
+				tiencuoc = int(mybal)
+		if tiencuoc is None:
+			tiencuoc = 100
+		try:
+			tiencuoc = int(tiencuoc)
+		except:
+			await ctx.send("Bạn phải nhập một số tự nhiên hoặc 'all'" )
+			return
+		if tiencuoc > mybal:
+			await ctx.send("Bạn làm gì có nhiều tiền như thế :v")
+			return
+		elif tiencuoc < min_cur:
+			await ctx.send(f"Cược ít quá,chơi lớn hơn đi :).Tối thiểu đặt cược {min_cur} {cur}")
+			return
+		elif tiencuoc > max_cur:
+			await ctx.send(f"Úi giồi ôi,cược nhiều quá sao tui trả nổi :/.Tối đa đặt cược là {max_cur} {cur}")
+			return
+		else:
+			embedcb = Embed(title='Đang phát bài... \n - - - - - - - - - -',description='Số tiền cược: Đang tải...')
+			await ctx.send(content='Đang bắt đầu ván bài mới...',embed=embedcb,delete_after=2)
+			em2 = Embed(description=f'Số tiền cược: {tiencuoc} {cur}')
+			em2.set_author(name='Một ván bài xì dách đã bắt đầu!!!',icon_url=ctx.author.avatar.url)
+			dealer = []
+			you = []
+			while len(dealer) != 2:
+				dealer.append(secrets.randbelow(10))
+				if len(dealer) == 2:
+					em2.add_field(name='Đối thủ:', value=f'{dealer[0]},X \n Tổng cộng: ???', inline=False)
+			while len(you) != 2:
+				you.append(secrets.randbelow(10))
+				if len(you) == 2:
+					em2.add_field(name='Bạn:', value=f"{you} \n Tổng cộng: {sum(you)}", inline=False)
+			mes = await ctx.send(embed=em2)
+			em3= Embed(description='Số tiền cược: {} {cur}'.format(tiencuoc))
+			em3.set_author(name='Một ván bài xì dách đã kết thúc!!!',icon_url=ctx.author.avatar.url)
+			if sum(dealer) == 21:
+				em3.add_field(name='Đối thủ đã thắng!', value='{} \n Tổng cộng : 21'.format(dealer), inline=False)
+				em3.add_field(name='Bạn đã thua!', value='{} \n Tổng cộng: {}'.format(you,sum(you)), inline=False)
+				func.update_balance(ctx.author.id,int(mybal-tiencuoc))
+			elif sum(dealer) > 21:
+				em3.add_field(name='Đối thủ đã thua!', value='{} \n Tổng cộng: {}'.format(dealer,sum(dealer)), inline=False)
+				em3.add_field(name='Bạn đã thắng!', value='{} \n Tổng cộng: {}'.format(dealer,sum(dealer)), inline=False)
+				func.update_balance(ctx.author.id,int(mybal+tiencuoc))
+			await mes.edit(embed=em3)
+			em4 = Embed(description='Số tiền cược: {} {cur}'.format(tiencuoc))
+			em4.set_author(name='Ván bài đang diễn ra',icon_url=ctx.author.avatar.url)
+			while sum(you) < 21:
+				while True:
+					try:
+						await mes.add_reaction("👊")
+						await mes.add_reaction("⛔️")
+						def check(reaction, user):
+							return user == ctx.author and str(reaction.emoji) in ["👊","⛔️"]
+						reaction, user = await self.bot.wait_for("reaction_add", timeout=60, check=check)
+						if str(reaction.emoji) == "👊":
+							you.append(secrets.randbelow(10))
+							em4.add_field(name='Bạn:',value= '{} \n Tổng cộng: {}'.format(you,sum(you)),inline=False)
+						else:
+							em4.add_field(name='Đối thủ:',value='{} \n Tổng cộng: {}'.format(dealer,sum(dealer)),inline=False)
+							em4.add_field(name='Bạn:',value= '{} \n Tổng cộng: {}'.format(you,sum(you)),inline=False)
+							if sum(dealer) > sum(you):
+								em4.add_field(name='Bạn đã thua!!',value= '{} \n Tổng cộng: {}'.format(you,sum(you)),inline=False)
+								em4.add_field(name='Đối thủ đã thắng!!',value='{} \n Tổng cộng: {}'.format(dealer,sum(dealer)),inline=False)
+								func.update_balance(ctx.author.id,int(mybal-tiencuoc))
+							else:
+								em4.add_field(name='Bạn đã thắng!!!',value= '{} \n Tổng cộng: {}'.format(you,sum(you)),inline=False)
+								em4.add_field(name='Đối thủ đã thua!!!',value='{} \n Tổng cộng: {}'.format(dealer,sum(dealer)),inline=False)
+								func.update_balance(ctx.author.id,int(mybal+tiencuoc))
+								await mes.edit(embed=em4)
+								break
+					except asyncio.TimeoutError:
+						await mes.edit(content="Bạn đã mất quá lâu để phản hồi.Bạn sẽ không bị **Mất tiền** cho trận đấu này")
+						break
+				break
 		
 
 

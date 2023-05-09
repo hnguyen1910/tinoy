@@ -18,7 +18,7 @@ class Event(commands.Cog):
 	@event()
 	async def on_message(self,message):
 		if self.bot.user.mentioned_in(message):
-			await message.channel.send("Sao thế")
+			await message.channel.send(f"PING GÌ VẬY PA? NÓI GÌ NÓI NHANH LÊN.\n(quên preix thì dùng {self.bot.user.mention}prefix)")
 
 
 	@event(name="on_command")
@@ -40,12 +40,12 @@ class Event(commands.Cog):
 					await channel.send(embed=logem)
 
 
-	@commands.Cog.listener()
-	async def on_dbl_vote(self,data):
-		user = self.bot.get_user(data["user"])
-		await user.send("Cảm ơn vì đã vote cho bot <3,tôi đã thêm 1000 Ticoin vào tài khoản của bạn :D")
-		bal = await func.get_balance(user.id)
-		await func.update_balance(user.id,int(bal + 1000))
+	# @commands.Cog.listener()
+	# async def on_dbl_vote(self,data):
+	# 	user = self.bot.get_user(data["user"])
+	# 	await user.send("Cảm ơn vì đã vote cho bot <3,tôi đã thêm 1000 Ticoin vào tài khoản của bạn :D")
+	# 	bal = await func.get_balance(user.id)
+	# 	await func.update_balance(user.id,int(bal + 1000))
 
 	@commands.Cog.listener()
 	async def on_guild_channel_delete(self,channel):
