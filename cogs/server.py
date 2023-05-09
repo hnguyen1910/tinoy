@@ -132,11 +132,8 @@ async def manage_guild(guild_id):
 	if guild is None:
 		# url = str(nextcord.utils.oauth_url(client_id=os.getenv("client_id"),scopes=('bot','applications.commands',),redirect_uri=os.getenv("redirect_url"),))+"&permissions=8"
 		# return redirect(url)
-		params = {
-			'guild_id':guild_id,
-			'disable_guild_select':'true'
-		}
-		return await discord.create_session(scope=['identify','email','guilds','bot','applications.commands'],permissions=8,params=params)
+
+		return await discord.create_session(scope=['identify','email','guilds','bot','applications.commands'],permissions=8,guild_id=guild_id,disable_guild_select='true')
 	print(guild)
 	return """
 	<h1>400 Bad Request</h1>
