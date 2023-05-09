@@ -47,7 +47,7 @@ class SInfoBot(commands.Cog):
     def __init__(self,bot):
         self.bot = bot
     
-    @slash_command(description="lệnh trợ giúp",dm_permission=True)
+    @slash_command(description="lệnh trợ giúp")
     async def help(self,inter:Interaction,visible:bool=SlashOption(name='visible',description="will this command be visible for everyone",default=False)):
         embed = HelpEmbed(title=f"{self.bot.user.display_name} Help")
         embed.set_thumbnail(url=self.bot.user.avatar.url)
