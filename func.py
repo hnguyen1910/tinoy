@@ -311,10 +311,10 @@ class TransModal(nextcord.ui.Modal):
 		self.add_item(self.lang)
 
 	async def callback(self,inter:nextcord.Interaction):
-		if self.description.value == "":
+		if self.lang.value == "":
 			lang = "vi"
 		else:
-			lang = self.trans.value
+			lang = self.lang.value
 		trans = googletrans.Translator(raise_exception=True)
 		try:
 			k = trans.translate(self.mes.content,dest=lang)
