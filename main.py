@@ -99,7 +99,7 @@ logger.addHandler(handler)
 
 
 
-folders = ["message","slash"]
+folders = ["message","interaction"]
 
 for filename in os.listdir('./cogs'):
 	if filename.endswith('.py'):

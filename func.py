@@ -307,11 +307,22 @@ class TransModal(nextcord.ui.Modal):
 	def __init__(self,mes:nextcord.Message):
 		self.mes = mes
 		super().__init__(title="Translator 1.o",timeout=60*5)
-		self.lang = nextcord.ui.TextInput(label="Translate to/Dịch tới",placeholder="vi",default_value="vi")
+		self.lang = nextcord.ui.TextInput(label="Translate to/Dịch tới\n(nhập 'help' để xem langlist)",placeholder="vi",default_value="vi")
 		self.add_item(self.lang)
 
 	async def callback(self,inter:nextcord.Interaction):
 		lang = str(self.lang.value)
+		if lang == "help":
+			str_of_lang = ""
+			for i in range(len(googletrans.LANGUAGES) + 1):
+				dict_lang = googletrans.LANGUAGES
+				code = list(dict_lang.keys())[i - 1]
+				lang = list(dict_lang.values())[i - 1]
+				str_of_lang += f"{code}: {lang}\n"
+			str_of_lang.replace("zu: zulu","",2)
+			em = nextcord.Embed(title="Các ngôn ngữ hiện đang hỗ trợ",description=str_of_lang)
+			await inter.send(embed=em,ephemeral=True)
+			return
 		trans = googletrans.Translator(raise_exception=True)
 		try:
 			k = trans.translate(text=str(self.mes.content),dest=lang)

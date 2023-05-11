@@ -142,7 +142,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 			return await ctx.send('Bạn đã nhập sai ngôn ngữ! Để xem ngôn ngữ hỗ trợ,dùng lệnh {0.prefix}langlist | {1}'.format(ctx,e))
 		transem = nextcord.Embed(description=k.text,color=nextcord.Color.blue(),timestamp=datetime.datetime.utcnow())
 		transem.set_author(name=f'{ctx.author} đã dùng lệnh dịch!',icon_url=ctx.author.avatar)
-		transem.set_footer(text=f'Được dịch từ *{text}*')
+		# transem.set_footer(text=f'Được dịch từ *{text}*')
 		await ctx.send(embed=transem)
 
 	@commands.command(description="Tính toán các phép tính cơ bản")
@@ -394,7 +394,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 			code = list(dict_lang.keys())[i - 1]
 			lang = list(dict_lang.values())[i - 1]
 			str_of_lang += f"{code}: {lang}\n"
-		str_of_lang.replace("zu: zulu","",1)
+		str_of_lang.replace("zu: zulu","",2)
 		em = Embed(title="Các ngôn ngữ hiện đang hỗ trợ",description=str_of_lang)
 		await ctx.send(embed=em)
 
