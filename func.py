@@ -311,12 +311,13 @@ class TransModal(nextcord.ui.Modal):
 		self.add_item(self.lang)
 
 	async def callback(self,inter:nextcord.Interaction):
-		lang = self.lang.value
+		lang = str(self.lang.value)
 		trans = googletrans.Translator(raise_exception=True)
 		try:
 			k = trans.translate(text=str(self.mes.content),dest=lang)
 		except Exception as e:
-			return await inter.send(content='Bạn đã nhập sai ngôn ngữ! Để xem ngôn ngữ hỗ trợ,dùng lệnh {}langlist | {}'.format(os.getenv("prefix"),e),ephemeral=True)
+			await inter.send(content='Bạn đã nhập sai ngôn ngữ! Để xem ngôn ngữ hỗ trợ,dùng lệnh {}langlist | {}'.format(os.getenv("prefix"),e),ephemeral=True)
+			return
 		transem = nextcord.Embed(description=k.text,color=nextcord.Color.blue(),timestamp=datetime.datetime.utcnow())
 		transem.set_author(name=f'{inter.user.name} đã dùng lệnh dịch!',icon_url=inter.user.avatar.url)
 		transem.set_footer(text=f'Được dịch từ *{self.mes.content}*')
