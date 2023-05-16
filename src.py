@@ -113,6 +113,19 @@ class Tinoy(commands.Bot):
 			pass
 			#raise errors.RateLimited()
 
+	async def on_ready(self):
+			self.on_time = nextcord.utils.utcnow()
+			print('Bot đang đăng nhập vào {0.user}\n==========================='.format(self))
+
+			self.guild_count =await self.ipc_client.request("get_guild_count")
+			self.user_count =  await self.ipc_client.request("get_user_count")
+			self.ipc.start()
+			self.change_status.start()
+			self.bot_update.start()
+
+
+			#self.pinging.start()
+
 			
 	@tasks.loop(minutes=10)
 	async def change_status(self):
@@ -129,17 +142,7 @@ class Tinoy(commands.Bot):
 	async def wait(self):
 		await self.wait_until_ready()
 
-	async def on_ready(self):
-		self.on_time = nextcord.utils.utcnow()
-		print('Bot đang đăng nhập vào {0.user}\n==========================='.format(self))
-
-		self.guild_count =await self.ipc_client.request("get_guild_count")
-		self.user_count =  await self.ipc_client.request("get_user_count")
-		self.change_status.start()
-		self.bot_update.start()
-
-
-		#self.pinging.start()
+	
 
 	async def on_ipc_ready(self):
 		print("Ipc đang chạy...")

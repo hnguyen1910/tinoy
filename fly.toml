@@ -56,4 +56,4 @@ destination="bot/databases"
 		
   [[services.tcp_checks]]
     interval = 10000
-    timeout = 2000
+    timeout = 20000
