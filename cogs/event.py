@@ -18,7 +18,9 @@ class Event(commands.Cog):
 	@event()
 	async def on_message(self,message):
 		if self.bot.user.mentioned_in(message):
-			await message.channel.send(f"PING GÌ VẬY PA? NÓI GÌ NÓI NHANH LÊN.\n(quên preix thì dùng {self.bot.user.mention}prefix)")
+			if message.author != self.bot.user:
+
+				await message.channel.send(f"PING GÌ VẬY PA? NÓI GÌ NÓI NHANH LÊN.\n(quên preix thì dùng {self.bot.user.mention}prefix)")
 
 
 	@event(name="on_command")
