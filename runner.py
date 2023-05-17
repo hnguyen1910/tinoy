@@ -1,5 +1,4 @@
 import aiosqlite
-import os
 import asyncio
 
 
@@ -22,5 +21,4 @@ async def loaddatabase():
 
 asyncio.run(loaddatabase())
 
-os.system("sudo python main.py")
 		
