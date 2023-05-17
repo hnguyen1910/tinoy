@@ -106,12 +106,24 @@ class TinoyHelp(commands.HelpCommand):
 class Tinoy(commands.Bot):
 	def __init__(self,prefix,*args,**kwargs):
 		super().__init__(command_prefix=prefix,*args,**kwargs)
-		self.ipc = ipc.Server(self,host="0.0.0.0",port=8081,secret_key="tinoy")
+		self.ipc = ipc.Server(self,host="0.0.0.0",port=8081,secret_key="tinoy",do_multicast=False)
 		self.ipc_client = ipc.Client(secret_key="tinoy")
 		self.help_command = TinoyHelp()
 		if self.is_ws_ratelimited():
 			pass
 			#raise errors.RateLimited()
+
+	async def on_ready(self):
+			self.on_time = nextcord.utils.utcnow()
+			print('Bot đang đăng nhập vào {0.user}\n==========================='.format(self))
+
+			self.guild_count =await self.ipc_client.request("get_guild_count")
+			self.user_count =  await self.ipc_client.request("get_user_count")
+			self.change_status.start()
+			self.bot_update.start()
+
+
+			#self.pinging.start()
 
 			
 	@tasks.loop(minutes=10)
@@ -129,17 +141,7 @@ class Tinoy(commands.Bot):
 	async def wait(self):
 		await self.wait_until_ready()
 
-	async def on_ready(self):
-		self.on_time = nextcord.utils.utcnow()
-		print('Bot đang đăng nhập vào {0.user}\n==========================='.format(self))
-
-		self.guild_count =await self.ipc_client.request("get_guild_count")
-		self.user_count =  await self.ipc_client.request("get_user_count")
-		self.change_status.start()
-		self.bot_update.start()
-
-
-		#self.pinging.start()
+	
 
 	async def on_ipc_ready(self):
 		print("Ipc đang chạy...")

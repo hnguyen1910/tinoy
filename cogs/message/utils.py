@@ -23,7 +23,7 @@ from unidecode import unidecode
 
 
 pf = os.getenv("prefix")
-WT_APIKEY = os.getenv("weather_api_key")
+weather_api_key = os.getenv("WT_APIKEY")
 
 class AiImageDd(nextcord.ui.Select):
 	def __init__(self,msg,images,user):
@@ -62,13 +62,20 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 
 	@commands.command(aliases=["infosv","svinfo","infoserver","server"],description="Xem thông tin server")
 	async def serverinfo(self,ctx:commands.Context,guildid:int=None):
+		use_cache = True
 		if guildid is None:
-			guild = ctx.guild
+			if ctx.guild != None:
+				guild = ctx.guild
+			else:
+				await ctx.send("Hãy nhập id của server để xem thông tin server")
+				return
 		if guildid is not None:
 			guild = self.bot.get_guild(guildid)
 			if guild is None:
-				await ctx.send(f"{ctx.author.mention}! Bot không có trong server đó.Đang hiện thông tin của server hiện tại,xin lỗi vì bất tiện này")
-				guild = ctx.guild
+				guild = await self.bot.fetch_guild(guildid)
+				use_cache = False
+				# await ctx.send(f"{ctx.author.mention}! Bot không có trong server đó.Đang hiện thông tin của server hiện tại,xin lỗi vì bất tiện này")
+				# guild = ctx.guild
 		online_count = 0
 		voice_count = 0
 		text_count = 0
@@ -84,14 +91,21 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 			level_verify = "cao"
 		elif level_verify == VerificationLevel.highest:
 			level_verify = "cao nhất"
-		for member in ctx.guild.members:
-			if member.status != Status.offline:
-				online_count += 1
-		for channel in ctx.guild.channels:
-			if type(channel) == TextChannel:
-				text_count += 1
-			elif type(channel) == VoiceChannel:
-				voice_count += 1
+			
+		if use_cache:
+			for member in guild.members:
+				if member.status != Status.offline:
+					online_count += 1
+			for channel in guild.channels:
+				if type(channel) == TextChannel:
+					text_count += 1
+				elif type(channel) == VoiceChannel:
+					voice_count += 1
+		# else:
+		# 	online_count = "NO DATA"
+		# 	text_count= "NO DATA"
+		# 	voice_count= "NO DATA"
+
 		sve = Embed(title="ℹ️ Thông tin về server",color=Color.random())
 		sve.set_author(name=guild.name, icon_url=guild.icon)
 		sve.set_thumbnail(url=guild.icon)
@@ -317,7 +331,6 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		except Exception as e:
 			await ctx.send(f"Tôi không tìm thấy tin nhắn giveaway có id là {id}")
 			raise e
-			return
 		if ended is False:
 			await ctx.send(f"Giveaway này chưa kết thúc .-. Nếu muốn kết thúc nó,hãy dùng lệnh **{ctx.prefix}ga end <id tin nhắn>**")
 			return
@@ -384,7 +397,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 				msgembed.description = nextcord.utils.MISSING
 				await message.edit(embed=msgembed)
 				em = Embed(description=f"[Link tới tin nhắn]({link})")
-				await ctx.send(f"Người thắng mới là: {winner}",embed=em)
+				await ctx.send(f"Người thắng là: {winner}",embed=em)
 
 	@commands.command(description="Các ngôn ngữ được *trans* hỗ trợ")
 	async def langlist(self,ctx):
@@ -394,7 +407,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 			code = list(dict_lang.keys())[i - 1]
 			lang = list(dict_lang.values())[i - 1]
 			str_of_lang += f"{code}: {lang}\n"
-		str_of_lang.replace("zu: zulu","",2)
+		str_of_lang.replace("zu: zulu","",1)
 		em = Embed(title="Các ngôn ngữ hiện đang hỗ trợ",description=str_of_lang)
 		await ctx.send(embed=em)
 
@@ -537,7 +550,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 	async def weather(self,ctx,*,city):
 		api = "http://http://api.weatherapi.com/v1/current.json"
 		params = {
-			"key": WT_APIKEY,
+			"key": weather_api_key,
 			"q": city,
 			"aqi":"no"
 		}

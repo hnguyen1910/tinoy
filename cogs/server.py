@@ -29,7 +29,7 @@ app.config["DISCORD_CLIENT_SECRET"] = os.getenv("client_secret")
 app.config["DISCORD_REDIRECT_URI"] =os.getenv("redirect_url")
 app.config["DISCORD_BOT_TOKEN"] = os.getenv("Token")
 
-ipc_client = ipc.Client(secret_key="tinoy")
+ipc_client = ipc.Client(secret_key="tinoy",host='0.0.0.0',port=8081)
 discord = DiscordOAuth2Session(app)
 
 
@@ -135,6 +135,10 @@ async def manage_guild(guild_id):
 
 		return await discord.create_session(scope=['identify','email','guilds','bot','applications.commands'],permissions=8,guild_id=guild_id,disable_guild_select='true')
 	print(guild)
+	return await render_template("server.html",guild=guild,user=user)
+	
+@app.errorhandler(400)
+async def _400(e):
 	return """
 	<h1>400 Bad Request</h1>
 	""",400
@@ -147,8 +151,7 @@ async def _500(e):
 	""",500
 
 def setup(bot):
-	app.bot = bot
-	a = bot.loop.create_task(serve(app,config))
-	bot.loop.run_in_executor(None,a)
+	app.config['bot'] = bot
+	bot.loop.run_until_complete(serve(app,config))
 #	bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
 
