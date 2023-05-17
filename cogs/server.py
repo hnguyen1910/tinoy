@@ -29,7 +29,7 @@ app.config["DISCORD_CLIENT_SECRET"] = os.getenv("client_secret")
 app.config["DISCORD_REDIRECT_URI"] =os.getenv("redirect_url")
 app.config["DISCORD_BOT_TOKEN"] = os.getenv("Token")
 
-ipc_client = ipc.Client(secret_key="tinoy")
+ipc_client = ipc.Client(secret_key="tinoy",host='0.0.0.0',port=8081)
 discord = DiscordOAuth2Session(app)
 
 
