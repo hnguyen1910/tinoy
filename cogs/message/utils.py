@@ -23,7 +23,7 @@ from unidecode import unidecode
 
 
 pf = os.getenv("prefix")
-weather_api_key = os.getenv("WT_APIKEY")
+WT_APIKEY = os.getenv("weather_api_key")
 
 class AiImageDd(nextcord.ui.Select):
 	def __init__(self,msg,images,user):
@@ -62,20 +62,13 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 
 	@commands.command(aliases=["infosv","svinfo","infoserver","server"],description="Xem thông tin server")
 	async def serverinfo(self,ctx:commands.Context,guildid:int=None):
-		use_cache = True
 		if guildid is None:
-			if ctx.guild != None:
-				guild = ctx.guild
-			else:
-				await ctx.send("Hãy nhập id của server để xem thông tin server")
-				return
+			guild = ctx.guild
 		if guildid is not None:
 			guild = self.bot.get_guild(guildid)
 			if guild is None:
-				guild = await self.bot.fetch_guild(guildid)
-				use_cache = False
-				# await ctx.send(f"{ctx.author.mention}! Bot không có trong server đó.Đang hiện thông tin của server hiện tại,xin lỗi vì bất tiện này")
-				# guild = ctx.guild
+				await ctx.send(f"{ctx.author.mention}! Bot không có trong server đó.Đang hiện thông tin của server hiện tại,xin lỗi vì bất tiện này")
+				guild = ctx.guild
 		online_count = 0
 		voice_count = 0
 		text_count = 0
@@ -91,21 +84,14 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 			level_verify = "cao"
 		elif level_verify == VerificationLevel.highest:
 			level_verify = "cao nhất"
-			
-		if use_cache:
-			for member in guild.members:
-				if member.status != Status.offline:
-					online_count += 1
-			for channel in guild.channels:
-				if type(channel) == TextChannel:
-					text_count += 1
-				elif type(channel) == VoiceChannel:
-					voice_count += 1
-		# else:
-		# 	online_count = "NO DATA"
-		# 	text_count= "NO DATA"
-		# 	voice_count= "NO DATA"
-
+		for member in ctx.guild.members:
+			if member.status != Status.offline:
+				online_count += 1
+		for channel in ctx.guild.channels:
+			if type(channel) == TextChannel:
+				text_count += 1
+			elif type(channel) == VoiceChannel:
+				voice_count += 1
 		sve = Embed(title="ℹ️ Thông tin về server",color=Color.random())
 		sve.set_author(name=guild.name, icon_url=guild.icon)
 		sve.set_thumbnail(url=guild.icon)
@@ -550,7 +536,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 	async def weather(self,ctx,*,city):
 		api = "http://http://api.weatherapi.com/v1/current.json"
 		params = {
-			"key": weather_api_key,
+			"key": WT_APIKEY,
 			"q": city,
 			"aqi":"no"
 		}

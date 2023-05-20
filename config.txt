@@ -3,8 +3,6 @@ Token: bot token
 currency: bot currency
 prefix: bot prefix
 max_cur,min_cur:  edit in cogs/message/economy.py
-rsa_authkey: RSA API key
-WT_APIKEY: weather api key
 
 DASHBOARD
 client_secret: bot client secret
