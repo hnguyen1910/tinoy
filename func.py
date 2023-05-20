@@ -319,7 +319,7 @@ class TransModal(nextcord.ui.Modal):
 				code = list(dict_lang.keys())[i - 1]
 				lang = list(dict_lang.values())[i - 1]
 				str_of_lang += f"{code}: {lang}\n"
-			str_of_lang.replace("zu: zulu","",1)
+			str_of_lang.replace("zu: zulu","",2)
 			em = nextcord.Embed(title="Các ngôn ngữ hiện đang hỗ trợ",description=str_of_lang)
 			await inter.send(embed=em,ephemeral=True)
 			return

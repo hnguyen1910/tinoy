@@ -317,6 +317,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		except Exception as e:
 			await ctx.send(f"Tôi không tìm thấy tin nhắn giveaway có id là {id}")
 			raise e
+			return
 		if ended is False:
 			await ctx.send(f"Giveaway này chưa kết thúc .-. Nếu muốn kết thúc nó,hãy dùng lệnh **{ctx.prefix}ga end <id tin nhắn>**")
 			return
@@ -383,7 +384,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 				msgembed.description = nextcord.utils.MISSING
 				await message.edit(embed=msgembed)
 				em = Embed(description=f"[Link tới tin nhắn]({link})")
-				await ctx.send(f"Người thắng là: {winner}",embed=em)
+				await ctx.send(f"Người thắng mới là: {winner}",embed=em)
 
 	@commands.command(description="Các ngôn ngữ được *trans* hỗ trợ")
 	async def langlist(self,ctx):
@@ -393,7 +394,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 			code = list(dict_lang.keys())[i - 1]
 			lang = list(dict_lang.values())[i - 1]
 			str_of_lang += f"{code}: {lang}\n"
-		str_of_lang.replace("zu: zulu","",1)
+		str_of_lang.replace("zu: zulu","",2)
 		em = Embed(title="Các ngôn ngữ hiện đang hỗ trợ",description=str_of_lang)
 		await ctx.send(embed=em)
 

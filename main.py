@@ -107,9 +107,8 @@ for filename in os.listdir('./cogs'):
 			bot.load_extension(f'cogs.{filename[:-3]}')
 			print(f"Đã cài {filename[:-3]}")
 		except Exception as e:
-			print(f"Không thể cài {filename[:-3]}")
 			raise e
-
+			print(f"Không thể cài {filename[:-3]}")
 
 for f in folders:
 	for filename in os.listdir(f'./cogs/{f}'):
@@ -118,11 +117,10 @@ for f in folders:
 				bot.load_extension(f'cogs.{f}.{filename[:-3]}')
 				print(f"Đã cài {filename[:-3]}")
 			except Exception as e:
-				print(f"Không thể cài {filename[:-3]}")
 				raise e
-	
-from typing import Any
-def _sigint_handler(*_: Any) -> None:
+				print(f"Không thể cài {filename[:-3]}")
+
+async def sigint_handler(sig,fra):
 	for filename in os.listdir('./cogs'):
 		if filename.endswith('.py'):
 				bot.unload_extension(f'cogs.{filename[:-3]}')
@@ -132,14 +130,13 @@ def _sigint_handler(*_: Any) -> None:
 					bot.unload_extension(f'cogs.{f}.{filename[:-3]}')
 				
 def main():
-	import asyncio
-	loop = asyncio.get_event_loop()
-	loop.add_signal_handler(signal.SIGINT,_sigint_handler)
+	signal.signal(signal.SIGINT,sigint_handler)
+	bot.ipc.start()
 	bot.version = "0.4.2"
 	bot.vername = "DASHBOARD UPDATE"
 
 	#bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
-	loop.run_until_complete(bot.start(Token,reconnect=True,loop=loop))
+	bot.run(Token,reconnect=True)
 
 if __name__ == "__main__":
 	main()
