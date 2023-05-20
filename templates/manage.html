@@ -5,6 +5,12 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 	  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.8.0/css/bulma.min.css">
+
+		{% for message in get_flashed_messages() %}
+	<script>
+  alert("{{ message }}")
+	</script>
+{% endfor %}
   <title>Dashboard</title>
   <style type="text/css">
 	.greenborder {outline: #4CAF50 solid 5px;-webkit-border-radius:5px;}

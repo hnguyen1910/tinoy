@@ -5,7 +5,7 @@ import dotenv
 import nextcord
 from hypercorn.asyncio import serve
 from nextcord.ext import ipc
-from quart import redirect,url_for,render_template,request,Quart,alert
+from quart import redirect,url_for,render_template,request,Quart,flash
 import aiosqlite
 from func import create_new_account,get_balance,update_balance
 from configs import config
@@ -115,7 +115,7 @@ async def manage_guild(guild_id):
 	user =await discord.fetch_user()
 	guild = await ipc_client.request(endpoint="get_guild_data",guild_id=guild_id)
 	if not guild.permissions.manage_guild or not guild.permissions.administrator:
-		alert("Bạn không có quyền quản lí máy chủ này")
+		await flash("Bạn không có quyền quản lí máy chủ này")
 		return redirect(url_for("manage"))
 	
 	if request.method == "POST":
