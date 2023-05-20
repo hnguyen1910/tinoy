@@ -1,8 +1,5 @@
-import json
-import requests
-import nextcord
 import datetime
-import func
+import os
 from nextcord import Embed,Color
 from nextcord.ext import commands
 from asyncio import sleep
@@ -10,6 +7,7 @@ from nextcord.ext.commands import Cog
 event = Cog.listener
 import aiosqlite
  
+pf = os.getenv('prefix')
 
 class Event(commands.Cog):
 	def __init__(self,bot:commands.Bot):
@@ -20,7 +18,7 @@ class Event(commands.Cog):
 		if self.bot.user.mentioned_in(message):
 			if message.author != self.bot.user:
 
-				await message.channel.send(f"PING GÌ VẬY PA? NÓI GÌ NÓI NHANH LÊN.\n(quên preix thì dùng {self.bot.user.mention}prefix)")
+				await message.channel.send(f"PING GÌ VẬY PA? NÓI GÌ NÓI NHANH LÊN.\n(prefix gốc là {pf})")
 
 
 	@event(name="on_command")
