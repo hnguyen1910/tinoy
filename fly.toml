@@ -2,7 +2,7 @@
 
 app = "tinoy"
 kill_signal = "SIGINT"
-kill_timeout = 60
+kill_timeout = 5
 processes = []
 
 
