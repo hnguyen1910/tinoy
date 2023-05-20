@@ -17,7 +17,7 @@ import textwrap
 from func import process_kbb,kqkbb,lock_channel,unlock_channel
 from typing import Optional
 
-
+giphy = os.getenv('giphy_apikey')
 rsa_authkey = os.getenv("rsa_authkey")
 prefix = os.getenv("prefix")
 
@@ -74,16 +74,37 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 
 	def cog_check(self,ctx):
 		return True
+	
+	@commands.command(description='chat với ai')
+	async def ai(self,ctx,*,mes):
+		headers = {'Authorization': rsa_authkey}
+		async with ctx.typing():
+			async with aiohttp.ClientSession(headers=headers) as cs:
+				api = f'https://v6.rsa-api.xyz/ai/response?user_id={ctx.user.id}&message={mes}'
+				async with cs.get(api) as r:
+					j = await r.json()
+					await ctx.send(j['message'])
+				
 
-	@commands.command(aliases=["aniart"],description="Đang thử nghiệm...")
+	@commands.command(aliases=["aniart"],description="Gửi cho bạn bức ảnh anime")
 	async def animeart(self,ctx):
-		async with aiohttp.ClientSession() as cs:
-			headers = {'Authorization': 'chrnMsqPx8Ww'}
+		headers = {'Authorization': rsa_authkey}
+		async with aiohttp.ClientSession(headers=headers) as cs:
+
 			async with cs.get("https://v6.rsa-api.xyz/anime/art") as r:
 				j = await r.json()
-				await ctx.send(str(j))
-				return await ctx.send("BETA")
-		
+				image = j['image']
+				if image is None:
+					async with cs.get("https://v6.rsa-api.xyz/anime/art") as r2:
+						j= await r2.json()
+						image = j['image']
+				title = j['title']
+				link = j['postLink']
+				e = Embed(title='AnimeART subreddit',description=f'{title} \n [Link] ({link}) ')
+				e.set_author(name=j['author'])
+				e.set_image(url=j['image'])
+				await ctx.send(embed=e)
+
 	@commands.command(aliases=['love'],description="Hai bạn có yêu nhau không?? ❤️")
 	async def ship(self,ctx,member: Member = None,member2: Member = None):
 		if member == None:
@@ -160,12 +181,12 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 
 	@commands.command(description="Một meme tiếng anh ngẫu nhiên")
 	async def meme(self,ctx):
-		url = "https://meme-api.herokuapp.com/gimme"
+		url = "httpa://v6.rsa-api.xyz/reddit/RandomMeme?searchType=hot"
 		async with aiohttp.ClientSession() as cs:
 			async with cs.get(url) as api:
 				j =await api.json()
 				poster = j["author"]
-				memeurl = j["url"]
+				memeurl = j["image"]
 				title = j["title"]
 				subreddit = j["subreddit"]
 				link = j["postLink"]
@@ -215,94 +236,95 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 			snem.set_author(name=f"Gửi bởi {author} vào {time}", icon_url=author.avatar)
 			await ctx.send(embed=snem)
 
-	@commands.group()
-	async def keobuabao(self,ctx):
-		if ctx.invoked_subcommand is None:
-			await ctx.send("Có hai cách chơi:\n-r(bot chọn giùm bạn)\n-p <player1> <player2>(bạn và đối thủ tự chọn)")
+	# @commands.group()
+	# async def keobuabao(self,ctx):
+	# 	if ctx.invoked_subcommand is None:
+	# 		await ctx.send("Có hai cách chơi:\n-r(bot chọn giùm bạn)\n-p <player1> <player2>(bạn và đối thủ tự chọn)")
 
-	@keobuabao.command()
-	async def r(self,ctx):
-		list= ["kéo ✌️","búa ✊","bao✋"]
-		k = random.choice(list)
-		await ctx.send(f"{ctx.author.mention} đã ra **{k}**")
+	# @keobuabao.command()
+	# async def r(self,ctx):
+	# 	list= ["kéo ✌️","búa ✊","bao✋"]
+	# 	k = random.choice(list)
+	# 	await ctx.send(f"{ctx.author.mention} đã ra **{k}**")
 
-	@keobuabao.command()
-	async def p(self,ctx:commands.Context,player1:Member,player2:Member):
-		pem = Embed(title="Chọn thứ bạn muốn ra")
-		pem.set_footer(text="✌️:kéo | ✊:búa | ✋:bao")
-		pem.set_author(name=f"Yêu cầu từ server {ctx.guild.name}",icon_url=ctx.guild.icon)
-		def check1(reaction,user):
-			return user == player1 and str(reaction) in ["✌️","✊","✋"]
-		def check2(reaction,user):
-			return user == player2 and str(reaction) in ["✌️","✊","✋"]
-		overwrite1 = {
-			ctx.guild.default_role: nextcord.PermissionOverwrite(read_messages=False),
-			player1:nextcord.PermissionOverwrite(read_messages=True,add_reactions=True)
-		}
-		overwrite2 = {
-			ctx.guild.default_role: nextcord.PermissionOverwrite(read_messages=False),
-			player2:nextcord.PermissionOverwrite(read_messages=True,add_reactions=True)
-		}
-		try:
-			mes1 = await player1.send(f"{player1.mention}",embed=pem)
-		except:
-			cate_channel = utils.get(ctx.guild.categories,name="Tinoy Playground")
-			if cate_channel is None:
-				cate_channel = await ctx.guild.create_category(name="Tinoy Playground")	
-			channel1 = await ctx.guild.create_text_channel(f"{player1.name} kéo búa bao",category=cate_channel,overwrites=overwrite1)
-			mes1 = await channel1.send(f"{player1.mention}",embed=pem)
-			await ctx.send(f"{player1.mention} đã khoá DM nên tôi không gửi tin nhắn được,vui lòng di chuyển qua {channel1.mention} để tiếp tục trò chơi")
-		try:
-			mes2 = await player2.send(f"{player2.mention}",embed=pem)
-		except:
-			cate_channel = utils.get(ctx.guild.categories,name="Tinoy Playground")
-			if cate_channel is None:
-				cate_channel = await ctx.guild.create_category(name="Tinoy Playground")	
-			channel2 = await ctx.guild.create_text_channel(f"{player2.name} kéo búa bao",category=cate_channel,overwrites=overwrite2)
-			mes2 = await channel2.send(f"{player2.mention}",embed=pem)
-			await ctx.send(f"{player2.mention} đã khoá DM nên tôi không gửi tin nhắn được,vui lòng di chuyển qua {channel2.mention} để tiếp tục trò chơi")
-		await mes1.add_reaction("✌️")
-		await mes1.add_reaction("✊")
-		await mes1.add_reaction("✋")
-		await mes2.add_reaction("✌️")
-		await mes2.add_reaction("✊")
-		await mes2.add_reaction("✋")
-		try:
-			reaction1 = await self.bot.wait_for("reaction_add",check=check1,timeout=180)
-			reaction2 = await self.bot.wait_for("reaction_add",check=check2,timeout=180)
-		except asyncio.TimeoutError:
-			await ctx.send(f"Hết giờ! Một trong hai người chơi hoặc cả hai người chơi đã không phản hồi trong 180 giây nên người kia thắng hoặc cả hai đều thua")
-			return
-		kq = process_kbb(str(reaction1),str(reaction2))
-		if kq == kqkbb.win:
-			await ctx.send(f"{player1} thắng")
-		elif kq == kqkbb.lose:
-				await ctx.send(f"{player2} thắng")
-		elif kq == kqkbb.tie:
-			await ctx.send(f"{player1} và {player2} hoà")
-		if channel1 is not None:
-			await channel1.delete()
-		if channel2 is not None:
-			await channel2.delete()
+	# @keobuabao.command()
+	# async def p(self,ctx:commands.Context,player1:Member,player2:Member):
+	# 	pem = Embed(title="Chọn thứ bạn muốn ra")
+	# 	pem.set_footer(text="✌️:kéo | ✊:búa | ✋:bao")
+	# 	pem.set_author(name=f"Yêu cầu từ server {ctx.guild.name}",icon_url=ctx.guild.icon)
+	# 	def check1(reaction,user):
+	# 		return user == player1 and str(reaction) in ["✌️","✊","✋"]
+	# 	def check2(reaction,user):
+	# 		return user == player2 and str(reaction) in ["✌️","✊","✋"]
+	# 	overwrite1 = {
+	# 		ctx.guild.default_role: nextcord.PermissionOverwrite(read_messages=False),
+	# 		player1:nextcord.PermissionOverwrite(read_messages=True,add_reactions=True)
+	# 	}
+	# 	overwrite2 = {
+	# 		ctx.guild.default_role: nextcord.PermissionOverwrite(read_messages=False),
+	# 		player2:nextcord.PermissionOverwrite(read_messages=True,add_reactions=True)
+	# 	}
+	# 	try:
+	# 		mes1 = await player1.send(f"{player1.mention}",embed=pem)
+	# 	except:
+	# 		cate_channel = utils.get(ctx.guild.categories,name="Tinoy Playground")
+	# 		if cate_channel is None:
+	# 			cate_channel = await ctx.guild.create_category(name="Tinoy Playground")	
+	# 		channel1 = await ctx.guild.create_text_channel(f"{player1.name} kéo búa bao",category=cate_channel,overwrites=overwrite1)
+	# 		mes1 = await channel1.send(f"{player1.mention}",embed=pem)
+	# 		await ctx.send(f"{player1.mention} đã khoá DM nên tôi không gửi tin nhắn được,vui lòng di chuyển qua {channel1.mention} để tiếp tục trò chơi")
+	# 	try:
+	# 		mes2 = await player2.send(f"{player2.mention}",embed=pem)
+	# 	except:
+	# 		cate_channel = utils.get(ctx.guild.categories,name="Tinoy Playground")
+	# 		if cate_channel is None:
+	# 			cate_channel = await ctx.guild.create_category(name="Tinoy Playground")	
+	# 		channel2 = await ctx.guild.create_text_channel(f"{player2.name} kéo búa bao",category=cate_channel,overwrites=overwrite2)
+	# 		mes2 = await channel2.send(f"{player2.mention}",embed=pem)
+	# 		await ctx.send(f"{player2.mention} đã khoá DM nên tôi không gửi tin nhắn được,vui lòng di chuyển qua {channel2.mention} để tiếp tục trò chơi")
+	# 	await mes1.add_reaction("✌️")
+	# 	await mes1.add_reaction("✊")
+	# 	await mes1.add_reaction("✋")
+	# 	await mes2.add_reaction("✌️")
+	# 	await mes2.add_reaction("✊")
+	# 	await mes2.add_reaction("✋")
+	# 	try:
+	# 		reaction1 = await self.bot.wait_for("reaction_add",check=check1,timeout=180)
+	# 		reaction2 = await self.bot.wait_for("reaction_add",check=check2,timeout=180)
+	# 	except asyncio.TimeoutError:
+	# 		await ctx.send(f"Hết giờ! Một trong hai người chơi hoặc cả hai người chơi đã không phản hồi trong 180 giây nên người kia thắng hoặc cả hai đều thua")
+	# 		return
+	# 	kq = process_kbb(str(reaction1),str(reaction2))
+	# 	if kq == kqkbb.win:
+	# 		await ctx.send(f"{player1} thắng")
+	# 	elif kq == kqkbb.lose:
+	# 			await ctx.send(f"{player2} thắng")
+	# 	elif kq == kqkbb.tie:
+	# 		await ctx.send(f"{player1} và {player2} hoà")
+	# 	if channel1 is not None:
+	# 		await channel1.delete()
+	# 	if channel2 is not None:
+	# 		await channel2.delete()
 
-	@commands.command(description="Chọn giùm bạn")
-	async def choose(self,ctx,soluong,*,choices:str):
-		try:
-			soluong = int(soluong)
-		except:
-			await ctx.send("Lỗi,vui lòng nhập số chứ không phải là chữ")
-			return 
-		choices = func.str_to_list(choices,",")
-		k = random.choices(choices,k=soluong)
-		ak = ",".join(k)
-		await ctx.send(f"Tôi chọn {ak}")
+	@commands.command(description="Chọn giùm bạn,ngăn cách bằng dấu phẩy (,)")
+	async def choose(self,ctx,*,choices:str):
+		# try:
+		# 	soluong = int(soluong)
+		# except:
+		# 	await ctx.send("Lỗi,vui lòng nhập số chứ không phải là chữ")
+		# 	return 
+		# choices = func.str_to_list(choices,",")
+		# k = random.choices(choices,k=soluong)
+		a = choices.split(',')
+		k = random.choice(a)
+		# ak = ",".join(k)
+		await ctx.send(f"Tôi chọn {k}")
 
 	@commands.command()
 	async def gif(self,ctx,*,search=None):
-		apikey = os.getenv("gipfy_api")
 		embed = Embed(color=Color.random())
 		if search is None:
-			url = f"https://api.giphy.com/v1/gifs/random?api_key={apikey}"
+			url = f"https://api.giphy.com/v1/gifs/random?api_key={giphy}"
 			async with aiohttp.ClientSession() as cs:
 				async with cs.get(url) as r:
 					data = json.loads(await r.text())
@@ -310,7 +332,7 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 		else:
 			search.replace(' ', '+')
 			async with aiohttp.ClientSession() as cs:
-				async with cs.get('http://api.giphy.com/v1/gifs/search?q=' + search + '&api_key=' + apikey + '&limit=10') as r:
+				async with cs.get('http://api.giphy.com/v1/gifs/search?q=' + search + '&api_key=' + giphy + '&limit=10') as r:
 					data = json.loads(await r.text())
 					gif_choice = random.randint(0, 9)
 					embed.set_image(url=data['data'][gif_choice]['images']['original']['url'])
@@ -355,7 +377,7 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 			import os
 			os.unlink(f"image/users/dog-{ctx.author.id}.jpg")
 
-	@dog.command(name="pic")
+	@dog.command(name="pic",description='Những bức ảnh về chó')
 	async def dog_pic(self,ctx):
 		async with aiohttp.ClientSession() as cs:
 			key = os.getenv("dog_api_key")
@@ -492,6 +514,7 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 		if not r:
 			await ctx.send(f"{member.mention} không có nitro")
 			return
+		
 	@commands.command(description="Treo bản truy nã ai đó ")
 	async def wanted(self,ctx,user:Optional[nextcord.Member]=None,*,money:Optional[str]=None):
 		if user is None:
