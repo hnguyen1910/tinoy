@@ -5,7 +5,7 @@ import dotenv
 import nextcord
 from hypercorn.asyncio import serve
 from nextcord.ext import ipc
-from quart import redirect,url_for,render_template,request,Quart
+from quart import redirect,url_for,render_template,request,Quart,alert
 import aiosqlite
 from func import create_new_account,get_balance,update_balance
 from configs import config
@@ -112,10 +112,15 @@ async def error_404():
 @app.route("/manage/<int:guild_id>",methods=["GET","POST"])
 @requires_authorization
 async def manage_guild(guild_id):
+	user =await discord.fetch_user()
+	guild = await ipc_client.request(endpoint="get_guild_data",guild_id=guild_id)
+	if not guild.permissions.manage_guild or not guild.permissions.administrator:
+		alert("Bạn không có quyền quản lí máy chủ này")
+		return redirect(url_for("manage"))
+	
 	if request.method == "POST":
 		if (await request.form)["newprefix"] is not None:
-			user =await discord.fetch_user()
-			guild = await ipc_client.request(endpoint="get_guild_data",guild_id=guild_id)
+
 			newprefix = (await request.form)["newprefix"]
 			async with aiosqlite.connect("databases/prefixes.sqlite") as db:
 				async with db.cursor() as cs:
@@ -127,14 +132,17 @@ async def manage_guild(guild_id):
 						await cs.execute("INSERT INTO prefixes (prefix,guild) VALUES (?,?)",(newprefix,guild_id,))
 				await db.commit()
 			return await render_template("server.html",guild=guild,user=user,message="Đã cập nhật prefix thành {}".format(newprefix))
-	user = await discord.fetch_user()
-	guild = await ipc_client.request(endpoint="get_guild_data",guild_id=guild_id)
+			
 	if guild is None:
 		# url = str(nextcord.utils.oauth_url(client_id=os.getenv("client_id"),scopes=('bot','applications.commands',),redirect_uri=os.getenv("redirect_url"),))+"&permissions=8"
 		# return redirect(url)
 
 		return await discord.create_session(scope=['identify','email','guilds','bot','applications.commands'],permissions=8,guild_id=guild_id,disable_guild_select='true')
 	print(guild)
+	return await render_template("server.html",guild=guild,user=user)
+
+@app.errorhandler(400)
+async def _400(e):
 	return """
 	<h1>400 Bad Request</h1>
 	""",400
