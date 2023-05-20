@@ -22,5 +22,5 @@ async def loaddatabase():
 
 asyncio.run(loaddatabase())
 
-os.system("sudo python main.py")
+os.system("python main.py")
 		

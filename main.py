@@ -137,10 +137,11 @@ def main():
 	loop.add_signal_handler(signal.SIGINT,_sigint_handler)
 	bot.version = "0.4.2"
 	bot.vername = "DASHBOARD UPDATE"
+	bot.ipc.loop = loop
 	bot.ipc.start()
 
 	#bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
-	bot.run(Token,reconnect=True,loop=loop)
+	loop.run_until_complete(bot.start(Token,reconnect=True,loop=loop))
 
 if __name__ == "__main__":
 	main()
