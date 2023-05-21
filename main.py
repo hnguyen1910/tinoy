@@ -49,24 +49,6 @@ bot = Tinoy(prefix=get_prefix,intents=intent,status=nextcord.Status.idle)
 activities = None
 
 
-@bot.command()
-@commands.is_owner()
-async def reload_cogs(ctx):
-	error = 0
-	list_error = []
-	for file in os.listdir("./cogs"):
-		if file.endswith(".py"):
-			try:
-				bot.reload_extension(f"cogs.{file[:-3]}")
-			except commands.ExtensionNotLoaded as e:
-				error += 1
-				list_error.append(e.__cause__)
-	if list_error is not None:
-		errorem = Embed(title="Các lỗi đã gặp:",description="\n".join(list_error))
-	if error == 0:
-		await ctx.send("Đã reload thành công tất cả các cog")
-		return
-	await ctx.send(f"Đã reload các cog,phát hiện {error} lỗi",embed=errorem)
 
 def not_everyone(ctx):
     return not any(m in ctx.message.content for m in ["@here", "@everyone"])
@@ -75,7 +57,19 @@ def not_everyone(ctx):
 
 
 
-
+@bot.command()
+@commands.is_owner()
+async def unload_cogs(ctx,*,cogs):
+	cogs = cogs.lower()
+	cogs = cogs.split(" ")
+	for cog in cogs:
+		for file in os.listdir("./cogs"):
+			if file.endswith(".py"):
+			try:
+				bot.reload_extension(f"cogs.{file[:-3]}")
+			except commands.ExtensionNotLoaded as e:
+				error += 1
+	
 
 
 

@@ -114,7 +114,9 @@ async def error_404():
 async def manage_guild(guild_id):
 	user =await discord.fetch_user()
 	guild = await ipc_client.request(endpoint="get_guild_data",guild_id=guild_id)
-	if not guild.permissions.manage_guild or not guild.permissions.administrator:
+	for g in(await discord.fetch_guilds()):
+		dguild = g if g.id == guild_id
+	if not dguild.permissions.manage_guild or not dguild.permissions.administrator:
 		await flash("Bạn không có quyền quản lí máy chủ này")
 		return redirect(url_for("manage"))
 	
