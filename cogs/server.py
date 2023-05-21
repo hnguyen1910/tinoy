@@ -65,7 +65,7 @@ async def manage():
 @app.route("/login/")
 async def login():
 	try:
-		return await discord.create_session(scope=['identify','email','guilds'])
+		return await discord.create_session(scope=['identify','guilds'])
 	except Exception as e:
 		raise e
 		return str(e)
@@ -115,7 +115,8 @@ async def manage_guild(guild_id):
 	user =await discord.fetch_user()
 	guild = await ipc_client.request(endpoint="get_guild_data",guild_id=guild_id)
 	for g in(await discord.fetch_guilds()):
-		dguild = g if g.id == guild_id
+		if int(g.id) == guild_id:
+			dguild = g
 	if not dguild.permissions.manage_guild or not dguild.permissions.administrator:
 		await flash("Bạn không có quyền quản lí máy chủ này")
 		return redirect(url_for("manage"))
