@@ -63,13 +63,15 @@ async def unload_cogs(ctx,*,cogs):
 	cogs = cogs.lower()
 	cogs = cogs.split(" ")
 	for cog in cogs:
-		for file in os.listdir("./cogs"):
-			if file.endswith(".py"):
-			try:
-				bot.reload_extension(f"cogs.{file[:-3]}")
-			except commands.ExtensionNotLoaded as e:
-				error += 1
-	
+		try:
+			bot.unload_extension(f'cogs.{cog}')
+		except:
+			for f in folders:
+				try:
+					bot.unload_extension(f'cogs.{f}.{cog}')
+				except:
+					pass
+	await ctx.send('Đã unload các cog')
 
 
 
@@ -84,12 +86,6 @@ async def on_disconnect():
 
 logger = logging.getLogger('nextcord')
 logger.setLevel(logging.DEBUG)
-handler = logging.FileHandler(filename='discord.log',
-                              encoding='utf-8',
-                              mode='w')
-handler.setFormatter(
-    logging.Formatter('%(asctime)s:%(levelname)s:%(name)s: %(message)s'))
-logger.addHandler(handler)
 
 
 
@@ -101,8 +97,8 @@ for filename in os.listdir('./cogs'):
 			bot.load_extension(f'cogs.{filename[:-3]}')
 			print(f"Đã cài {filename[:-3]}")
 		except Exception as e:
-			raise e
 			print(f"Không thể cài {filename[:-3]}")
+			raise e
 
 for f in folders:
 	for filename in os.listdir(f'./cogs/{f}'):
@@ -111,8 +107,8 @@ for f in folders:
 				bot.load_extension(f'cogs.{f}.{filename[:-3]}')
 				print(f"Đã cài {filename[:-3]}")
 			except Exception as e:
-				raise e
 				print(f"Không thể cài {filename[:-3]}")
+				raise e
 
 async def sigint_handler(sig,fra):
 	for filename in os.listdir('./cogs'):
