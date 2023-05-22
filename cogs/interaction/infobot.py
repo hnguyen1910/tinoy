@@ -40,17 +40,13 @@ class SInfoBot(commands.Cog):
                 embed.remove_field(i)
 
         view = DropdownView(self.bot)
-        delbtn = nextcord.ui.button(emoji="🗑️")
+        delbtn = nextcord.ui.Button(emoji="🗑️")
         async def dbcallback(button,inter:Interaction):
             await inter.delete_original_message()
         delbtn.callback = dbcallback
         view.add_item(delbtn)
             
-        if visible:
-            await inter.send(embed=embed,view=view)
-
-        else:
-            await inter.send(embed=embed,view=view,ephemeral=True)
+        await inter.send(embed=embed,view=view,ephemeral=visible)
 
     @slash_command(name="ping",description="Pong!Show ping của bot")
     async def ping(self,interaction:Interaction):

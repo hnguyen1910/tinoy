@@ -10,7 +10,7 @@ class ContextMenu(commands.Cog):
 	def __init__(self,bot):
 		self.bot = bot
 
-	@message_command(name='Translate this',guild_ids=for_test)
+	@message_command(name='Translate this')
 	async def translate(self,inter:Interaction,message:Message):
 		await inter.response.send_modal(TransModal(message))
 
