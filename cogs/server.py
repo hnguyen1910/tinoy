@@ -156,7 +156,6 @@ async def _500(e):
 def setup(bot):
 	app.bot = bot
 	bot.loop.create_task(serve(app,config))
-	bot.loop.run_forever()
 #	bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
 
 
