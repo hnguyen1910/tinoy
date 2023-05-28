@@ -5,14 +5,10 @@ import dotenv
 import nextcord
 from hypercorn.asyncio import serve
 from nextcord.ext import ipc
-from quart import redirect,url_for,render_template,request,Quart,flash
+from quart import redirect,url_for,render_template,request,Quart,flash,session
 import aiosqlite
 from func import create_new_account,get_balance,update_balance
 from configs import config
-try:
-	import quart_nextcord
-except:
-	os.system("pip install Quart-Nextcord")
 from quart_nextcord import DiscordOAuth2Session,Unauthorized,requires_authorization
 
 
@@ -72,14 +68,14 @@ async def login():
 
 @app.errorhandler(Unauthorized)
 async def redirect_unauthorized(e):
-  app.config["url"] = request.url
+  session["url"] = request.url
   return redirect(url_for("login"))
 
 @app.route("/callback/")
 async def callback():
 	await discord.callback()
 	try:
-		return redirect(app.config["url"])
+		return redirect(session.get("url"))
 	except:
 		return redirect(url_for("check"))
 
@@ -159,7 +155,8 @@ async def _500(e):
 
 def setup(bot):
 	app.bot = bot
-	bot.loop.run_until_complete(serve(app,config))
+	bot.loop.create_task(serve(app,config))
+	bot.loop.run_forever()
 #	bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
 
 
