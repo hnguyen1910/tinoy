@@ -1,14 +1,12 @@
-import asyncio
 import os
 #import quart
 import dotenv
 import nextcord
-from hypercorn.asyncio import serve
 from nextcord.ext import ipc
 from quart import redirect,url_for,render_template,request,Quart,flash,session
 import aiosqlite
 from func import create_new_account,get_balance,update_balance
-from configs import config
+
 from quart_nextcord import DiscordOAuth2Session,Unauthorized,requires_authorization
 
 
@@ -154,8 +152,7 @@ async def _500(e):
 	""",500
 
 def setup(bot):
-	app.bot = bot
-	bot.loop.create_task(serve(app,config))
+	bot.app = bot
 #	bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
 
 

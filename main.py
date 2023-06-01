@@ -126,7 +126,12 @@ def main():
 	bot.vername = "DASHBOARD UPDATE"
 
 	#bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True))
-	bot.run(Token,reconnect=True)
+	import asyncio
+	from hypercorn.asyncio import serve
+	from configs import config
+	bot.loop.create_task(serve(bot.app,config))
+	asyncio.run(bot.start(Token,reconnect=True))
+	bot.loop.run_forever()
 
 if __name__ == "__main__":
 	main()
