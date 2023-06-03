@@ -5,6 +5,7 @@ import os
 from nextcord.ext import commands
 from cogs.event import event
 from nextcord import Embed,Color,Member
+from typing import Union,Literal
 
 class OwnerOnly(commands.Cog,command_attrs=dict(hidden=True)):
 	def __init__(self,bot):
@@ -98,13 +99,13 @@ class OwnerOnly(commands.Cog,command_attrs=dict(hidden=True)):
 	
 	@commands.command()
 	@commands.is_owner()
-	async def addcash(self,ctx,user:nextcord.Member,num:int):
+	async def addcash(self,ctx,user:nextcord.Member,num:Union[int,Literal['all']]):
 		bal = await func.get_balance(user.id)
 		await func.update_balance(user.id,bal+num)
 	
 	@commands.command()
 	@commands.is_owner()
-	async def delcash(self,ctx,user:nextcord.Member,num:int):
+	async def delcash(self,ctx,user:nextcord.Member,num:Union[int,Literal['all']]):
 		bal = await func.get_balance(user.id)
 		await func.update_balance(user.id,bal-num)
 
@@ -130,15 +131,15 @@ class OwnerOnly(commands.Cog,command_attrs=dict(hidden=True)):
 		_list.sort()
 		await ctx.send("\n".join(_list))
 
-	@commands.command()
-	@commands.is_owner()
-	async def april1(self,ctx):
-		for member in ctx.guild.members:
-			if member.bot != True:
-				em =Embed(title="Đã cấm",
-								 description=f"Bạn đã bị cấm khỏi server `{ctx.guild.name}` vì vi phạm điều luật `4.1.23`")
-				em.set_footer(text="chúc cá tháng tư(trễ) vui vẻ")
-				member.send(embed=em)
+	# @commands.command()
+	# @commands.is_owner()
+	# async def april1(self,ctx):
+	# 	for member in ctx.guild.members:
+	# 		if member.bot != True:
+	# 			em =Embed(title="Đã cấm",
+	# 							 description=f"Bạn đã bị cấm khỏi server `{ctx.guild.name}` vì vi phạm điều luật `4.1.23`")
+	# 			em.set_footer(text="chúc cá tháng tư(trễ) vui vẻ")
+	# 			member.send(embed=em)
 
 def setup(bot):
 	bot.add_cog(OwnerOnly(bot))

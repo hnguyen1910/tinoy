@@ -1,5 +1,4 @@
 import nextcord
-import main
 import audioread
 import os
 from nextcord.ext import commands
@@ -86,7 +85,7 @@ class SongQueue(asyncio.Queue):
 
 class BotVoices:
 	
-	def __init__(self,bot:main.Tinoy,ctx):
+	def __init__(self,bot,ctx):
 		self.bot = bot
 		self._ctx = ctx
 		self.current = None
@@ -154,7 +153,7 @@ class BotVoices:
 			await self.next.wait()
 
 class Voice(commands.Cog):
-	def __init__(self,bot:main.Tinoy):
+	def __init__(self,bot):
 		self.bot = bot
 		self.bot_voices = {}
 

@@ -65,18 +65,17 @@ class Event(commands.Cog):
 	@event()
 	async def on_command_error(self,ctx, error):
 		if isinstance(error, commands.errors.CommandNotFound):
-			await ctx.send('Không tìm thấy lệnh :/ Bạn có chắc đã nhập đúng lệnh chưa?')
+			await ctx.send(f'{ctx.author.mention} Không tìm thấy lệnh :/ Bạn có chắc đã nhập đúng lệnh chưa?')
 		elif isinstance(error, commands.errors.CommandOnCooldown):
 			await ctx.message.add_reaction("⏰")
-			message = await ctx.send(
-            'Vui lòng chờ {:.2f} giây để dùng lệnh này'.format(
-                error.retry_after))
+			await ctx.send('{} Vui lòng chờ {:.2f} giây để dùng lệnh này'.format(ctx.author.mention,error.retry_after),delete_after=int(error.retry_after))
 			await sleep(int(error.retry_after))
 			await ctx.message.clear_reaction("⏰")
-			await message.delete()
 		elif isinstance(error,commands.MissingRequiredArgument):
 			miss = str(error.param)
 			await ctx.send(f"Bạn đã nhập thiếu **{miss}** rồi kìa")
+		elif isinstance(error,commands.DisabledCommand):
+			await ctx.send('Lệnh này đã bị tắt')
 		else:
 			print(error)
 			raise error
@@ -89,7 +88,7 @@ class Event(commands.Cog):
 		help_command = self.bot.get_command("help")
 		if ctx.command == help_command:
 			return
-		if "-h" in ctx.message.content:
+		elif "-h" in ctx.message.content:
 			await ctx.send_help(ctx.command)
 
 	@event()
@@ -98,7 +97,7 @@ class Event(commands.Cog):
 		self.bot.user_count += 1
 		async with aiosqlite.connect("databases/prefixes.sqlite") as db:
 			async with db.cursor() as cursor:
-				await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES(?,?)",("t!",guild.id))
+				await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES(?,?)",(pf,guild.id))
 			await db.commit()
 
 	@event()
@@ -134,8 +133,6 @@ class Event(commands.Cog):
 	@event()
 	async def on_message_edit(self,ctx, now):
 		if not ctx.guild:
-			return
-		if ctx.author.bot is True:
 			return
 		elif ctx.content == now.content:
 			return

@@ -11,7 +11,7 @@ import base64
 import func
 from qrcode import QRCode
 from nextcord.ext import commands
-from nextcord import Color,Embed,VerificationLevel,Status,TextChannel,VoiceChannel,InvalidArgument,Member
+from nextcord import Color,Embed,VerificationLevel,Status,TextChannel,VoiceChannel,InvalidArgument,Member,ContentFilter
 from nextcord.ext.commands import has_permissions,bot_has_permissions
 import googletrans
 from asyncio import sleep
@@ -24,6 +24,26 @@ from unidecode import unidecode
 
 pf = os.getenv("prefix")
 weather_api_key = os.getenv("WT_APIKEY")
+
+# Các loại ...
+VERIFICATION_LEVELS = {
+	VerificationLevel.none: "Không có",
+	VerificationLevel.low: "Thấp - Phải có email đã được xác nhận",
+	VerificationLevel.medium: "Trung bình - Phải đăng kí tài khoản hơn 5 phút",
+	VerificationLevel.high: "Cao - Phải trong server này 10 phút",
+	VerificationLevel.highest: "Cao nhất - Phải có số điện thoại"
+}
+
+MFA_LEVELS = {
+	0: "Đã tắt",
+	1: "Đã bật"
+}
+
+CONTENT_SCAN_LEVELS = {
+	ContentFilter.disabled: "Không",
+	ContentFilter.no_role: "Quét tin nhắn từ thành viên không có vai trò",
+	ContentFilter.all_members: "Quét tin nhắn tất cả thành viên"
+}
 
 class AiImageDd(nextcord.ui.Select):
 	def __init__(self,msg,images,user):
@@ -80,17 +100,10 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		voice_count = 0
 		text_count = 0
 		boost_count = guild.premium_subscription_count
-		level_verify = guild.verification_level
-		if level_verify == VerificationLevel.low:
-			level_verify = "thấp"
-		elif level_verify == VerificationLevel.none:
-			level_verify = "không có"
-		elif level_verify == VerificationLevel.medium:
-			level_verify = "trung bình"
-		elif level_verify == VerificationLevel.high:
-			level_verify = "cao"
-		elif level_verify == VerificationLevel.highest:
-			level_verify = "cao nhất"
+		level_verify = VERIFICATION_LEVELS.get(guild.verification_level)
+		level_content = CONTENT_SCAN_LEVELS.get(guild.explicit_content_filter)
+		level_mfa = MFA_LEVELS.get(guild.mfa_level)
+
 		if use_cache:
 			for member in guild.members:
 				if member.status != Status.offline:
@@ -113,7 +126,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		sve.add_field(name=f"#️⃣ Tổng số kênh ({len(guild.channels)})",value=f"**{text_count}** kênh chat | **{voice_count}** kênh thoại",inline=False)
 		sve.add_field(name=f"🎨 Tổng vai trò ({len(guild.roles)})", value=f"Nếu muốn xem danh sách các vai trò,dùng lệnh **{ctx.prefix}roles**", inline=False)
 		sve.add_field(name="👑 Sở hữu bởi:",value=f"{guild.owner.mention}({guild.owner})",inline=False)
-		sve.add_field(name="🌍 Những thứ khác:",value=f"Tổng số emoji: **{len(guild.emojis)}**\nCấp độ bảo mật: **{level_verify}**")
+		sve.add_field(name="🌍 Những thứ khác:",value=f"Tổng số emoji: **{len(guild.emojis)}**\nCấp độ bảo mật: **{level_verify}**\nCấp độ quét tin nhắn: **{level_content}**\nYêu cầu MFA cho quản lí: **{level_mfa}**")
 		sve.set_footer(text=f"Yêu cầu bởi {ctx.author}",icon_url=ctx.author.display_avatar)
 		await ctx.send(embed=sve)
 
@@ -452,7 +465,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		buff = BytesIO()
 		image.save(buff)
 		buff.seek(0)
-		file = nextcord.File(buff,filename=f"qrcode_by_tinoy-{ctx.author.id}.png")
+		file = nextcord.File(buff,filename=f"qrcode_by_{ctx.me.name.lower()}-{ctx.author.id}.png")
 		await ctx.send(file=file)
 
 	@commands.command(description="Rút gọn link (không hẳn)")
