@@ -468,17 +468,17 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		file = nextcord.File(buff,filename=f"qrcode_by_{ctx.me.name.lower()}-{ctx.author.id}.png")
 		await ctx.send(file=file)
 
-	@commands.command(description="Rút gọn link (không hẳn)")
-	async def short(self,ctx,url):
-		async with ClientSession() as cs:
-				async with cs.get("https://r.tinvn.eu.org/api/new/",params={"url":url}) as r:
-					j = await r.json()
-					mes = str(j["message"])
-					if mes.lower() != "ok":
-						return await ctx.send(f"Đã xảy ra lỗi: {mes}")
-					else:
-						url = str(j["short_url"])
-						return await ctx.send(f"Đã rút gọn link: {url}")
+	# @commands.command(description="Rút gọn link (không hẳn)")
+	# async def short(self,ctx,url):
+	# 	async with ClientSession() as cs:
+	# 			async with cs.get("https://r.tinvn.eu.org/api/new/",params={"url":url}) as r:
+	# 				j = await r.json()
+	# 				mes = str(j["message"])
+	# 				if mes.lower() != "ok":
+	# 					return await ctx.send(f"Đã xảy ra lỗi: {mes}")
+	# 				else:
+	# 					url = str(j["short_url"])
+	# 					return await ctx.send(f"Đã rút gọn link: {url}")
 						
 	@commands.command(aliases=["t2e"],description="Chuyển văn bản thành emoji")
 	async def text2emo(self,ctx, *, text):

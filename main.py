@@ -129,9 +129,8 @@ def main():
 	import asyncio
 	from hypercorn.asyncio import serve
 	from configs import config
-	loop = asyncio.get_event_loop()
-	loop.create_task(bot.start(Token,reconnect=True))
-	loop.run_until_complete(serve(bot.app,config))
+	bot.loop.create_task(serve(bot.app,config))
+	bot.run(Token,reconnect=True)
 
 if __name__ == "__main__":
 	main()
