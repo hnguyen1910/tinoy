@@ -49,7 +49,7 @@ class Config(commands.Cog,description="Các lệnh dùng để chỉnh sửa (VD
 					await cursor.execute("UPDATE prefixes SET prefix = ? WHERE guild = ?",(newprefix,ctx.guild.id,))
 					await ctx.send('{} là prefix mới của server!'.format(newprefix))
 				else:
-					await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES (?,?)",(newprefix,ctx.guild.id))
+					await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES (?,?)",(newprefix,ctx.guild.id,))
 					await ctx.send('{} là prefix mới của server!'.format(newprefix))
 			await db.commit()
 

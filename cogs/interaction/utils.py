@@ -3,7 +3,7 @@ import wikipedia
 import os
 import datetime
 from nextcord.ext import commands
-from nextcord import slash_command,SlashOption,Interaction,user_command,VerificationLevel,Status,VoiceChannel,TextChannel,Embed,Color
+from nextcord import slash_command,SlashOption,Interaction,user_command,VerificationLevel,Status,VoiceChannel,TextChannel,Embed,Color,ContentFilter
 from dotenv import load_dotenv
 from func import ModalTest
 import func
@@ -11,6 +11,26 @@ import func
 load_dotenv()
 
 for_test = ([int(guild_id) for guild_id in os.getenv("test_ids").split(",")] if os.getenv("test_ids",None) else nextcord.utils.MISSING)
+
+VERIFICATION_LEVELS = {
+	VerificationLevel.none: "Không có",
+	VerificationLevel.low: "Thấp - Phải có email đã được xác nhận",
+	VerificationLevel.medium: "Trung bình - Phải đăng kí tài khoản hơn 5 phút",
+	VerificationLevel.high: "Cao - Phải trong server này 10 phút",
+	VerificationLevel.highest: "Cao nhất - Phải có số điện thoại"
+}
+
+MFA_LEVELS = {
+	0: "Đã tắt",
+	1: "Đã bật"
+}
+
+CONTENT_SCAN_LEVELS = {
+	ContentFilter.disabled: "Không",
+	ContentFilter.no_role: "Quét tin nhắn từ thành viên không có vai trò",
+	ContentFilter.all_members: "Quét tin nhắn tất cả thành viên"
+}
+
 
 class SUtils(commands.Cog):
 	def __init__(self,bot):
@@ -24,6 +44,9 @@ class SUtils(commands.Cog):
 		text_count = 0
 		boost_count = ctx.guild.premium_subscription_count
 		level_verify = ctx.guild.verification_level
+		level_verify = VERIFICATION_LEVELS.get(ctx.guild.verification_level)
+		level_content = CONTENT_SCAN_LEVELS.get(ctx.guild.explicit_content_filter)
+		level_mfa = MFA_LEVELS.get(ctx.guild.mfa_level)
 		if level_verify == VerificationLevel.low:
 			level_verify = "thấp"
 		elif level_verify == VerificationLevel.none:
@@ -51,7 +74,7 @@ class SUtils(commands.Cog):
 		sve.add_field(name=f"#️⃣ Tổng số kênh ({len(ctx.guild.channels)})",value=f"**{text_count}** kênh chat | **{voice_count}** kênh thoại",inline=False)
 		sve.add_field(name=f"🎨 Tổng vai trò ({len(ctx.guild.roles)})", value=f"Nếu muốn xem danh sách các vai trò,dùng lệnh **/roles all**", inline=False)
 		sve.add_field(name="👑 Sở hữu bởi:",value=f"{ctx.guild.owner.mention}({ctx.guild.owner})",inline=False)
-		sve.add_field(name="🌍 Những thứ khác:",value=f"Tổng số emoji: **{len(ctx.guild.emojis)}**\nCấp độ bảo mật: **{level_verify}**")
+		sve.add_field(name="🌍 Những thứ khác:",value=f"Tổng số emoji: **{len(ctx.guild.emojis)}**\nCấp độ bảo mật: **{level_verify}**\nCấp độ quét tin nhắn: **{level_content}**\nYêu cầu MFA cho quản lí: **{level_mfa}**")
 		sve.set_footer(text=f"Yêu cầu bởi {ctx.user}",icon_url=ctx.user.display_avatar)
 		await ctx.send(embed=sve)
 
