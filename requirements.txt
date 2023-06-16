@@ -1,6 +1,7 @@
 Pillow
 PyNaCl
 aiohttp
+aiohttp[speedups]
 aiosqlite
 antifishpy
 async-timeout
@@ -9,8 +10,6 @@ gTTS
 google
 humanfriendly
 nextcord
-nextcord[voice]
-nextcord[speed]
 nextcord-ext-activities
 nextcord-ext-ipc
 numpy
