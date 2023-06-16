@@ -9,6 +9,8 @@ gTTS
 google
 humanfriendly
 nextcord
+nextcord[voice]
+nextcord[speed]
 nextcord-ext-activities
 nextcord-ext-ipc
 numpy
