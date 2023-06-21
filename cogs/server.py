@@ -152,11 +152,11 @@ async def _500(e):
 	""",500
 
 def setup(bot):
+	import asyncio
 	from hypercorn.asyncio import serve
 	from configs import config
 	bot.app = bot
-	a = bot.loop.create_task(serve(app,config))
-	bot.loop.run_in_executor(None,a)
+	asyncio.run(serve(app,config))
 #	bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True)) e
 
 

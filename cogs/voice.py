@@ -10,9 +10,9 @@ from gtts import gTTS
 from nextcord import SlashOption
 from nextcord.ext import application_checks
 
-#FFMPEG_OPTIONS = {'before_options': '-reconnect_at_eof 1 -reconnect_streamed 1 -reconnect_delay_max 5','options': '-vn',}
+FFMPEG_OPTIONS = {'before_options': '-reconnect_at_eof 1 -reconnect_streamed 1 -reconnect_delay_max 5','options': '-vn',}
 
-FFMPEG_OPTIONS = {"before_options":None,"options":None}
+#FFMPEG_OPTIONS = {"before_options":None,"options":None}
 for_test = ([int(guild_id) for guild_id in os.getenv("test_ids").split(",")] if os.getenv("test_ids",None) else nextcord.utils.MISSING)
 
 async def check_slash(ctx):
