@@ -10,16 +10,16 @@ from nextcord.ext import commands,ipc,tasks
 pf = os.getenv("prefix",".")
 
 INVIS_CHAR = '‎'
-INV_LINK = nextcord.utils.oauth_url(client_id=os.getenv('client_id'),permissions=8,scopes=('bot','applications.commands',))
+INV_LINK = nextcord.utils.oauth_url(client_id=os.getenv('client_id'),permissions=nextcord.Permissions.administrator,scopes=('bot','applications.commands',))
 
 class HelpEmbed(nextcord.Embed):
 	def __init__(self,ctx, **kwargs):
 		super().__init__(**kwargs)
 		self.timestamp = datetime.datetime.utcnow()
 		self.color=nextcord.Color.from_rgb(255,0,0)
-		self.set_thumbnail(url=self.context.bot.user.display_avatar.url)
+		self.set_thumbnail(url=ctx.bot.user.display_avatar.url or ctx.client.user.display_avatar.url)
 		self.add_field(name=INVIS_CHAR, value=f"[Mời tôi!]({INV_LINK})", inline=False)
-		self.set_footer(text=f'Yêu cầu bởi {ctx.author.display_name}',icon_url=ctx.author.display_avatar.url)
+		self.set_footer(text=f'Yêu cầu bởi {ctx.author.display_name or ctx.user.display_name}',icon_url=ctx.author.display_avatar.url or ctx.user.display_avatar.url)
 		
 
 # class HelpView(nextcord.ui.View):
@@ -35,9 +35,11 @@ class TinoyHelp(commands.HelpCommand):
 		await self.get_destination().send(**kwargs)
 		
 	async def send_bot_help(self, mapping):
-		ctx = self.context
-		embed = HelpEmbed(title=f"{ctx.me.display_name} Help")
-		embed.set_thumbnail(url=ctx.me.avatar.url)
+		all_cogs = [cog for cog, cmds in mapping.items() if cog is not None and cog.qualified_name.islower() and len(cmds) > 0 and cog.qualified_name != "nsfw"]
+		if self.context.channel.is_nsfw():
+			all_cogs.append(self.context.bot.get_cog('nsfw'))
+		embed =  HelpEmbed(title="Chào!",description=f"**Đây là các danh mục lệnh của tôi** :)\nBot có {len(self.context.bot.commands)} \n\n"+"\n".join([ f"**{cog.qualified_name.title()}** [ `{len(cog.get_commands())}` ]" for cog in all_cogs]))
+		embed.add_field(name='==============================',value='========Original=============')
 		nc_cm = []
 		for cog,com in mapping.items():
 			all_cm = []
@@ -64,24 +66,30 @@ class TinoyHelp(commands.HelpCommand):
 
 		cm_str = "`{}`".format("`, `".join(nc_cm))
 		embed.add_field(name="Chưa sắp xếp",value=cm_str)
-		len_command = len(ctx.bot.commands)
-		embed.description = f"Bot có {len_command} lệnh\nBạn cần trợ giúp thêm hay phát hiện ra bug? Hãy liên hệ {(await ctx.bot.application_info()).owner}" 
+		len_command = len(self.context.bot.commands)
+		embed.description = f"Bot có {len_command} lệnh\nBạn cần trợ giúp thêm hay phát hiện ra bug? Hãy liên hệ {(await self.context.bot.application_info()).owner}" 
 		for i in range(len(embed.fields)-2):
 			print(i)
 			if embed.fields[i].value is None or embed.fields[i].value == "``":
 				embed.remove_field(i)
 		await self.send(embed=embed)
 				
-	async def send_command_help(self, command):
+	async def send_command_help(self, command:commands.Command):
 		if command.cog_name == "nsfw" and not self.context.channel.is_nsfw():
 			embed = nextcord.Embed(title='🔞Dừng lại!!!🔞',description='Cái này nhạy cảm lắm,vào kênh NSFW mà xem nhá',color=nextcord.Color.from_rgb(255,0,0))
 			return await self.send(embed=embed)
 		signature = self.get_command_signature(command) 
-		embed = HelpEmbed(title=signature, description=command.description or command.help or "Không có mô tả")
-		if cog := command.cog:
-			embed.add_field(name="Danh mục", value=cog.qualified_name)
+		help_str = f'''
+		{command.description or command.help or "Không có mô tả"}
+		**Cách dùng:**: {signature}
+		'''
+		if command.aliases:
+			help_str += ','.join(['`' + str(alias) + '`' for alias in command.aliases])
 		if command._buckets and (cooldown := command._buckets._cooldown): 
-			embed.add_field(name="Thời gian chờ",value=f"{cooldown.rate} lần mỗi {cooldown.per:.0f} giây",)
+			help_str += f"**Thời gian chờ:** {cooldown.rate} lần mỗi {cooldown.per:.0f} giây"
+		if cog := command.cog:
+			help_str += f"**Danh mục:** {cog.qualified_name}"
+		embed = HelpEmbed(title=command.qualified_name.title(), description=help_str)
 		await self.send(embed=embed)
 
 
