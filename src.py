@@ -38,7 +38,7 @@ class TinoyHelp(commands.HelpCommand):
 		all_cogs = [cog for cog, cmds in mapping.items() if cog is not None and cog.qualified_name.islower() and len(cmds) > 0 and cog.qualified_name != "nsfw"]
 		if self.context.channel.is_nsfw():
 			all_cogs.append(self.context.bot.get_cog('nsfw'))
-		embed =  HelpEmbed(title="Chào!",description=f"**Đây là các danh mục lệnh của tôi** :)\nBot có {len(self.context.bot.commands)} \n\n"+"\n".join([ f"**{cog.qualified_name.title()}** [ `{len(cog.get_commands())}` ]" for cog in all_cogs]))
+		embed =  HelpEmbed(ctx=self.context,title="Chào!",description=f"**Đây là các danh mục lệnh của tôi** :)\nBot có {len(self.context.bot.commands)} \n\n"+"\n".join([ f"**{cog.qualified_name.title()}** [ `{len(cog.get_commands())}` ]" for cog in all_cogs]))
 		embed.add_field(name='==============================',value='========Original=============')
 		nc_cm = []
 		for cog,com in mapping.items():
