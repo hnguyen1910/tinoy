@@ -156,7 +156,7 @@ def setup(bot):
 	from hypercorn.asyncio import serve
 	from configs import config
 	bot.app = bot
-	asyncio.run(serve(app,config))
+	bot.loop.create_task(serve(app,config))
 #	bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True)) e
 
 
