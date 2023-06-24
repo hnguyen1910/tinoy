@@ -1,5 +1,4 @@
 import os
-from dotenv import load_dotenv
 import contextlib
 import aiohttp
 import nextcord
@@ -9,16 +8,19 @@ import datetime
 from nextcord.ext import commands,ipc,tasks
 
 pf = os.getenv("prefix",".")
-load_dotenv()
 
+INVIS_CHAR = '‎'
+INV_LINK = nextcord.utils.oauth_url(client_id=os.getenv('client_id'),permissions=8,scopes=('bot','applications.commands',))
 
 class HelpEmbed(nextcord.Embed):
-	def __init__(self, **kwargs):
+	def __init__(self,ctx, **kwargs):
 		super().__init__(**kwargs)
 		self.timestamp = datetime.datetime.utcnow()
-		text = f"Dùng {pf}help [tên lệnh] và {pf}<tên lệnh> -h để xem chi tiết về lệnh hoặc {pf}help [tên danh mục] để xem chi tiết về danh mục đó | <> là bắt buộc"" | [] là tuỳ chọn"
-		self.set_footer(text=text)
-		self.color = nextcord.Color.blurple()
+		self.color=nextcord.Color.from_rgb(255,0,0)
+		self.set_thumbnail(url=self.context.bot.user.display_avatar.url)
+		self.add_field(name=INVIS_CHAR, value=f"[Mời tôi!]({INV_LINK})", inline=False)
+		self.set_footer(text=f'Yêu cầu bởi {ctx.author.display_name}',icon_url=ctx.author.display_avatar.url)
+		
 
 # class HelpView(nextcord.ui.View):
 # 	def __init__(self):
@@ -28,6 +30,7 @@ class HelpEmbed(nextcord.Embed):
 class TinoyHelp(commands.HelpCommand):
 	def __init__(self):
 		super().__init__(command_attrs=dict(help="Lệnh trợ giúp của Tinoy",aliases=["commands","Command","Help"],extras=dict(cooldown=commands.cooldown(1,10,commands.BucketType.user))))
+
 	async def send(self, **kwargs):
 		await self.get_destination().send(**kwargs)
 		
@@ -70,6 +73,9 @@ class TinoyHelp(commands.HelpCommand):
 		await self.send(embed=embed)
 				
 	async def send_command_help(self, command):
+		if command.cog_name == "nsfw" and not self.context.channel.is_nsfw():
+			embed = nextcord.Embed(title='🔞Dừng lại!!!🔞',description='Cái này nhạy cảm lắm,vào kênh NSFW mà xem nhá',color=nextcord.Color.from_rgb(255,0,0))
+			return await self.send(embed=embed)
 		signature = self.get_command_signature(command) 
 		embed = HelpEmbed(title=signature, description=command.description or command.help or "Không có mô tả")
 		if cog := command.cog:
@@ -77,6 +83,8 @@ class TinoyHelp(commands.HelpCommand):
 		if command._buckets and (cooldown := command._buckets._cooldown): 
 			embed.add_field(name="Thời gian chờ",value=f"{cooldown.rate} lần mỗi {cooldown.per:.0f} giây",)
 		await self.send(embed=embed)
+
+
 			
 	async def send_help_embed(self, title, description, commands):
 		embed = HelpEmbed(title=title, description=description or "Không có mô tả")
@@ -90,8 +98,12 @@ class TinoyHelp(commands.HelpCommand):
 		await self.send_help_embed(title, group.help, group.commands)
 		
 	async def send_cog_help(self, cog):
-		title = cog.qualified_name or "none"
-		await self.send_help_embed(f'{title}', cog.description, cog.get_commands())
+		if cog.qualified_name.lower() == "nsfw" and not self.context.channel.is_nsfw():
+			embed = nextcord.Embed(title='🔞Dừng lại!!!🔞',description='Cái này nhạy cảm lắm,vào kênh NSFW mà xem nhá',color=nextcord.Color.from_rgb(255,0,0))
+		cog = self.context.bot.get_cog(cog.qualified_name)
+		cmd_str ="\n".join([f"`{e.name}` - {e.help or e.description}" for e in cog.get_commands()])
+		embed = HelpEmbed(title=f"Danh mục {cog.qualified_name.title()}",description="**Đây là tất cả các lệnh:**\n\n" +cmd_str )
+		await self.send(embed=embed)
 		
 	async def command_not_found(self,string):
 		await self.send(content=str(f'Không tìm thấy lệnh **{string}** trong danh sách lệnh'))
