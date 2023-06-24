@@ -10,7 +10,7 @@ from nextcord.ext import commands,ipc,tasks
 pf = os.getenv("prefix",".")
 
 INVIS_CHAR = '‎'
-INV_LINK = nextcord.utils.oauth_url(client_id=os.getenv('client_id'),scopes=('bot','applications.commands',)) + 'permissions=8'
+INV_LINK = nextcord.utils.oauth_url(client_id=os.getenv('client_id'),scopes=('bot','applications.commands',)) + '&permissions=8'
 
 class HelpEmbed(nextcord.Embed):
 	def __init__(self,ctx, **kwargs):
@@ -38,8 +38,9 @@ class TinoyHelp(commands.HelpCommand):
 		all_cogs = [cog for cog, cmds in mapping.items() if cog is not None and cog.qualified_name.islower() and len(cmds) > 0 and cog.qualified_name != "nsfw"]
 		if self.context.channel.is_nsfw():
 			all_cogs.append(self.context.bot.get_cog('nsfw'))
-		embed =  HelpEmbed(ctx=self.context,title="Chào!",description=f"**Đây là các danh mục lệnh của tôi** :)\nBot có {len(self.context.bot.commands)} \n\n"+"\n".join([ f"**{cog.qualified_name.title()}** [ `{len(cog.get_commands())}` ]" for cog in all_cogs]))
-		embed.add_field(name='==============================',value='========Original=============')
+		help_embed =  HelpEmbed(ctx=self.context,title="Chào!",description=f"**Đây là các danh mục lệnh của tôi** :)\nBot có {len(self.context.bot.commands)} \n\n"+"\n".join([ f"**{cog.qualified_name.title()}** [ `{len(cog.get_commands())}` ]" for cog in all_cogs]))
+		await self.send(embed=help_embed)
+		embed = HelpEmbed(self.context)
 		nc_cm = []
 		for cog,com in mapping.items():
 			all_cm = []
