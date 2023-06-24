@@ -10,7 +10,7 @@ from nextcord.ext import commands,ipc,tasks
 pf = os.getenv("prefix",".")
 
 INVIS_CHAR = '‎'
-INV_LINK = nextcord.utils.oauth_url(client_id=os.getenv('client_id'),permissions=nextcord.Permissions.administrator,scopes=('bot','applications.commands',))
+INV_LINK = nextcord.utils.oauth_url(client_id=os.getenv('client_id'),scopes=('bot','applications.commands',)) + 'permissions=8'
 
 class HelpEmbed(nextcord.Embed):
 	def __init__(self,ctx, **kwargs):
