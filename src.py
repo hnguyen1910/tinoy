@@ -35,40 +35,36 @@ class TinoyHelp(commands.HelpCommand):
 		await self.get_destination().send(**kwargs)
 		
 	async def send_bot_help(self, mapping):
-		all_cogs = [cog for cog, cmds in mapping.items() if cog is not None and cog.qualified_name.islower() and len(cmds) > 0 and cog.qualified_name != "nsfw"]
+
+		embed =  HelpEmbed(ctx=self.context,title="Chào!",description=f"**Đây là các danh mục lệnh của tôi** :)\nBot có {len(self.context.bot.commands)} lệnh \n\n"+"\n".join([ f"**{cog.qualified_name.title()}** [ `{len(cog.get_commands())}` ]" for cog in all_cogs]))
+		nc_cm = []
+		all_cogs = []
+		
+		for cog,cmds in mapping.items():
+			if cog is not None and len(cmds) > 0 and cog.qualified_name.lower() != "nsfw":
+				cog.append(all_cogs)
 		if self.context.channel.is_nsfw():
 			all_cogs.append(self.context.bot.get_cog('nsfw'))
-		help_embed =  HelpEmbed(ctx=self.context,title="Chào!",description=f"**Đây là các danh mục lệnh của tôi** :)\nBot có {len(self.context.bot.commands)} \n\n"+"\n".join([ f"**{cog.qualified_name.title()}** [ `{len(cog.get_commands())}` ]" for cog in all_cogs]))
-		await self.send(embed=help_embed)
-		embed = HelpEmbed(self.context)
-		nc_cm = []
-		for cog,com in mapping.items():
+
+		for cog in all_cogs:
 			all_cm = []
-			if cog:
-				cog_name = cog.qualified_name
-				cog_commands = cog.get_commands()
-				_cl = []
-				for command in cog_commands:
-					all_cm.append(command)
-					if command.hidden is False:
-						_cl.append(command.name)
-				commands_str ="`{}`".format("`, `".join(_cl))
-				print(commands_str)
-				if cog_commands is None:
-					print("\n")
-				elif cog_commands == []:
-					print("\n")
-				else:
-					embed.add_field(name=cog_name,value=commands_str)
-			for command in com:
-				if command.cog_name is None:
-					if command.hidden is not None:
-						nc_cm.append(command.name)
+			_cl = []
+			cog_name = cog.qualified_name
+			cog_commands = cog.get_commands()
+			for command in cog_commands:
+				all_cm.append(command)
+				if command.hidden is False:
+					_cl.append(command.name)
+			commands_str ="`{}`".format("`, `".join(_cl))
+			if cog_commands is not None and cog_commands != []:
+				embed.add_field(name=cog_name,value=commands_str)
+		for command in cmds:
+			if command.cog_name is None:
+				if command.hidden is not None:
+					nc_cm.append(command.name)
 
 		cm_str = "`{}`".format("`, `".join(nc_cm))
-		embed.add_field(name="Chưa sắp xếp",value=cm_str)
-		len_command = len(self.context.bot.commands)
-		embed.description = f"Bot có {len_command} lệnh\nBạn cần trợ giúp thêm hay phát hiện ra bug? Hãy liên hệ {(await self.context.bot.application_info()).owner}" 
+		embed.add_field(name="Lệnh trợ giúp",value=cm_str)
 		for i in range(len(embed.fields)-2):
 			print(i)
 			if embed.fields[i].value is None or embed.fields[i].value == "``":
