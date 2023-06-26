@@ -51,6 +51,7 @@ class HelpMenu(nextcord.ui.View):
 		for item in self.children:
 			item.disabled = False
 		button.disabled = True
+
 		all_cogs = []
 		for cog,cmds in self.mapping.items():
 			if cog is not None and len(cmds) > 0 and cog.qualified_name.lower() != "nsfw" and cog.qualified_name.lower() != 'owneronly':
@@ -60,7 +61,7 @@ class HelpMenu(nextcord.ui.View):
 		if self.ctx.channel.is_nsfw():
 			all_cogs.append(nsfw_cog)
 
-		embed =  HelpEmbed(ctx=self.ctx,title="Chào!",description=f"**Đây là các danh mục lệnh của tôi** :)\nBot có {len(self.context.bot.commands)} lệnh \n\n" + "\n".join([ f"**{cog.qualified_name.title()}** [ `{len(cog.get_commands())}` ]" for cog in all_cogs]))
+		embed =  HelpEmbed(ctx=self.ctx,title="Chào!",description=f"**Đây là các danh mục lệnh của tôi** :)\nBot có {len(self.ctx.bot.commands)} lệnh \n\n" + "\n".join([ f"**{cog.qualified_name.title()}** [ `{len(cog.get_commands())}` ]" for cog in all_cogs]))
 		embed.set_thumbnail(url=self.ctx.bot.user.display_avatar.url)
 		view = HelpMenu(self.ctx, self.mapping)
 		select = HelpSelect(
@@ -82,10 +83,11 @@ class HelpMenu(nextcord.ui.View):
 		embed = HelpEmbed(ctx=self.ctx,title="Tất cả lệnh:",description=f"Hãy dùng `{self.ctx.clean_prefix}help <tên lệnh>` để biết thêm chi tiết")
 
 		for cog, commands_ in self.mapping.items():
-			if cog is not None and cog.qualified_name.lower() == 'nsfw':
-				value = "Hãy đến kênh NSFW để xem những lệnh này!" if not self.ctx.channel.is_nsfw() else ", ".join([f"`{command.name}`" for command in commands_])
-			else:
-				value = ", ".join([f"`{command.name}`" for command in commands_])
+			if cog is not None and cog.qualified_name == cog.qualified_name.lower():
+				if cog.qualified_name == 'nsfw':
+					value = "Please go to a NSFW channel to view this commands!" if not self.ctx.channel.is_nsfw() else ", ".join([f"`{command.name}`" for command in commands_])
+				else:
+					value = ", ".join([f"`{command.name}`" for command in commands_])
 			embed.add_field(name=f"{cog.qualified_name.title()}",value=value,inline=False)
 
 		await interaction.edit(embed=embed, view=self)
@@ -168,12 +170,10 @@ class TinoyHelp(commands.HelpCommand):
 		help_str = f'''
 		{command.description or command.help or "Không có mô tả"}
 		**Cách dùng:**
-		```
-		{signature}
-		```
+		```{signature}```
 		'''
 		if command.aliases:
-			help_str += '\n**Tên khác:** ' ','.join(['`' + str(alias) + '`' for alias in command.aliases])
+			help_str += ('\n**Tên khác:** ' + ','.join(['`' + str(alias) + '`' for alias in command.aliases]))
 		if command._buckets and (cooldown := command._buckets._cooldown): 
 			help_str += f"\n**Thời gian chờ:** {cooldown.rate} lần mỗi {cooldown.per:.0f} giây"
 		if cog := command.cog:
