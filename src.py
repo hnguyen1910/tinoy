@@ -57,14 +57,14 @@ class HelpMenu(nextcord.ui.View):
 				all_cogs.append(cog)
 			if cog is not None and cog.qualified_name.lower() == 'nsfw':
 				nsfw_cog = cog
-		if self.context.channel.is_nsfw():
+		if self.ctx.channel.is_nsfw():
 			all_cogs.append(nsfw_cog)
 
-		embed =  HelpEmbed(ctx=self.context,title="Chào!",description=f"**Đây là các danh mục lệnh của tôi** :)\nBot có {len(self.context.bot.commands)} lệnh \n\n" + "\n".join([ f"**{cog.qualified_name.title()}** [ `{len(cog.get_commands())}` ]" for cog in all_cogs]))
-		embed.set_thumbnail(url=self.context.bot.user.display_avatar.url)
-		view = HelpMenu(self.context, self.mapping)
+		embed =  HelpEmbed(ctx=self.ctx,title="Chào!",description=f"**Đây là các danh mục lệnh của tôi** :)\nBot có {len(self.context.bot.commands)} lệnh \n\n" + "\n".join([ f"**{cog.qualified_name.title()}** [ `{len(cog.get_commands())}` ]" for cog in all_cogs]))
+		embed.set_thumbnail(url=self.ctx.bot.user.display_avatar.url)
+		view = HelpMenu(self.ctx, self.mapping)
 		select = HelpSelect(
-			self.context,
+			self.ctx,
 			[nextcord.SelectOption(
 				label=cog.qualified_name.title(),
 				value=cog.qualified_name,
@@ -72,7 +72,7 @@ class HelpMenu(nextcord.ui.View):
 			) for cog in all_cogs]
 		)
 		view.add_item(select)
-		await interaction.message.edit(embed=embed, view=self)
+		await interaction.edit(embed=embed, view=self)
 
 	@nextcord.ui.button(label="Tất cả lệnh", emoji="📜", style=nextcord.ButtonStyle.blurple)
 	async def commands_list(self, button: nextcord.ui.Button, interaction: nextcord.Interaction):
