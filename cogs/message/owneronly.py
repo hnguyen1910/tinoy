@@ -3,7 +3,7 @@ import nextcord
 import func
 import os
 from nextcord.ext import commands
-from cogs.event import event
+from cogs.events import event
 from nextcord import Embed,Color,Member
 from typing import Union,Literal
 

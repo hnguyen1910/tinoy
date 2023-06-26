@@ -9,7 +9,7 @@ import aiosqlite
  
 pf = os.getenv('prefix')
 
-class Event(commands.Cog):
+class Events(commands.Cog):
 	def __init__(self,bot:commands.Bot):
 		self.bot = bot
 		
