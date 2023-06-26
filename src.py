@@ -41,46 +41,51 @@ class TinoyHelp(commands.HelpCommand):
 		all_cogs = []
 		
 		for cog,cmds in mapping.items():
-			if cog is not None and len(cmds) > 0 and cog.qualified_name.lower() != "nsfw":
+			if cog is not None and len(cmds) > 0 and cog.qualified_name.lower() != "nsfw" and cog.qualified_name.lower() != 'owneronly':
 				all_cogs.append(cog)
+			if cog.qualified_name.lower() != 'nsfw':
+				nsfw_cog = cog
 		if self.context.channel.is_nsfw():
-			all_cogs.append(self.context.bot.get_cog('nsfw'))
+			all_cogs.append(nsfw_cog)
 
 		embed =  HelpEmbed(ctx=self.context,title="Chào!",description=f"**Đây là các danh mục lệnh của tôi** :)\nBot có {len(self.context.bot.commands)} lệnh \n\n" + "\n".join([ f"**{cog.qualified_name.title()}** [ `{len(cog.get_commands())}` ]" for cog in all_cogs]))
 
-		for cog in all_cogs:
-			all_cm = []
-			_cl = []
-			cog_name = cog.qualified_name
-			cog_commands = cog.get_commands()
-			for command in cog_commands:
-				all_cm.append(command)
-				if command.hidden is False:
-					_cl.append(command.name)
-			commands_str ="`{}`".format("`, `".join(_cl))
-			if cog_commands is not None and cog_commands != []:
-				embed.add_field(name=cog_name,value=commands_str)
-		for command in cmds:
-			if command.cog_name is None:
-				if command.hidden is not None:
-					nc_cm.append(command.name)
+		# for cog in all_cogs:
+		# 	all_cm = []
+		# 	_cl = []
+		# 	cog_name = cog.qualified_name
+		# 	cog_commands = cog.get_commands()
+		# 	for command in cog_commands:
+		# 		all_cm.append(command)
+		# 		if command.hidden is False:
+		# 			_cl.append(command.name)
+		# 	commands_str ="`{}`".format("`, `".join(_cl))
+		# 	if cog_commands is not None and cog_commands != []:
+		# 		embed.add_field(name=cog_name,value=commands_str)
+		# for command in cmds:
+		# 	if command.cog_name is None:
+		# 		if command.hidden is not None:
+		# 			nc_cm.append(command.name)
 
-		cm_str = "`{}`".format("`, `".join(nc_cm))
-		embed.add_field(name="Lệnh trợ giúp",value=cm_str)
-		for i in range(len(embed.fields)-2):
-			print(i)
-			if embed.fields[i].value is None or embed.fields[i].value == "``":
-				embed.remove_field(i)
+		# cm_str = "`{}`".format("`, `".join(nc_cm))
+		# embed.add_field(name="Lệnh trợ giúp",value=cm_str)
+		# for i in range(len(embed.fields)-2):
+		# 	print(i)
+		# 	if embed.fields[i].value is None or embed.fields[i].value == "``":
+		# 		embed.remove_field(i)
 		await self.send(embed=embed)
 				
-	async def send_command_help(self, command:commands.Command):
-		if command.cog_name == "nsfw" and not self.context.channel.is_nsfw():
+	async def send_command_help(self, command):
+		if command.cog_name.lower() == "nsfw" and not self.context.channel.is_nsfw():
 			embed = nextcord.Embed(title='🔞Dừng lại!!!🔞',description='Cái này nhạy cảm lắm,vào kênh NSFW mà xem nhá',color=nextcord.Color.from_rgb(255,0,0))
-			return await self.send(embed=embed)
+			await self.send(embed=embed)
+			return 
+		
 		signature = self.get_command_signature(command) 
 		help_str = f'''
 		{command.description or command.help or "Không có mô tả"}
-		**Cách dùng:**: {signature}
+		**Cách dùng:**: 
+		```{signature}```
 		'''
 		if command.aliases:
 			help_str += ','.join(['`' + str(alias) + '`' for alias in command.aliases])
@@ -88,6 +93,7 @@ class TinoyHelp(commands.HelpCommand):
 			help_str += f"**Thời gian chờ:** {cooldown.rate} lần mỗi {cooldown.per:.0f} giây"
 		if cog := command.cog:
 			help_str += f"**Danh mục:** {cog.qualified_name}"
+		print(help_str)
 		embed = HelpEmbed(title=command.qualified_name.title(), description=help_str)
 		await self.send(embed=embed)
 
