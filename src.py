@@ -12,20 +12,93 @@ pf = os.getenv("prefix",".")
 INVIS_CHAR = '‎'
 INV_LINK = nextcord.utils.oauth_url(client_id=os.getenv('client_id'),scopes=('bot','applications.commands',)) + '&permissions=8'
 
-class HelpEmbed(nextcord.Embed):
+class HelpEmbed(nextcord.Embed): #Can be use for both Context and Interaction
 	def __init__(self,ctx, **kwargs):
 		super().__init__(**kwargs)
 		self.timestamp = datetime.datetime.utcnow()
 		self.color=nextcord.Color.from_rgb(255,0,0)
-		self.set_thumbnail(url=ctx.bot.user.display_avatar.url or ctx.client.user.display_avatar.url)
+		self.set_author(name=ctx.bot.user.display_name or ctx.client.user.display_name,icon_url=ctx.bot.user.display_avatar.url or ctx.client.user.display_avatar.url)
 		self.add_field(name=INVIS_CHAR, value=f"[Mời tôi!]({INV_LINK})", inline=False)
 		self.set_footer(text=f'Yêu cầu bởi {ctx.author.display_name or ctx.user.display_name}',icon_url=ctx.author.display_avatar.url or ctx.user.display_avatar.url)
 		
 
-# class HelpView(nextcord.ui.View):
-# 	def __init__(self):
-# 		super().__init__(timeout=None)
-# 		self.add_item(nextcord.ui.Button(label="Server hỗ trợ(đang xây dựng)",style=nextcord.ButtonStyle.link,url="https://discord.gg/E9Qvadc8wz"))
+
+class HelpSelect(nextcord.ui.Select):
+	def __init__(self, ctx: commands.Context, options):
+		super().__init__(placeholder="Hãy chọn một danh mục", options=options)
+		self.ctx = ctx
+
+	async def callback(self, inter: nextcord.Interaction):
+		self.view.children[0].disabled = False
+		if self.values[0].lower() == "nsfw" and not self.ctx.channel.is_nsfw():
+			embed = nextcord.Embed(title='🔞Dừng lại!!!🔞',description='Cái này nhạy cảm lắm,vào kênh NSFW mà xem nhá',color=nextcord.Color.from_rgb(255,0,0))
+			await inter.send(embed=embed)
+			return 
+		cog = self.ctx.bot.get_cog(self.values[0])
+		cmd_str ="\n".join([f"`{e.name}` - {e.help or e.description}" for e in cog.get_commands()])
+		embed = HelpEmbed(ctx=self.ctx,title=f"Danh mục {self.values[0].title()}",description="**Đây là tất cả các lệnh:**\n\n" +cmd_str )
+		await inter.edit(embed=embed, view=self.view)
+
+
+class HelpMenu(nextcord.ui.View):
+	def __init__(self, ctx: commands.Context, mapping):
+		super().__init__(timeout=None)
+		self.ctx = ctx
+		self.mapping = mapping
+
+	@nextcord.ui.button(label="Trang chủ", emoji="🏠", style=nextcord.ButtonStyle.blurple, disabled=True)
+	async def home(self, button: nextcord.ui.Button, interaction: nextcord.Interaction):
+		for item in self.children:
+			item.disabled = False
+		button.disabled = True
+		all_cogs = []
+		for cog,cmds in self.mapping.items():
+			if cog is not None and len(cmds) > 0 and cog.qualified_name.lower() != "nsfw" and cog.qualified_name.lower() != 'owneronly':
+				all_cogs.append(cog)
+			if cog is not None and cog.qualified_name.lower() == 'nsfw':
+				nsfw_cog = cog
+		if self.context.channel.is_nsfw():
+			all_cogs.append(nsfw_cog)
+
+		embed =  HelpEmbed(ctx=self.context,title="Chào!",description=f"**Đây là các danh mục lệnh của tôi** :)\nBot có {len(self.context.bot.commands)} lệnh \n\n" + "\n".join([ f"**{cog.qualified_name.title()}** [ `{len(cog.get_commands())}` ]" for cog in all_cogs]))
+		embed.set_thumbnail(url=self.context.bot.user.display_avatar.url)
+		view = HelpMenu(self.context, self.mapping)
+		select = HelpSelect(
+			self.context,
+			[nextcord.SelectOption(
+				label=cog.qualified_name.title(),
+				value=cog.qualified_name,
+				description=cog.description
+			) for cog in all_cogs]
+		)
+		view.add_item(select)
+		await interaction.message.edit(embed=embed, view=self)
+
+	@nextcord.ui.button(label="Tất cả lệnh", emoji="📜", style=nextcord.ButtonStyle.blurple)
+	async def commands_list(self, button: nextcord.ui.Button, interaction: nextcord.Interaction):
+		for item in self.children:
+			item.disabled = False
+		button.disabled = True
+		embed = HelpEmbed(ctx=self.ctx,title="Tất cả lệnh:",description=f"Hãy dùng `{self.ctx.clean_prefix}help <tên lệnh>` để biết thêm chi tiết")
+
+		for cog, commands_ in self.mapping.items():
+			if cog is not None and cog.qualified_name.lower() == 'nsfw':
+				value = "Hãy đến kênh NSFW để xem những lệnh này!" if not self.ctx.channel.is_nsfw() else ", ".join([f"`{command.name}`" for command in commands_])
+			else:
+				value = ", ".join([f"`{command.name}`" for command in commands_])
+			embed.add_field(name=f"{cog.qualified_name.title()}",value=value,inline=False)
+
+		await interaction.edit(embed=embed, view=self)
+
+	@nextcord.ui.button(label="Xoá menu", emoji='🛑', style=nextcord.ButtonStyle.danger)
+	async def delete_menu(self, button: nextcord.ui.Button, interaction: nextcord.Interaction):
+		await interaction.message.delete()
+
+	async def interaction_check(self, interaction: nextcord.Interaction):
+		if interaction.user == self.ctx.author:
+			return True
+		await interaction.send("Không phải lệnh của bạn ._.", ephemeral=True)
+
 
 class TinoyHelp(commands.HelpCommand):
 	def __init__(self):
@@ -49,7 +122,17 @@ class TinoyHelp(commands.HelpCommand):
 			all_cogs.append(nsfw_cog)
 
 		embed =  HelpEmbed(ctx=self.context,title="Chào!",description=f"**Đây là các danh mục lệnh của tôi** :)\nBot có {len(self.context.bot.commands)} lệnh \n\n" + "\n".join([ f"**{cog.qualified_name.title()}** [ `{len(cog.get_commands())}` ]" for cog in all_cogs]))
-
+		embed.set_thumbnail(url=self.context.bot.user.display_avatar.url)
+		view = HelpMenu(self.context, mapping)
+		select = HelpSelect(
+			self.context,
+			[nextcord.SelectOption(
+				label=cog.qualified_name.title(),
+				value=cog.qualified_name,
+				description=cog.description
+			) for cog in all_cogs]
+		)
+		view.add_item(select)
 		# for cog in all_cogs:
 		# 	all_cm = []
 		# 	_cl = []
@@ -73,7 +156,7 @@ class TinoyHelp(commands.HelpCommand):
 		# 	print(i)
 		# 	if embed.fields[i].value is None or embed.fields[i].value == "``":
 		# 		embed.remove_field(i)
-		await self.send(embed=embed)
+		await self.send(embed=embed,view=view)
 				
 	async def send_command_help(self, command):
 		if command.cog_name.lower() == "nsfw" and not self.context.channel.is_nsfw():
@@ -84,16 +167,17 @@ class TinoyHelp(commands.HelpCommand):
 		signature = self.get_command_signature(command) 
 		help_str = f'''
 		{command.description or command.help or "Không có mô tả"}
-		**Cách dùng:**: 
-		```{signature}```
+		**Cách dùng:**
+		```
+		{signature}
+		```
 		'''
 		if command.aliases:
-			help_str += ','.join(['`' + str(alias) + '`' for alias in command.aliases])
+			help_str += '\n**Tên khác:** ' ','.join(['`' + str(alias) + '`' for alias in command.aliases])
 		if command._buckets and (cooldown := command._buckets._cooldown): 
-			help_str += f"**Thời gian chờ:** {cooldown.rate} lần mỗi {cooldown.per:.0f} giây"
+			help_str += f"\n**Thời gian chờ:** {cooldown.rate} lần mỗi {cooldown.per:.0f} giây"
 		if cog := command.cog:
-			help_str += f"**Danh mục:** {cog.qualified_name}"
-		print(help_str)
+			help_str += f"\n**Danh mục:** {cog.qualified_name}"
 		embed = HelpEmbed(ctx=self.context,title=command.qualified_name.title(), description=help_str)
 		await self.send(embed=embed)
 
@@ -107,18 +191,25 @@ class TinoyHelp(commands.HelpCommand):
 	# 	await self.send(embed=embed)
 				
 	async def send_group_help(self, group):
-		title = self.get_command_signature(group)
-		await self.send_help_embed(title, group.help, group.commands)
+		prefix = self.context.clean_prefix
+		embed = HelpEmbed(ctx=self.context,title=group.qualified_name.title(),description=group.description)
+		embed.add_field(name="Subcommands:",value="\n".join([f"`{prefix}{cmd.qualified_name}{' ' + cmd.signature if cmd.signature else ''}` - {cmd.help}" for cmd in group.commands]),inline=False)
+		await self.send(embed=embed)
 		
 	async def send_cog_help(self, cog):
 		if cog.qualified_name.lower() == "nsfw" and not self.context.channel.is_nsfw():
 			embed = nextcord.Embed(title='🔞Dừng lại!!!🔞',description='Cái này nhạy cảm lắm,vào kênh NSFW mà xem nhá',color=nextcord.Color.from_rgb(255,0,0))
 		cmd_str ="\n".join([f"`{e.name}` - {e.help or e.description}" for e in cog.get_commands()])
-		embed = HelpEmbed(title=f"Danh mục {cog.qualified_name.title()}",description="**Đây là tất cả các lệnh:**\n\n" +cmd_str )
+		embed = HelpEmbed(ctx=self.context,title=f"Danh mục {cog.qualified_name.title()}",description="**Đây là tất cả các lệnh:**\n\n" +cmd_str )
 		await self.send(embed=embed)
 		
 	async def command_not_found(self,string):
-		await self.send(content=str(f'Không tìm thấy lệnh **{string}** trong danh sách lệnh'))
+		cogs = self.context.bot.cogs
+		for cog_name,cog in cogs.items():
+			if cog_name.lower() == string.lower():
+				await self.send_cog_help(cog)
+				return
+		await self.send(content=str(f'Không tìm thấy lệnh/danh mục **{string}** trong danh sách'))
 		
 	async def subcommand_not_found(self,command, string):
 		if not command.commands:
@@ -133,9 +224,6 @@ class Tinoy(commands.Bot):
 		self.ipc = ipc.Server(self,host="0.0.0.0",port=8081,secret_key="tinoy")
 		self.ipc_client = ipc.Client(secret_key="tinoy")
 		self.help_command = TinoyHelp()
-		if self.is_ws_ratelimited():
-			pass
-			#raise errors.RateLimited()
 
 			
 	@tasks.loop(minutes=10)
@@ -170,8 +258,5 @@ class Tinoy(commands.Bot):
 
 	async def on_ipc_error(self,endpoint,error):
 		print(f"{endpoint} đã xảy ra lỗi: {error}")
-
-	async def on_webserver_run(self):
-		print("Webserver Online!")
 
 
