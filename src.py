@@ -42,7 +42,7 @@ class TinoyHelp(commands.HelpCommand):
 		
 		for cog,cmds in mapping.items():
 			if cog is not None and len(cmds) > 0 and cog.qualified_name.lower() != "nsfw":
-				cog.append(all_cogs)
+				all_cogs.append(cog)
 		if self.context.channel.is_nsfw():
 			all_cogs.append(self.context.bot.get_cog('nsfw'))
 
