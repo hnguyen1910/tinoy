@@ -526,3 +526,6 @@ class Music(commands.Cog):
         if ctx.voice_client:
             if ctx.voice_client.channel != ctx.author.voice.channel:
                 raise commands.CommandError('Bot hiện đang ở trong một kênh voice.')
+
+def setup(bot):
+    bot.add_cog(Music(bot))
