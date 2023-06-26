@@ -43,7 +43,7 @@ class TinoyHelp(commands.HelpCommand):
 		for cog,cmds in mapping.items():
 			if cog is not None and len(cmds) > 0 and cog.qualified_name.lower() != "nsfw" and cog.qualified_name.lower() != 'owneronly':
 				all_cogs.append(cog)
-			if cog.qualified_name.lower() != 'nsfw':
+			if cog is not None and cog.qualified_name.lower() == 'nsfw':
 				nsfw_cog = cog
 		if self.context.channel.is_nsfw():
 			all_cogs.append(nsfw_cog)
@@ -94,17 +94,17 @@ class TinoyHelp(commands.HelpCommand):
 		if cog := command.cog:
 			help_str += f"**Danh mục:** {cog.qualified_name}"
 		print(help_str)
-		embed = HelpEmbed(title=command.qualified_name.title(), description=help_str)
+		embed = HelpEmbed(ctx=self.context,title=command.qualified_name.title(), description=help_str)
 		await self.send(embed=embed)
 
 
 			
-	async def send_help_embed(self, title, description, commands):
-		embed = HelpEmbed(title=title, description=description or "Không có mô tả")
-		if filtered_commands := await self.filter_commands(commands):
-			for command in filtered_commands:
-				embed.add_field(name=self.get_command_signature(command), value=command.description or command.help or "Không có mô tả")
-		await self.send(embed=embed)
+	# async def send_help_embed(self, title, description, commands):
+	# 	embed = HelpEmbed(title=title, description=description or "Không có mô tả")
+	# 	if filtered_commands := await self.filter_commands(commands):
+	# 		for command in filtered_commands:
+	# 			embed.add_field(name=self.get_command_signature(command), value=command.description or command.help or "Không có mô tả")
+	# 	await self.send(embed=embed)
 				
 	async def send_group_help(self, group):
 		title = self.get_command_signature(group)
@@ -113,7 +113,6 @@ class TinoyHelp(commands.HelpCommand):
 	async def send_cog_help(self, cog):
 		if cog.qualified_name.lower() == "nsfw" and not self.context.channel.is_nsfw():
 			embed = nextcord.Embed(title='🔞Dừng lại!!!🔞',description='Cái này nhạy cảm lắm,vào kênh NSFW mà xem nhá',color=nextcord.Color.from_rgb(255,0,0))
-		cog = self.context.bot.get_cog(cog.qualified_name)
 		cmd_str ="\n".join([f"`{e.name}` - {e.help or e.description}" for e in cog.get_commands()])
 		embed = HelpEmbed(title=f"Danh mục {cog.qualified_name.title()}",description="**Đây là tất cả các lệnh:**\n\n" +cmd_str )
 		await self.send(embed=embed)
