@@ -359,8 +359,7 @@ class Voice(commands.Cog):
 		if bot_voice.voice.is_playing():
 			await inter.send("Hình như đang phát thứ gì khác rồi!")
 			return
-		from gtts import gTTS
-		import audioread
+
 		audio = gTTS(text,lang="vi",lang_check=True)
 		audio.save(f"databases/tts/tts-{authorid}.mp3")
 		source = Source.create_source_from_file(inter, f"databases/tts/tts-{authorid}.mp3")

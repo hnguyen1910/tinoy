@@ -32,6 +32,7 @@ for f in os.listdir('databases/'):
         notworking.append(f)
         
 if notworking != []:
+    print("database not working: " + f for f in notworking)
     exit('database not working: '+ f for f in notworking)
         
         
