@@ -63,7 +63,7 @@ class HelpMenu(nextcord.ui.View):
 
 		def e(s):
 			return s.qualified_name
-		all_cogs.sort(e)
+		all_cogs.sort(key=e)
 
 		embed =  HelpEmbed(ctx=self.ctx,title="Chào!",description=f"**Đây là các danh mục lệnh của tôi** :)\nBot có {len(self.ctx.bot.commands)} lệnh \n\n" + "\n".join([ f"**{cog.qualified_name.title()}** [ `{len(cog.get_commands())}` ]" for cog in all_cogs]))
 		embed.set_thumbnail(url=self.ctx.bot.user.display_avatar.url)

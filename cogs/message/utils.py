@@ -546,16 +546,17 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 			return
 		await ctx.send(embed=embed)
 
-	@commands.command(aliases=["aiim"],description="Tạo một ảnh với API của craiyon.com")
-	async def aiimage(self,ctx,*,text):
-		ETA = int(time.time() + 60)
-		msg = await ctx.send(f"Lấy một cốc một ly coffee đi,việc tạo ảnh có thể mất 1 thời gian... ETA: <t:{ETA}:R>")
-		async with ClientSession() as cs:
-			async with cs.post("https://backend.craiyon.com/generate",json={"prompt":text}) as r:
-				j = await r.json()
-				images = j["images"]
-				image = BytesIO(base64.decodebytes(images[0].encode("utf-8")))
-				await msg.edit(content=str("Ảnh đã được tạo bời api của **craiyon.com**"),file=nextcord.File(image,"ai-image.png"),view=AiImageView(msg,images,ctx.author.id))
+	# @commands.command(aliases=["aiim"],description="Tạo một ảnh với API của craiyon.com")
+	# async def aiimage(self,ctx,*,text):
+	# 	ETA = int(time.time() + 60)
+	# 	msg = await ctx.send(f"Lấy một cốc một ly coffee đi,việc tạo ảnh có thể mất 1 thời gian... ETA: <t:{ETA}:R>")
+	# 	base = 'https://stablehorde.net/api/v2/generate'
+	# 	async with ClientSession() as cs:
+	# 		async with cs.post(base+ '/async',json={"prompt":text}) as r:
+	# 			j = await r.json()
+	# 			images = j["images"]
+	# 			image = BytesIO(base64.decodebytes(images[0].encode("utf-8")))
+	# 			await msg.edit(content=str("Ảnh đã được tạo bời api của **craiyon.com**"),file=nextcord.File(image,"ai-image.png"),view=AiImageView(msg,images,ctx.author.id))
 
 	@commands.command(aliases=["wt","tt","thoitiet"],description="Trong quá trình hoàn thiện...")
 	async def weather(self,ctx,*,city):

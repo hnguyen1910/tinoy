@@ -9,7 +9,7 @@ class NSFW(commands.Cog,description="Bạn phải trên 18+ mới được xem c
 	@commands.is_nsfw()
 	async def nsfw(self,ctx):
 		import aiohttp
-		url = "https://neko-love.xyz/api/v1/nekolewd"
+		url = "https://api.waifu.pics/nsfw/neko"
 		async with aiohttp.ClientSession() as cs:
 			async with cs.get(url) as r:
 				j = await r.json()
