@@ -75,24 +75,24 @@ class HelpMenu(nextcord.ui.View):
 		view.add_item(select)
 		await interaction.edit(embed=embed, view=self)
 
-	@nextcord.ui.button(label="Tất cả lệnh", emoji="📜", style=nextcord.ButtonStyle.blurple)
-	async def commands_list(self, button: nextcord.ui.Button, interaction: nextcord.Interaction):
-		for item in self.children:
-			item.disabled = False
-		button.disabled = True
-		embed = HelpEmbed(ctx=self.ctx,title="Tất cả lệnh:",description=f"Hãy dùng `{self.ctx.clean_prefix}help <tên lệnh>` để biết thêm chi tiết")
+	# @nextcord.ui.button(label="Tất cả lệnh", emoji="📜", style=nextcord.ButtonStyle.blurple)
+	# async def commands_list(self, button: nextcord.ui.Button, interaction: nextcord.Interaction):
+	# 	for item in self.children:
+	# 		item.disabled = False
+	# 	button.disabled = True
+	# 	embed = HelpEmbed(ctx=self.ctx,title="Tất cả lệnh:",description=f"Hãy dùng `{self.ctx.clean_prefix}help <tên lệnh>` để biết thêm chi tiết")
 
-		for cog,cmds in self.mapping.items():
-			if cog is not None and len(cmds) > 0 and cog.qualified_name.lower() != "nsfw" and cog.qualified_name.lower() != 'owneronly':
-				value = ", ".join([f"`{command.name}`" for command in cmds])
-			if cog is not None and cog.qualified_name.lower() == 'nsfw':
-				nsfw_cog = cog
-			if self.ctx.channel.is_nsfw():
-				value = "Please go to a NSFW channel to view this commands!" if not self.ctx.channel.is_nsfw() else ", ".join([f"`{command.name}`" for command in nsfw_cog.get_commands()])
+	# 	for cog,cmds in self.mapping.items():
+	# 		if cog is not None and len(cmds) > 0 and cog.qualified_name.lower() != "nsfw" and cog.qualified_name.lower() != 'owneronly':
+	# 			value = ", ".join([f"`{command.name}`" for command in cmds])
+	# 		elif cog is not None and cog.qualified_name.lower() == 'nsfw':
+	# 			nsfw_cog = cog
+	# 		elif self.ctx.channel.is_nsfw():
+	# 			value = "Please go to a NSFW channel to view this commands!" if not self.ctx.channel.is_nsfw() else ", ".join([f"`{command.name}`" for command in nsfw_cog.get_commands()])
 					
-			embed.add_field(name=f"{cog.qualified_name.title()}",value=value,inline=False)
+	# 		embed.add_field(name=f"{cog.qualified_name.title()}",value=value,inline=False)
 
-		await interaction.edit(embed=embed, view=self)
+	# 	await interaction.edit(embed=embed, view=self)
 
 	@nextcord.ui.button(label="Xoá menu", emoji='🛑', style=nextcord.ButtonStyle.danger)
 	async def delete_menu(self, button: nextcord.ui.Button, interaction: nextcord.Interaction):
