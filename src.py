@@ -36,7 +36,7 @@ class TinoyHelp(commands.HelpCommand):
 		
 	async def send_bot_help(self, mapping):
 
-		embed =  HelpEmbed(ctx=self.context,title="Chào!",description=f"**Đây là các danh mục lệnh của tôi** :)\nBot có {len(self.context.bot.commands)} lệnh \n\n"+"\n".join([ f"**{cog.qualified_name.title()}** [ `{len(cog.get_commands())}` ]" for cog in all_cogs]))
+		
 		nc_cm = []
 		all_cogs = []
 		
@@ -45,6 +45,8 @@ class TinoyHelp(commands.HelpCommand):
 				cog.append(all_cogs)
 		if self.context.channel.is_nsfw():
 			all_cogs.append(self.context.bot.get_cog('nsfw'))
+
+		embed =  HelpEmbed(ctx=self.context,title="Chào!",description=f"**Đây là các danh mục lệnh của tôi** :)\nBot có {len(self.context.bot.commands)} lệnh \n\n" + "\n".join([ f"**{cog.qualified_name.title()}** [ `{len(cog.get_commands())}` ]" for cog in all_cogs]))
 
 		for cog in all_cogs:
 			all_cm = []
