@@ -82,12 +82,14 @@ class HelpMenu(nextcord.ui.View):
 		button.disabled = True
 		embed = HelpEmbed(ctx=self.ctx,title="Tất cả lệnh:",description=f"Hãy dùng `{self.ctx.clean_prefix}help <tên lệnh>` để biết thêm chi tiết")
 
-		for cog, commands_ in self.mapping.items():
-			if cog is not None and cog.qualified_name == cog.qualified_name.lower():
-				if cog.qualified_name == 'nsfw':
-					value = "Please go to a NSFW channel to view this commands!" if not self.ctx.channel.is_nsfw() else ", ".join([f"`{command.name}`" for command in commands_])
-				else:
-					value = ", ".join([f"`{command.name}`" for command in commands_])
+		for cog,cmds in self.mapping.items():
+			if cog is not None and len(cmds) > 0 and cog.qualified_name.lower() != "nsfw" and cog.qualified_name.lower() != 'owneronly':
+				value = ", ".join([f"`{command.name}`" for command in cmds])
+			if cog is not None and cog.qualified_name.lower() == 'nsfw':
+				nsfw_cog = cog
+			if self.ctx.channel.is_nsfw():
+				value = "Please go to a NSFW channel to view this commands!" if not self.ctx.channel.is_nsfw() else ", ".join([f"`{command.name}`" for command in nsfw_cog.get_commands()])
+					
 			embed.add_field(name=f"{cog.qualified_name.title()}",value=value,inline=False)
 
 		await interaction.edit(embed=embed, view=self)
@@ -112,7 +114,7 @@ class TinoyHelp(commands.HelpCommand):
 	async def send_bot_help(self, mapping):
 
 		
-		nc_cm = []
+		
 		all_cogs = []
 		
 		for cog,cmds in mapping.items():
@@ -135,6 +137,7 @@ class TinoyHelp(commands.HelpCommand):
 			) for cog in all_cogs]
 		)
 		view.add_item(select)
+		# nc_cm = []
 		# for cog in all_cogs:
 		# 	all_cm = []
 		# 	_cl = []
