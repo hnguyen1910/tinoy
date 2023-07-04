@@ -484,11 +484,12 @@ class Music(commands.Cog):
         async with ctx.typing():
             if audio is None:
                 a_list = []
-            for file in os.listdir("audio/"):
-                file= str(file)
-                a_list.append(file[:-4])
+                for file in os.listdir("audio/"):
+                    file= str(file)
+                    a_list.append(file[:-4])
                 await ctx.send("Các file audio hiện có: `{}`".format("`,`".join(a_list)))
                 return
+            
             for file in os.listdir("audio/"):
                 if file[:-4] == audio:
                     source = FileSource.create_source_from_file(ctx,f"audio/{file}")
@@ -519,6 +520,8 @@ class Music(commands.Cog):
 
     @_join.before_invoke
     @_play.before_invoke
+    @tts.before_invoke
+    @_playa.before_invoke
     async def ensure_voice_state(self, ctx: commands.Context):
         if not ctx.author.voice or not ctx.author.voice.channel:
             raise commands.CommandError('Bạn chưa kết nối vào kênh voice nào cả.')
@@ -526,6 +529,9 @@ class Music(commands.Cog):
         if ctx.voice_client:
             if ctx.voice_client.channel != ctx.author.voice.channel:
                 raise commands.CommandError('Bot hiện đang ở trong một kênh voice.')
+            
+
+
 
 def setup(bot):
     bot.add_cog(Music(bot))

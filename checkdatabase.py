@@ -22,6 +22,7 @@
 
 # asyncio.run(loaddatabase())
 import os
+import sys
 from os.path import isdir
 
 notworking = []
@@ -32,7 +33,7 @@ for f in os.listdir('databases/'):
         notworking.append(f)
         
 if notworking != []:
-    print("database not working: " + f for f in notworking)
+    print(("database not working: " + f for f in notworking),file=sys.stdout)
     exit('database not working: '+ f for f in notworking)
         
         

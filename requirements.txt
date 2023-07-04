@@ -24,7 +24,7 @@ quart
 h11
 httpcore
 unidecode
-Quart-Nextcord
+git+https://github.com/hnguyen1910/quart-nextcord@master
 httpx
 hypercorn
 git+https://github.com/hnguyen1910/py-googletrans@main
