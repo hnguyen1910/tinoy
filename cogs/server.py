@@ -72,10 +72,10 @@ async def redirect_unauthorized(e):
 @app.route("/callback/")
 async def callback():
 	await discord.callback()
-	try:
-		return redirect(session.get("url"))
-	except:
-		return redirect(url_for("check"))
+	if session.get('url') is not None:
+		return redirect(session.get('url'))
+	else:
+		return redirect(url_for('check'))
 
 @app.route("/check/")
 @requires_authorization
@@ -97,6 +97,7 @@ async def invite():
 
 @app.errorhandler(404)
 async def _404_handler(e):
+	
 	return redirect(url_for("error_404"))
 
 @app.route("/404/")
@@ -135,7 +136,6 @@ async def manage_guild(guild_id):
 		# return redirect(url)
 
 		return await discord.create_session(scope=['identify','email','guilds','bot','applications.commands'],permissions=8,guild_id=guild_id,disable_guild_select='true')
-	print(guild)
 	return await render_template("server.html",guild=guild,user=user)
 
 @app.errorhandler(400)
