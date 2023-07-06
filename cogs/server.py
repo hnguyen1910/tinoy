@@ -3,7 +3,7 @@ import os
 import dotenv
 import nextcord
 from nextcord.ext import ipc
-from quart import redirect,url_for,render_template,request,Quart,flash,session
+from quart import redirect,url_for,render_template,request,Quart,flash,session,send_from_directory
 import aiosqlite
 from func import create_new_account,get_balance,update_balance
 
@@ -150,6 +150,12 @@ async def _500(e):
 	<h1>500 Internal Server Error </h1>
 	<br><p>There's something wrong with server<p>
 	""",500
+
+def create_res(i):
+	return send_from_directory('/templates/icon/',str(i))
+
+for i in os.listdir('/templates/icon/'):
+	app.add_url_rule(rule=f'/{str(i)}',view_func=create_res(i))
 
 def setup(bot):
 	import asyncio

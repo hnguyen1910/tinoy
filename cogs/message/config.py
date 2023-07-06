@@ -39,7 +39,7 @@ class Config(commands.Cog,description="Các lệnh dùng để chỉnh sửa (VD
 
 		
 	@commands.command(aliases=['sp'])
-	@commands.has_permissions(kick_members=True)
+	@commands.has_permissions(administrator=True)
 	async def setprefix(self,ctx, *, newprefix):
 		async with aiosqlite.connect("databases/prefixes.sqlite") as db:
 			async with db.cursor() as cursor:
@@ -52,6 +52,8 @@ class Config(commands.Cog,description="Các lệnh dùng để chỉnh sửa (VD
 					await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES (?,?)",(newprefix,ctx.guild.id,))
 					await ctx.send('{} là prefix mới của server!'.format(newprefix))
 			await db.commit()
+
+	
 
 def setup(bot):
 	bot.add_cog(Config(bot))

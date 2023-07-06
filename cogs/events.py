@@ -76,6 +76,9 @@ class Events(commands.Cog):
 			await ctx.send(f"Bạn đã nhập thiếu **{miss}** rồi kìa")
 		elif isinstance(error,commands.DisabledCommand):
 			await ctx.send('Lệnh này đã bị tắt')
+		elif isinstance(error,commands.MissingPermissions):
+			roles = ','.join([e for e in error.missing_permissions])
+			await ctx.send(f'Bạn đang thiếu quyền {roles}')
 		else:
 			print(error)
 			raise error
