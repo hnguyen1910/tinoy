@@ -90,7 +90,7 @@ import logging
 import sys
 
 root = logging.getLogger()
-root.setLevel(logging.INFO)
+root.setLevel(logging.DEBUG)
 logging.getLogger("nextcord").setLevel(logging.WARNING)
 logging.getLogger('aiohttp.access').setLevel(logging.WARNING)
 handler = logging.StreamHandler(sys.stdout)
