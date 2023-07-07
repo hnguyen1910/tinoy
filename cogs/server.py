@@ -14,7 +14,7 @@ from quart_nextcord import DiscordOAuth2Session,Unauthorized,requires_authorizat
 dotenv.load_dotenv()
 
 
-app = Quart(__name__,template_folder="/bot/templates")
+app = Quart(__name__,template_folder="/bot/templates",static_folder='/bot/static',static_url_path='/')
 app.secret_key = b"tinoy"
 os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "true"
 
@@ -151,15 +151,7 @@ async def _500(e):
 	<br><p>There's something wrong with server<p>
 	""",500
 
-from functools import partial
-
-async def create_res(i):
-	return await send_from_directory('/bot/templates/icon/',str(i))
-
-
-for i in os.listdir('/bot/templates/icon/'):
-	res2 = partial(create_res,i)
-	app.add_url_rule(rule=f'/{str(i)}',view_func=res2)
+app.register_blueprint()
 
 def setup(bot):
 	import asyncio
