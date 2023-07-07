@@ -156,8 +156,10 @@ from functools import partial
 async def create_res(i):
 	return await send_from_directory('/bot/templates/icon/',str(i))
 
+
 for i in os.listdir('/bot/templates/icon/'):
-	app.add_url_rule(rule=f'/{str(i)}',view_func=(partial(create_res,i)))
+	res2 = partial(create_res,i)
+	app.add_url_rule(rule=f'/{str(i)}',view_func=res2)
 
 def setup(bot):
 	import asyncio
