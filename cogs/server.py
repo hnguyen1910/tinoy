@@ -151,11 +151,13 @@ async def _500(e):
 	<br><p>There's something wrong with server<p>
 	""",500
 
-def create_res(i):
-	return send_from_directory('/templates/icon/',str(i))
+from functools import partial
+
+async def create_res(i):
+	return await send_from_directory('/templates/icon/',str(i))
 
 for i in os.listdir('/templates/icon/'):
-	app.add_url_rule(rule=f'/{str(i)}',view_func=create_res(i))
+	app.add_url_rule(rule=f'/{str(i)}',view_func=(partial(create_res,i)))
 
 def setup(bot):
 	import asyncio
