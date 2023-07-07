@@ -154,9 +154,9 @@ async def _500(e):
 from functools import partial
 
 async def create_res(i):
-	return await send_from_directory('/templates/icon/',str(i))
+	return await send_from_directory('/bot/templates/icon/',str(i))
 
-for i in os.listdir('/templates/icon/'):
+for i in os.listdir('/bot/templates/icon/'):
 	app.add_url_rule(rule=f'/{str(i)}',view_func=(partial(create_res,i)))
 
 def setup(bot):
