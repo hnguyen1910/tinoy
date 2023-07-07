@@ -37,8 +37,8 @@ async def home():
 		logged = True
 		mem = await discord.fetch_user()
 		money = await get_balance(mem.id)
-		return await render_template("dashboard.html",logged=logged,balance=money,user=mem.name,total_users=tu,total_guilds=tg)
-	return await render_template("dashboard.html",logged=logged,total_users=tu,total_guilds=tg)
+		return await render_template("home.html",logged=logged,balance=money,user=mem.name,total_users=tu,total_guilds=tg)
+	return await render_template("home.html",logged=logged,total_users=tu,total_guilds=tg)
 
 @app.route("/manage/")
 @requires_authorization
