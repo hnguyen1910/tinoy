@@ -16,7 +16,7 @@ dotenv.load_dotenv()
 
 app = Quart(__name__,template_folder="/bot/templates",static_folder='/bot/static',static_url_path='/')
 app.secret_key = b"tinoy"
-# os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "true"
+os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "true"
 
 app.config["DISCORD_CLIENT_ID"] = os.getenv("client_id")
 app.config["DISCORD_CLIENT_SECRET"] = os.getenv("client_secret")
