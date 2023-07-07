@@ -14,7 +14,7 @@ from quart_nextcord import DiscordOAuth2Session,Unauthorized,requires_authorizat
 dotenv.load_dotenv()
 
 
-app = Quart(__name__,template_folder="/bot/templates",static_folder='/bot/static',static_url_path='/')
+app = Quart(__name__,template_folder="/bot/templates",static_folder='/bot/static',static_url_path='/static')
 app.secret_key = b"tinoy"
 os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "true"
 
