@@ -151,7 +151,6 @@ async def _500(e):
 	<br><p>There's something wrong with server<p>
 	""",500
 
-app.register_blueprint()
 
 def setup(bot):
 	import asyncio
