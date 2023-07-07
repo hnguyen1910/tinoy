@@ -152,9 +152,9 @@ async def _500(e):
 	""",500
 
 def create_res(i):
-	return send_from_directory('/templates/icon/',str(i))
+	return send_from_directory('/bot/templates/icon/',str(i))
 
-for i in os.listdir('/templates/icon/'):
+for i in os.listdir('/bot/templates/icon/'):
 	app.add_url_rule(rule=f'/{str(i)}',view_func=create_res(i))
 
 def setup(bot):
