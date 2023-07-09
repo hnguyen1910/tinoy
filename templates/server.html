@@ -27,7 +27,11 @@
 		<div class="block">
 			<h1>Chào mừng {{user}} đến với trang quản lý của server <strong>{{guild.name}}</strong></h1>
 			<h4><strong>{{message}}</strong></h4>
-			<p>Prefix hiện tại của server là <strong>{{guild.prefix}}</strong></p>
+			{% if guild.newprefix %}
+			<p>Prefix hiện tại của server là <strong>{{guild.newprefix}}</strong></p>
+			{% else %}
+			<p>Prefix hiện tại của server là <strong>{{guild.newprefix}}</strong></p>
+			{% endif %}
 		</div>
 		<div class="box">
 		<div class="block">

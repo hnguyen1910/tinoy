@@ -130,6 +130,7 @@ async def manage_guild(guild_id):
 					else:
 						await cs.execute("INSERT INTO prefixes (prefix,guild) VALUES (?,?)",(newprefix,guild_id,))
 				await db.commit()
+			guild.newprefix = newprefix
 			return await render_template("server.html",guild=guild,user=user,message="Đã cập nhật prefix thành {}".format(newprefix))
 			
 	if guild is None:
