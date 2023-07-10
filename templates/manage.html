@@ -34,17 +34,26 @@
 <body>
 	<div class="container">
 		<div class="block">
-	<h1>Chào mừng {{user}} đến với trang chỉ huy!</h1>
-	<h2>ID của bạn là: {{user.id}}</h2>
+			<a href="{{ url_for('home') }}">
+				<button class="button is-small is-responsive">
+					<span class="icon">
+						<i class="fas fa-arrow-left"></i>
+					</span>
+					<span>Trang chủ</span>
+				  </button>
+			</a>
+		</div>
+		<div class="block">
+	<h1 class="title is-spaced">Chào mừng {{user}} đến với trang chỉ huy!</h1>
 </div>
 </div>
 <div>
 	<div class="container">
-	<h2>Hãy chọn một server để quản lý!</h2>
+	<h2 class="subtitle is-spaced">Hãy chọn một server để quản lý!</h2>
 	<section>
-		<div class="columns">
+		<div class="columns is-desktop is-mobile is-multiline">
 		{% for guild in guilds %}
-		<div class="column">
+		<div class="column is-one-quarter">
 		<div class="block">
 		<div>
 			<a href="/manage/{{guild.id}}">

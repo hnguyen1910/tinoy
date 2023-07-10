@@ -14,6 +14,17 @@
 <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
 <meta name="msapplication-TileColor" content="#da532c">
 <meta name="theme-color" content="#ffffff">
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  (document.querySelectorAll('.notification .delete') || []).forEach(($delete) => {
+    const $notification = $delete.parentNode;
+
+    $delete.addEventListener('click', () => {
+      $notification.parentNode.removeChild($notification);
+    });
+  });
+});
+</script>
 </head>
 <!-------------------------EASTER EGG :)-------------------------------->
 <!--  __  __ _   _ _   _____ ___ ____  _____ ____  ____   ___  ____  _____   ____ ___ ____   ____ ___  ____  ____    ____   ___ _____ -->
@@ -23,10 +34,27 @@
 <!-- |_|  |_|\___/|_____|_| |___|_|   |_____|_| \_\_|    \___/|____/|_____| |____/___|____/ \____\___/|_| \_\____/  |____/ \___/ |_|  -->
 <!-------------------------EASTER EGG :)-------------------------------->           
 <body>
+
 	<div class="container">
+		{& if message %}
+		<div class="notification">
+			<button class="delete"></button>
+			{{message}}
+		  </div>
+		{% endif %}
 		<div class="block">
-			<h1>Chào mừng {{user}} đến với trang quản lý của server <strong>{{guild.name}}</strong></h1>
-			<h4><strong>{{message}}</strong></h4>
+			<a href="{{ url_for('manage') }}">
+				<button class="button is-small is-responsive">
+					<span class="icon">
+						<i class="fas fa-arrow-left"></i>
+					</span>
+					<span>Quay lại</span>
+				  </button>
+			</a>
+		</div>
+		<div class="block">
+			<h1 class="title is-spaced">Chào mừng {{user}} đến với trang quản lý của server <strong>{{guild.name}}</strong></h1>
+
 			{% if guild.newprefix %}
 			<p>Prefix hiện tại của server là <strong>{{guild.newprefix}}</strong></p>
 			{% else %}
