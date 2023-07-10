@@ -51,7 +51,6 @@ async def manage():
 		if guild.permissions.manage_guild or guild.permissions.administrator:
 			guild.classcolor = "greenborder" if guild.id in guildids else "redborder"
 			guild.icon = guild.icon_url if guild.icon_url is not None else "https://ik.imagekit.io/tcdn/cdn/noimagesv"
-			guild.displayname = guild.name if len(guild.name) > 25 else guild.name[0:25] + '...'
 			guilds.append(guild)
 
 	guilds.sort(key=lambda x:x.classcolor == "redborder")
