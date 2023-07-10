@@ -53,7 +53,7 @@
 	<section>
 		<div class="columns is-desktop is-mobile is-multiline">
 		{% for guild in guilds %}
-		<div class="column is-one-quarter">
+		<div class="column is-one-fifths">
 		<div class="block">
 		<div>
 			<a href="/manage/{{guild.id}}">
@@ -63,7 +63,7 @@
 			</a>
 		</div>
 		<a href="/manage/{{guild.id}}">
-		{{guild.name}}
+		{{guild.name[0:25] + '...'}}
 		</a>
 		</div>
 		</div>
