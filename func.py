@@ -314,10 +314,10 @@ class TransModal(nextcord.ui.Modal):
 		lang = str(self.lang.value)
 		if lang == "help":
 			str_of_lang = ""
-			for i in range(len(googletrans.LANGUAGES)+1):
+			for i in range(len(googletrans.LANGUAGES)):
 				dict_lang = googletrans.LANGUAGES
-				code = list(dict_lang.keys())[i - 1]
-				lang = list(dict_lang.values())[i - 1]
+				code = list(dict_lang.keys())[i]
+				lang = list(dict_lang.values())[i]
 				str_of_lang += f"{code}: {lang}\n"
 			em = nextcord.Embed(title="Các ngôn ngữ hiện đang hỗ trợ",description=str_of_lang)
 			await inter.send(embed=em,ephemeral=True)
@@ -330,7 +330,8 @@ class TransModal(nextcord.ui.Modal):
 			return
 		transem = nextcord.Embed(description=k.text,color=nextcord.Color.blue(),timestamp=datetime.datetime.utcnow())
 		transem.set_author(name=f'{inter.user.name} đã dùng lệnh dịch!',icon_url=inter.user.avatar.url)
-		transem.set_footer(text=f'Được dịch từ *{self.mes.content}*')
+		oritext = self.mes.content if len(self.mes.content) < 20 else self.mes.content[0:17] + '...'
+		transem.set_footer(text=f'Được dịch từ *{oritext}*')
 		await inter.send(embed=transem,ephemeral=True)
 
 class kqkbb:

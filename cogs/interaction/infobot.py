@@ -1,5 +1,6 @@
 import nextcord
 import os
+import sys #DEBUG
 import datetime
 from nextcord.ext import commands
 from nextcord.abc import GuildChannel
@@ -21,6 +22,8 @@ class SInfoBot(commands.Cog):
             for cog_name,cog in self.bot.cogs:
                 cmds=cog.get_commands()
                 mapping[cog] = cmds
+            print(self.bot.cogs,file=sys.stdout) #DEBUG
+            print(mapping,file=sys.stdout) #DEBUG
 
             for cog,cmds in mapping:
                 if cog is not None and len(cmds) > 0 and cog.qualified_name.lower() != "nsfw" and cog.qualified_name.lower() != 'owneronly':
@@ -53,7 +56,7 @@ class SInfoBot(commands.Cog):
             await inter.send(embed=embed,view=view)
         except Exception as e:
             print(e)
-            await inter.send(e.__traceback__.__str__())
+            await inter.send(str(e+ e.args))
 
     @slash_command(name="ping",description="Pong!Show ping của bot")
     async def ping(self,interaction:Interaction):
