@@ -53,7 +53,7 @@ class SInfoBot(commands.Cog):
             await inter.send(embed=embed,view=view)
         except Exception as e:
             print(e)
-            await inter.send(e)
+            await inter.send(e.__traceback__.__str__())
 
     @slash_command(name="ping",description="Pong!Show ping của bot")
     async def ping(self,interaction:Interaction):

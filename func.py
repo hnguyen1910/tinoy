@@ -307,7 +307,7 @@ class TransModal(nextcord.ui.Modal):
 	def __init__(self,mes:nextcord.Message):
 		self.mes = mes
 		super().__init__(title="Translator 1.o",timeout=60*5)
-		self.lang = nextcord.ui.TextInput(label="Translate to/Dịch tới\n(nhập 'help' để xem langlist)",placeholder="vi",default_value="vi")
+		self.lang = nextcord.ui.TextInput(label="Dịch tới\n(nhập 'help' để xem ds ngôn ngữ)",placeholder="vi",default_value="vi")
 		self.add_item(self.lang)
 
 	async def callback(self,inter:nextcord.Interaction):

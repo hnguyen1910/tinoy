@@ -20,6 +20,7 @@ from io import BytesIO
 from aiohttp import ClientSession
 from PIL import Image
 from unidecode import unidecode
+from typing import Literal
 
 
 pf = os.getenv("prefix")
