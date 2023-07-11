@@ -15,7 +15,9 @@ class ContextMenu(commands.Cog):
 		try: await inter.response.send_modal(TransModal(message))
 		except HTTPException as e:
 			try: await inter.response.send_modal(TransModal(message))
-			except: raise e
+			except: 
+				await inter.send(e)
+				print(e)
 
 
 def setup(bot):
