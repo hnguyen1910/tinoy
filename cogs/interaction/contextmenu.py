@@ -1,7 +1,7 @@
 import nextcord
 import os
 from func import TransModal
-from nextcord import message_command,Interaction,Message
+from nextcord import message_command,Interaction,Message,HTTPException
 from nextcord.ext import commands
 
 for_test = ([int(guild_id) for guild_id in os.getenv("test_ids").split(",")] if os.getenv("test_ids",None) else nextcord.utils.MISSING)
@@ -10,9 +10,12 @@ class ContextMenu(commands.Cog):
 	def __init__(self,bot):
 		self.bot = bot
 
-	@message_command(name='Translate this')
+	@message_command(name='Dịch tin nhắn này')
 	async def translate(self,inter:Interaction,message:Message):
-		await inter.response.send_modal(TransModal(message))
+		try: await inter.response.send_modal(TransModal(message))
+		except HTTPException as e:
+			try: await inter.response.send_modal(TransModal(message))
+			except: raise e
 
 
 def setup(bot):

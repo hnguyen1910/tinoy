@@ -14,7 +14,7 @@ class SInfoBot(commands.Cog):
         self.bot = bot
     
     @slash_command(description="lệnh trợ giúp")
-    async def help(self,inter:Interaction,visible:bool=SlashOption(name='visible',description="will this command be visible for everyone",default=False)):
+    async def help(self,inter:Interaction):
         all_cogs = []
         mapping = dict()
         for cog_name,cog in self.bot.cogs:

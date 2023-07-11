@@ -314,7 +314,7 @@ class TransModal(nextcord.ui.Modal):
 		lang = str(self.lang.value)
 		if lang == "help":
 			str_of_lang = ""
-			for i in range(len(googletrans.LANGUAGES) + 1):
+			for i in range(len(googletrans.LANGUAGES)+1):
 				dict_lang = googletrans.LANGUAGES
 				code = list(dict_lang.keys())[i - 1]
 				lang = list(dict_lang.values())[i - 1]
