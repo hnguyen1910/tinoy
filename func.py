@@ -302,7 +302,7 @@ class ModalTest(nextcord.ui.Modal):
 
 import googletrans
 import datetime
-import sys
+
 
 class TransModal(nextcord.ui.Modal):
 	def __init__(self,mes:nextcord.Message):
@@ -337,7 +337,7 @@ class TransModal(nextcord.ui.Modal):
 				transem.set_footer(text=f'Được dịch từ *{oritext}*')
 				await inter.send(embed=transem,ephemeral=True)
 			except Exception as e:
-				print(e,file=sys.stdout)
+				print(e)
 				await inter.send(e,ephemeral=True)
 
 class kqkbb:
