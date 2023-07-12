@@ -322,17 +322,20 @@ class TransModal(nextcord.ui.Modal):
 			em = nextcord.Embed(title="Các ngôn ngữ hiện đang hỗ trợ",description=str_of_lang)
 			await inter.send(embed=em,ephemeral=True)
 			return
-		trans = googletrans.Translator(raise_exception=True)
 		try:
-			k = trans.translate(text=str(self.mes.content),dest=lang)
+			trans = googletrans.Translator(raise_exception=True)
+			try:
+				k = trans.translate(text=str(self.mes.content),dest=lang)
+			except Exception as e:
+				await inter.send(content='Bạn đã nhập sai ngôn ngữ! Để xem ngôn ngữ hỗ trợ,dùng lệnh {}langlist | {}'.format(os.getenv("prefix"),e),ephemeral=True)
+				return
+			transem = nextcord.Embed(description=k.text,color=nextcord.Color.blue(),timestamp=datetime.datetime.utcnow())
+			transem.set_author(name=f'{inter.user.name} đã dùng lệnh dịch!',icon_url=inter.user.avatar.url)
+			oritext = self.mes.content if len(self.mes.content) < 20 else self.mes.content[0:17] + '...'
+			transem.set_footer(text=f'Được dịch từ *{oritext}*')
+			await inter.send(embed=transem,ephemeral=True)
 		except Exception as e:
-			await inter.send(content='Bạn đã nhập sai ngôn ngữ! Để xem ngôn ngữ hỗ trợ,dùng lệnh {}langlist | {}'.format(os.getenv("prefix"),e),ephemeral=True)
-			return
-		transem = nextcord.Embed(description=k.text,color=nextcord.Color.blue(),timestamp=datetime.datetime.utcnow())
-		transem.set_author(name=f'{inter.user.name} đã dùng lệnh dịch!',icon_url=inter.user.avatar.url)
-		oritext = self.mes.content if len(self.mes.content) < 20 else self.mes.content[0:17] + '...'
-		transem.set_footer(text=f'Được dịch từ *{oritext}*')
-		await inter.send(embed=transem,ephemeral=True)
+			await inter.send(e,ephemeral=True)
 
 class kqkbb:
 	win = 1
