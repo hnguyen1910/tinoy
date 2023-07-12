@@ -24,7 +24,7 @@ class SInfoBot(commands.Cog):
         print(self.bot.cogs,file=sys.stdout) #DEBUG
         print(mapping,file=sys.stdout) #DEBUG
 
-        for cog,cmds in mapping:
+        for cog,cmds in mapping.items():
             if cog is not None and len(cmds) > 0 and cog.qualified_name.lower() != "nsfw" and cog.qualified_name.lower() != 'owneronly':
                 all_cogs.append(cog)
             if cog is not None and cog.qualified_name.lower() == 'nsfw':
