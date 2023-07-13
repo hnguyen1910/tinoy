@@ -11,13 +11,13 @@ class STest(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
     
-    @slash_command(description="Lặp lại bất cứ thứ gì mà bạn nói :v")
+    @slash_command(description="Lặp lại bất cứ thứ gì mà bạn nói :v",guild_ids=for_test)
     async def repeat(self,interaction:Interaction,message):
         await interaction.response.send_message(message)
         
 
         
-    @slash_command(name="whatttttt",description="UwU lệnh gì đây")
+    @slash_command(name="whatttttt",description="UwU lệnh gì đây",guild_ids=for_test)
     async def hidden(self,inter:Interaction):
         await inter.send("ÓwÒ Bạn đã tìm ra lệnh hidden của bot vì tin nhắn này chỉ có bạn thấy thôi :D",ephemeral=True)
 

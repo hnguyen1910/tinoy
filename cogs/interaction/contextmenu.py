@@ -10,7 +10,7 @@ class ContextMenu(commands.Cog):
 	def __init__(self,bot):
 		self.bot = bot
 
-	@message_command(name='Dịch tin nhắn này')
+	@message_command(name='Dịch tin nhắn này',guild_ids=for_test)
 	async def translate(self,inter:Interaction,message:Message):
 		try: await inter.response.send_modal(TransModal(message))
 		except HTTPException as e:

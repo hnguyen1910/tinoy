@@ -14,7 +14,7 @@ class SInfoBot(commands.Cog):
     def __init__(self,bot):
         self.bot = bot
     
-    @slash_command(description="lệnh trợ giúp")
+    @slash_command(description="lệnh trợ giúp",guild_ids=for_test)
     async def help(self,inter:Interaction):
         all_cogs = []
         mapping = dict()
