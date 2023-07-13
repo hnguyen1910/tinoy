@@ -15,6 +15,7 @@ class Tinoy(commands.Bot):
 		self.ipc = ipc.Server(self,host="0.0.0.0",port=8081,secret_key="tinoy")
 		self.ipc_client = ipc.Client(secret_key="tinoy")
 		self.help_command = TinoyHelp()
+		self.on_time = nextcord.utils.utcnow()
 
 			
 	@tasks.loop(minutes=10)
@@ -32,8 +33,7 @@ class Tinoy(commands.Bot):
 	async def wait(self):
 		await self.wait_until_ready()
 
-	async def on_ready(self):
-		self.on_time = nextcord.utils.utcnow()
+	async def on_ready(self):(
 		print('Bot đang đăng nhập vào {0.user}\n==========================='.format(self))
 
 		self.guild_count =await self.ipc_client.request("get_guild_count")
