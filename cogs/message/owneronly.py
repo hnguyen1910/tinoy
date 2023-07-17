@@ -1,11 +1,12 @@
-import requests
 import nextcord
 import func
 import os
+import re
 from nextcord.ext import commands
 from cogs.events import event
 from nextcord import Embed,Color,Member
 from typing import Union,Literal
+import aiohttp
 
 class OwnerOnly(commands.Cog,command_attrs=dict(hidden=True)):
 	def __init__(self,bot):
@@ -53,12 +54,18 @@ class OwnerOnly(commands.Cog,command_attrs=dict(hidden=True)):
 
 	@commands.command()
 	@commands.is_owner()
-	async def api_test(self,ctx,*,link):
+	async def api_test(self,ctx,*,mes):
+		check= re.search('(?:[A-z0-9](?:[A-z0-9-]{0,61}[A-z0-9])?\.)+[A-z0-9][A-z0-9-]{0,61}[A-z0-9]',mes)
+		if check is None:
+			return await ctx.send('no link')
 		url = "https://anti-fish.bitflow.dev/check"
-		data = {"message":link}
-		head = {"user-agent":"!Tins#3306"}
-		api = requests.request("POST",url,data=data,headers=head)
-		await ctx.send(f"{api.text or api.content} | {api.status_code}")
+		data = {"message":check.string}
+		head = {"User-Agent":"Test Tinoy(https://example.com)"}
+
+		async with aiohttp.ClientSession() as cs:
+			async with cs.post(url=url,json=data,headers=head) as api:
+				j= await api.json()
+				await ctx.send(f"{j} | {api.status}")
 
 	@commands.command(hidden=True)
 	@commands.is_owner()
