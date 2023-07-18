@@ -47,7 +47,7 @@ class Moderator(commands.Cog,description="Những lệnh dùng để quản lý 
 	async def mute(self,ctx,members:Greedy[nextcord.Member],time,*,reason='không có lý do nào cả'):
 		muteem = nextcord.Embed(title=f"Bạn đã bị bịt miệng trong server {ctx.guild}",description=f'Lý do: {reason}',timestamp=datetime.datetime.utcnow())
 		muteem.set_author(name=self.bot.user,icon_url=self.bot.user.avatar.url)
-		muteem.set_footer(icon_url=ctx.guild.name)
+		muteem.set_footer(text=ctx.guild.name,icon_url=ctx.guild.icon.url)
 		muted = []
 		mute = []
 		for member in members:
@@ -77,7 +77,7 @@ class Moderator(commands.Cog,description="Những lệnh dùng để quản lý 
 	async def unmute(self,ctx,members:Greedy[nextcord.Member],*,reason='không có'):
 		unmuteem = nextcord.Embed(title=f"Bạn đã được gỡ bịt miệng trong server {ctx.guild}",description=f'Lý do: {reason}',timestamp=datetime.datetime.utcnow())
 		unmuteem.set_author(name=self.bot.user,icon_url=self.bot.user.avatar.url)
-		unmuteem.set_footer(icon_url=ctx.guild.name)
+		unmuteem.set_footer(text=ctx.guild.name,icon_url=ctx.guild.icon.url)
 		unmuted = []
 		unmute = []
 		for member in members:
@@ -129,7 +129,7 @@ class Moderator(commands.Cog,description="Những lệnh dùng để quản lý 
 	async def kick(self,ctx,members:Greedy[nextcord.Member],*,reason='không có'):
 		kickem = nextcord.Embed(title=f"Bạn đã bị đá khỏi server {ctx.guild}",description=f'Lý do: {reason}',timestamp=datetime.datetime.utcnow())
 		kickem.set_author(name=self.bot.user,icon_url=self.bot.user.avatar.url)
-		kickem.set_footer(icon_url=ctx.guild.name)
+		kickem.set_footer(text=ctx.guild.name,icon_url=ctx.guild.icon.url)
 		for member in members:
 			await member.send(embed=kickem)
 			await member.kick(reason=reason)
@@ -140,12 +140,12 @@ class Moderator(commands.Cog,description="Những lệnh dùng để quản lý 
 	@commands.cooldown(1,15,BucketType.user)
 	@has_permissions(ban_members=True)
 	async def ban(self,ctx, members: Greedy[nextcord.Member],delete_days: Optional[Literal[0,1,2,3,4,5,6,7]] = 0, *,reason='không có'):
-		em = nextcord.Embed(title=f"Bạn đã bị ban khỏi server {ctx.guild.name}",description=f'Lý do: {reason}',timestamp=datetime.datetime.utcnow())
-		em.set_author(name=ctx.guild.name,icon_url=ctx.guild.icon)
-		em.set_footer(text=self.bot.user,icon_url=self.bot.user.avatar.url)
+		banem = nextcord.Embed(title=f"Bạn đã bị ban khỏi server {ctx.guild.name}",description=f'Lý do: {reason}',timestamp=datetime.datetime.utcnow())
+		banem.set_author(name=ctx.guild.name,icon_url=ctx.guild.icon)
+		banem.set_footer(text=ctx.guild.name,icon_url=ctx.guild.icon.url)
 
 		for member in members:
-			await member.send(embed=em)
+			await member.send(embed=banem)
 			await member.ban(delete_message_days=delete_days, reason=reason)
 		memstr= ','.join([f'{member.name}({member.id})'for member in members])
 		await ctx.send(f"Đã ban {memstr} và xoá tất cả tin nhắn trong vòng {delete_days} ngày ")
