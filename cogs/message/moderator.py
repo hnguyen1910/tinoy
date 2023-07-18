@@ -1,62 +1,115 @@
 import func
 import nextcord
-from func import readjson,dumpjson
+import datetime
 from humanfriendly import parse_timespan
-from nextcord.utils import utcnow
 from nextcord.ext import commands
-from nextcord import Member,Embed
-from datetime import timedelta
-from nextcord.ext.commands import BotMissingPermissions,bot_has_permissions,has_permissions,MissingPermissions
-from nextcord.ext.commands import BucketType as cdtype
+from nextcord.ext.commands import BotMissingPermissions,bot_has_permissions,has_permissions,MissingPermissions,Greedy,BucketType
+from typing import Literal,Union,Optional
+from help import INVIS_CHAR
 
 class Moderator(commands.Cog,description="Những lệnh dùng để quản lý server"):
 	def __init__(self,bot):
 		self.bot = bot
 		
-	@commands.command(aliases=['delete', 'dm'])
-	@has_permissions(kick_members=True)
-	async def purge(self,ctx, amount):
-		if amount == 'all':
-			await ctx.channel.purge()
-			await ctx.send('Đã xoá tất cả tin nhắn', delete_after=5)
-		else:
-			await ctx.channel.purge(limit=int(amount) + 1)
-			await ctx.send(f"Đã xoá {amount} tin nhắn", delete_after=5)
-			
-	@purge.error
-	async def purge_error(ctx, error):
-		if isinstance(error, MissingPermissions):
-			await ctx.send('Nói đơn giản là bạn thiếu quyền đấy :)')
-		else:
-			raise error
+	@commands.command(aliases=['del','delete'],help='Xoá tin nhắn')
+	@commands.cooldown(1,5,BucketType.user)
+	@has_permissions(manage_messages=True)
+	async def purge(self,ctx, limit:Union[int,Literal['all']], members: Greedy[nextcord.Member] = None):
+		await ctx.message.delete()
+ 
+		try:
+			limit = int(limit)
+		except:
+			if limit == 'all':
+				await ctx.channel.purge()
+				await ctx.send('Đã xoá tất cả tin nhắn', delete_after=5)
+				return
+			return await ctx.send("Hãy nhập một số tự nhiên")
+		if not limit > 0:
+			return await ctx.send("Hãy nhập một số tự nhiên lớn hơn 0")
+		if member is None:
+			await ctx.channel.purge(limit=limit)
+			return await ctx.send(f"Đã xoá {limit} tin nhắn", delete_after=5)
+		
+		msg = []
+		async for m in ctx.channel.history():
+			if len(msg) == limit:
+				break
+			for member in members:
+				if m.author == member:
+					msg.append(m)
+		await ctx.channel.delete_messages(msg)
+		await ctx.send(f"Đã xoá {limit} tin nhắn của {member.mention}",delete_after=5)
 
-	@commands.command(aliases=["timeout"])
-	@bot_has_permissions(moderate_members=True)
-	@has_permissions(kick_members=True)
-	async def mute(self,ctx,member:Member,time,*,reason=None):
-		if member.timeout is not None:
-			await ctx.send("{} đã bị mute sẵn rồi!".format(member.mention))
-			return
+	@commands.command(aliases=["timeout"],help='Bịt miệng')
+	@has_permissions(moderate_members=True)
+	@commands.cooldown(1,5,BucketType.user)
+	async def mute(self,ctx,members:Greedy[nextcord.Member],time,*,reason='không có lý do nào cả'):
+		muteem = nextcord.Embed(title=f"Bạn đã bị bịt miệng trong server {ctx.guild}",description=f'Lý do: {reason}',timestamp=datetime.datetime.utcnow())
+		muteem.set_author(name=self.bot.user,icon_url=self.bot.user.avatar.url)
+		muteem.set_footer(icon_url=ctx.guild.name)
+		muted = []
+		mute = []
+		for member in members:
+			muted.append(member) if member.communication_disabled_until is not None else mute.append(member)
+		mutemember = ','.join([member.mention for member in mute])
+		mutedmember = ','.join([member.mention for member in muted])
+
+		if len(members) == len(muted):
+			return await ctx.send(f"{mutedmember} đã bị mute sẵn rồi!")
+		
 		second = func.convert.time(time)
-		timefortimeout = utcnow() + timedelta(seconds=second)
+		timefortimeout = datetime.datetime.utcnow() + datetime.timedelta(seconds=second)
 
-		await member.edit(timeout=timefortimeout,reason=reason)
-		reason = reason if reason is not None else "không có lý do nào cả"
+		for member in mute:
+			await member.timeout(timeout=timefortimeout,reason=reason)
+			await member.send(embed=muteem)
+
 		time = func.convert.timecall(time)
-		await ctx.send(f"Đã bịt miệng {member.mention} vì **{reason}**!Tôi sẽ tháo nó ra vào {time}")
+
+		await ctx.send(f"Đã bịt miệng {mutemember} vì **{reason}**!Tôi sẽ tháo nó ra vào {time}\n{mutedmember} đã bị mute sẵn rồi")
 
 
 
-	@commands.command()
-	@bot_has_permissions(moderate_members=True)
-	@has_permissions(kick_members=True)
-	async def unmute(self,ctx,member:Member,*,reason=None):
-		if member.timeout is None:
-			await ctx.send("{} không bị mute :/".format(member.mention))
-			return
-		await member.edit(timeout=None,reason=reason)
-		reason = reason if reason is not None else "không có lý do nào cả"
-		await ctx.send(f"Đã gỡ bịt miệng cho {member.mention} vì **{reason}**")
+	@commands.command(aliases=['untimeout'],help='Gỡ bịt miệng')
+	@has_permissions(moderate_members=True)
+	@commands.cooldown(1,5,BucketType.user)
+	async def unmute(self,ctx,members:Greedy[nextcord.Member],*,reason='không có'):
+		unmuteem = nextcord.Embed(title=f"Bạn đã được gỡ bịt miệng trong server {ctx.guild}",description=f'Lý do: {reason}',timestamp=datetime.datetime.utcnow())
+		unmuteem.set_author(name=self.bot.user,icon_url=self.bot.user.avatar.url)
+		unmuteem.set_footer(icon_url=ctx.guild.name)
+		unmuted = []
+		unmute = []
+		for member in members:
+			unmuted.append(member) if member.communication_disabled_until is None else unmute.append(member)
+		unmutemember = ','.join([member.mention for member in unmute])
+		unmutedmember = ','.join([member.mention for member in unmuted])
+
+		if len(members) == len(unmuted):
+			return await ctx.send(f"{unmutedmember} đã được unmute sẵn rồi!")
+
+		for member in unmute:
+			await member.timeout(timeout=None,reason=reason)
+			await member.send(embed=unmuteem)
+
+		time = func.convert.timecall(time)
+
+		await ctx.send(f"Đã tháo bịt miệng khỏi {unmutemember} vì **{reason}**!\n{unmutedmember} đã được mute sẵn rồi")
+
+	@commands.command(help='Xem danh sách những người đang bị bịt miệng')
+	@commands.cooldown(1,5,BucketType.user)
+	@has_permissions(moderate_members=True)
+	async def mutelist(self,ctx):
+		em = nextcord.Embed(color=nextcord.Color.dark_gray,title='Những người bị bịt miệng')
+		_mutelist = []
+		for member in ctx.guild.members:
+			if member.communication_disabled_until is not None:
+				_mutelist.append(member)
+		if _mutelist == []:
+			em.description = 'Không có'
+		else:
+			em.add_field(name=INVIS_CHAR,value='\n'.join([f'{member.mention} ({member.id})' for member in _mutelist]))
+		await ctx.send(embed=em)
 
 	@mute.error
 	@unmute.error
@@ -64,55 +117,58 @@ class Moderator(commands.Cog,description="Những lệnh dùng để quản lý 
 		if isinstance(error,BotMissingPermissions):
 			await ctx.send("Bot thiếu quyền **Moderate Members** rồi :v")
 		elif isinstance(error,MissingPermissions):
-			await ctx.send("Bạn ít nhất phải có quyền **Kick members** để mute mọi người")
+			await ctx.send("Bạn ít nhất phải có quyền **Moderate Members** để mute mọi người")
 		elif isinstance(error.__cause__,nextcord.Forbidden):
 			await ctx.send("Bot đã thiếu quyền **Moderate Members**,hoặc role của bot thấp hơn role của người cần mute,unmute!")
 		else:
 			raise error
 
 	@commands.command()
-	@commands.cooldown(1,10,cdtype.user)
-	@has_permissions(ban_members=True)
-	@bot_has_permissions(kick_members=True)
-	async def kick(self,ctx,member:nextcord.Member,*,reason=None):
-		await member.kick(reason=reason)
-		kickem = Embed(title=f"Bạn đã bị đá khỏi server {ctx.guild}",timestamp=utcnow())
-		kickem.set_author(name=self.bot.user,icon_url=self.bot.user.avatar)
+	@commands.cooldown(1,10,BucketType.user)
+	@has_permissions(kick_members=True)
+	async def kick(self,ctx,members:Greedy[nextcord.Member],*,reason='không có'):
+		kickem = nextcord.Embed(title=f"Bạn đã bị đá khỏi server {ctx.guild}",description=f'Lý do: {reason}',timestamp=datetime.datetime.utcnow())
+		kickem.set_author(name=self.bot.user,icon_url=self.bot.user.avatar.url)
 		kickem.set_footer(icon_url=ctx.guild.name)
-		await member.send(embed=kickem)
-		await ctx.send(f"{member} đã bị kick khỏi server! 😑")
+		for member in members:
+			await member.send(embed=kickem)
+			await member.kick(reason=reason)
+		memstr= ','.join([f'{member.name}({member.id})'for member in members])
+		await ctx.send(f"{memstr} đã bị kick khỏi server! 😑")
 			
 	@commands.command()
-	@commands.cooldown(1,15,cdtype.user)
-	@has_permissions(administrator=True)
-	@bot_has_permissions(ban_members=True)
-	async def ban(self,ctx,user:Member,*,reason=None):
-		await ctx.guild.ban(user,reason=reason,delete_message_days=7)
-		try:
-			em = Embed(title=f"Bạn đã bị ban khỏi server {ctx.guild.name}")
-			em.set_author(name=ctx.guild.name,icon_url=ctx.guild.icon)
-			em.set_footer(text=self.bot.user,icon_url=self.bot.user.avatar.url)
-			await user.send(embed=em)
-		except:
-			pass
-		await ctx.send(f"Đã ban {user.mention} và xoá tất cả tin nhắn trong vòng 7 ngày của {user.mention}")
+	@commands.cooldown(1,15,BucketType.user)
+	@has_permissions(ban_members=True)
+	async def ban(self,ctx, members: Greedy[nextcord.Member],delete_days: Optional[Literal[0,1,2,3,4,5,6,7]] = 0, *,reason='không có'):
+		em = nextcord.Embed(title=f"Bạn đã bị ban khỏi server {ctx.guild.name}",description=f'Lý do: {reason}',timestamp=datetime.datetime.utcnow())
+		em.set_author(name=ctx.guild.name,icon_url=ctx.guild.icon)
+		em.set_footer(text=self.bot.user,icon_url=self.bot.user.avatar.url)
+
+		for member in members:
+			await member.send(embed=em)
+			await member.ban(delete_message_days=delete_days, reason=reason)
+		memstr= ','.join([f'{member.name}({member.id})'for member in members])
+		await ctx.send(f"Đã ban {memstr} và xoá tất cả tin nhắn trong vòng {delete_days} ngày ")
 	
 	@commands.command()
-	@commands.cooldown(1,15,cdtype.user)
-	@has_permissions(administrator=True)
-	@bot_has_permissions(ban_members=True)
-	async def unban(self,ctx,id:int,*,reason=None):
-		bans = await ctx.guild.bans().flatten()
-		for ban_entry in bans:
-			if ban_entry.user.id == id:
-				await ctx.guild.unban(ban_entry.user,reason=reason)
-				await ctx.send(f"Đã unban {ban_entry.user}")
+	@commands.cooldown(1,15,BucketType.user)
+	@has_permissions(ban_members=True)
+	async def unban(self,ctx,ids:Greedy[int],*,reason=None):
+		em = nextcord.Embed(title=f"Bạn đã được unban khỏi server {ctx.guild.name}",description=f'Lý do: {reason}',timestamp=datetime.datetime.utcnow())
+		em.set_author(name=ctx.guild.name,icon_url=ctx.guild.icon)
+		em.set_footer(text=self.bot.user,icon_url=self.bot.user.avatar.url)
+		async for ban_entry in ctx.guild.bans():
+			for id in ids:
+				if ban_entry.user.id == id:
+					await ctx.guild.unban(ban_entry.user,reason=reason)
+					await ctx.send(f"Đã unban {ban_entry.user}")
+					await ban_entry.user.send(embed=em)
 
 	@ban.error
 	@unban.error
 	async def ban_unban_error(self,ctx,error):
 		if isinstance(error,MissingPermissions):
-			await ctx.send("Bạn đang thiếu quyền **Administrator** để dùng lệnh này")
+			await ctx.send("Bạn đang thiếu quyền **Ban Members** để dùng lệnh này")
 		elif isinstance(error,BotMissingPermissions):
 			await ctx.send("Bot đã bị thiểu quyền **Ban Members** để ban ")
 		elif isinstance(error,nextcord.errors.Forbidden):

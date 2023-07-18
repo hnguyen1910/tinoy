@@ -58,14 +58,17 @@ class OwnerOnly(commands.Cog,command_attrs=dict(hidden=True)):
 		check= re.search('(?:[A-z0-9](?:[A-z0-9-]{0,61}[A-z0-9])?\.)+[A-z0-9][A-z0-9-]{0,61}[A-z0-9]',mes)
 		if check is None:
 			return await ctx.send('no link')
-		url = "https://anti-fish.bitflow.dev/check"
-		data = {"message":check.string}
-		head = {"User-Agent":"Test Tinoy(https://example.com)"}
+		try:
+			url = "https://anti-fish.bitflow.dev/check"
+			data = {"message":check.string}
+			head = {"User-Agent":"Test Tinoy(https://example.com)"}
 
-		async with aiohttp.ClientSession() as cs:
-			async with cs.post(url=url,json=data,headers=head) as api:
-				j= await api.json()
-				await ctx.send(f"{j} | {api.status}")
+			async with aiohttp.ClientSession() as cs:
+				async with cs.post(url=url,json=data,headers=head) as api:
+					j= await api.json()
+					await ctx.send(f"{j} | {api.status}")
+		except Exception as e:
+			await ctx.send(e)
 
 	@commands.command(hidden=True)
 	@commands.is_owner()
