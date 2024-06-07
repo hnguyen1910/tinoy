@@ -16,7 +16,7 @@ class Tinoy(commands.Bot):
 		self.ipc = ipc.Server(self,host="0.0.0.0",port=8081,secret_key="tinoy")
 		self.ipc_client = ipc.Client(secret_key="tinoy")
 		self.help_command = TinoyHelp()
-		self.on_time = datetime.datetime.now(datetime.UTC)
+		self.on_time = datetime.datetime.now(datetime.timezone.UTC)
 
 			
 	@tasks.loop(minutes=35)
