@@ -1,5 +1,4 @@
 from nextcord.ext import commands,ipc
-import func
 import os
 import aiosqlite
 

@@ -11,14 +11,13 @@ humanfriendly
 nextcord
 nextcord-ext-activities
 nextcord-ext-ipc
-numpy
 pafy
 psutil
 python-dotenv
 pytz
 qrcode 
 wikipedia
-youtube_dl
+yt-dlp[default]
 quart
 h11
 httpcore

@@ -99,7 +99,9 @@ class HelpMenu(nextcord.ui.View):
 
 			await interaction.edit(embed=embed, view=self)
 		except Exception as e:
+			await interaction.send(e)
 			raise e
+
 
 	@nextcord.ui.button(label="Xoá menu", emoji='🛑', style=nextcord.ButtonStyle.danger)
 	async def delete_menu(self, button: nextcord.ui.Button, interaction: nextcord.Interaction):

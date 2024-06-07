@@ -1,12 +1,27 @@
 [![Được làm với Nextcord](https://custom-icon-badges.herokuapp.com/badge/-Được%20làm%20với%20Nextcord-0d1620?logo=nextcord)](https://github.com/nextcord/nextcord "Powered by Nextcord Python API Wrapper")
 [![Mời tôi!](https://custom-icon-badges.herokuapp.com/badge/-Mời%20tôi%20vào%20server%20của%20bạn-bec3fd?logo=discord)](https://discord.com/oauth2/authorize?client_id=906191476113961071&permissions=8&scope=bot%20applications.commands)
 
-# Tinoy
-### A discord bot
-**My prefix is : .** <br>
-(If you don't like it,you can change it!)<br>
-[Invite me](https://discord.com/oauth2/authorize?client_id=906191476113961071&permissions=8&scope=bot%20applications.commands) <br>
+Tinoy
 
+Hello, I'm Tinoy! A multifunctional discord bot | *powered by [Nextcord](https://github.com/nextcord/nextcord)*
+
+Like other discord bot, I have a prefix too. It's "**.**"
+
+**[Invite](https://discord.com/oauth2/authorize?client_id=906191476113961071&permissions=8&scope=bot%20applications.commands) me to your server!**
+
+## Environment secrets
+IN ORDER TO RUN THIS BOT,YOU'LL NEED:
+Token: bot token
+currency: bot currency
+prefix: bot prefix
+max_cur,min_cur:  edit in cogs/message/economy.py
+rsa_authkey: RSA API key
+WT_APIKEY: weather api key
+
+DASHBOARD
+client_secret: bot client secret
+client_id : bot client id
+redirect_url: bot redirect url
 
 
 

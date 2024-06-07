@@ -274,3 +274,4 @@ replit.nix
 discord.log
 error.log
 log/*
+/.vscode
