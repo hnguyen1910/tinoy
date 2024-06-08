@@ -1,24 +1,22 @@
 import random
 import datetime
 import nextcord
-import requests
 import datetime
 import json
 import os
-import asyncio
 from googlesearch import search
-from nextcord.ext import commands,activities
-from nextcord import Member,Embed,Color,File,utils
+from nextcord.ext import commands
+from nextcord import Member,Embed,Color,File
 from asyncio import sleep
 import func
 import aiohttp
 from PIL import Image,ImageFont,ImageDraw
 import textwrap
-from func import process_kbb,kqkbb,lock_channel,unlock_channel
+from func import lock_channel,unlock_channel
 from typing import Optional
 
 giphy = os.getenv('giphy_apikey')
-rsa_authkey = os.getenv("rsa_authkey")
+# rsa_authkey = os.getenv("rsa_authkey")
 prefix = os.getenv("prefix")
 
 class gtnView(nextcord.ui.View):
@@ -75,35 +73,35 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 	def cog_check(self,ctx):
 		return True
 	
-	@commands.command(description='chat với ai')
-	async def ai(self,ctx,*,mes):
-		headers = {'Authorization': rsa_authkey}
-		async with ctx.typing():
-			async with aiohttp.ClientSession(headers=headers) as cs:
-				api = f'https://v6.rsa-api.xyz/ai/response?user_id={ctx.user.id}&message={mes}'
-				async with cs.get(api) as r:
-					j = await r.json()
-					await ctx.send(j['message'])
+	# @commands.command(description='chat với ai')
+	# async def ai(self,ctx,*,mes):
+	# 	headers = {'Authorization': rsa_authkey}
+	# 	async with ctx.typing():
+	# 		async with aiohttp.ClientSession(headers=headers) as cs:
+	# 			api = f'https://v6.rsa-api.xyz/ai/response?user_id={ctx.user.id}&message={mes}'
+	# 			async with cs.get(api) as r:
+	# 				j = await r.json()
+	# 				await ctx.send(j['message'])
 				
 
-	@commands.command(aliases=["aniart"],description="Gửi cho bạn bức ảnh anime")
-	async def animeart(self,ctx):
-		headers = {'Authorization': rsa_authkey}
-		async with aiohttp.ClientSession(headers=headers) as cs:
+	# @commands.command(aliases=["aniart"],description="Gửi cho bạn bức ảnh anime")
+	# async def animeart(self,ctx):
+	# 	headers = {'Authorization': rsa_authkey}
+	# 	async with aiohttp.ClientSession(headers=headers) as cs:
 
-			async with cs.get("https://v6.rsa-api.xyz/anime/art") as r:
-				j = await r.json()
-				image = j['image']
-				if image is None:
-					async with cs.get("https://v6.rsa-api.xyz/anime/art") as r2:
-						j= await r2.json()
-						image = j['image']
-				title = j['title']
-				link = j['postLink']
-				e = Embed(title='AnimeART subreddit',description=f'{title} \n [Link] ({link}) ')
-				e.set_author(name=j['author'])
-				e.set_image(url=j['image'])
-				await ctx.send(embed=e)
+	# 		async with cs.get("https://v6.rsa-api.xyz/anime/art") as r:
+	# 			j = await r.json()
+	# 			image = j['image']
+	# 			if image is None:
+	# 				async with cs.get("https://v6.rsa-api.xyz/anime/art") as r2:
+	# 					j= await r2.json()
+	# 					image = j['image']
+	# 			title = j['title']
+	# 			link = j['postLink']
+	# 			e = Embed(title='AnimeART subreddit',description=f'{title} \n [Link] ({link}) ')
+	# 			e.set_author(name=j['author'])
+	# 			e.set_image(url=j['image'])
+	# 			await ctx.send(embed=e)
 
 	@commands.command(aliases=['love'],description="Hai bạn có yêu nhau không?? ❤️")
 	async def ship(self,ctx,member: Member = None,member2: Member = None):
@@ -137,13 +135,11 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 			await message.edit(embed=loveem)
 				
 	@commands.command(name="random",aliases=['rd'],description="Chọn ngẫu nhiên một số bất kì")
-	async def _random(self,ctx, num: int):
-		if num is None:
-			num = 6
+	async def _random(self,ctx, num: int = 6):
 		await ctx.send(f'<a:sparkle:958718759403659365> Số ngẫu nhiên của bạn là **{random.randint(0, num)}** <a:sparkle:958718759403659365>')
 			
-	@commands.command(aliases=['howgay', 'gay', 'gr', 'bd', 'bede',"howles","les","lgbt","lgbtrate"],description="Bạn có bao nhêu phần trăm thuộc LGBT?")
-	async def gayrate(self,ctx, member: nextcord.Member = None):
+	@commands.command(aliases=['howgay', 'gay', 'gr'],description="Bạn có bao nhêu phần trăm gay? [ONLY FOR FUN]")
+	async def gay(self,ctx, member: nextcord.Member = None):
 		if member == None:
 			member = ctx.author
 		gayrate = random.randint(0, 101)
@@ -179,22 +175,22 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 		embed.description = "\n".join(listfordes) or "Không có ai cùng tag với bạn cả"
 		await ctx.send(embed=embed)
 
-	@commands.command(description="Một meme tiếng anh ngẫu nhiên")
-	async def meme(self,ctx):
-		url = "httpa://v6.rsa-api.xyz/reddit/RandomMeme?searchType=hot"
-		async with aiohttp.ClientSession() as cs:
-			async with cs.get(url) as api:
-				j =await api.json()
-				poster = j["author"]
-				memeurl = j["image"]
-				title = j["title"]
-				subreddit = j["subreddit"]
-				link = j["postLink"]
-				memeem = Embed(title=title,description=f"[Link]({link})")
-				memeem.set_image(url=memeurl)
-				memeem.set_author(name=poster)
-				memeem.set_footer(text=f"Reddit:{subreddit} | API: {url}")
-				await ctx.send(embed=memeem)
+	# @commands.command(description="Một meme tiếng anh ngẫu nhiên")
+	# async def meme(self,ctx):
+	# 	url = "httpa://v6.rsa-api.xyz/reddit/RandomMeme?searchType=hot"
+	# 	async with aiohttp.ClientSession() as cs:
+	# 		async with cs.get(url) as api:
+	# 			j =await api.json()
+	# 			poster = j["author"]
+	# 			memeurl = j["image"]
+	# 			title = j["title"]
+	# 			subreddit = j["subreddit"]
+	# 			link = j["postLink"]
+	# 			memeem = Embed(title=title,description=f"[Link]({link})")
+	# 			memeem.set_image(url=memeurl)
+	# 			memeem.set_author(name=poster)
+	# 			memeem.set_footer(text=f"Reddit:{subreddit} | API: {url}")
+	# 			await ctx.send(embed=memeem)
 		
 	@commands.Cog.listener()
 	async def on_message_delete(self,ctx):
@@ -389,105 +385,105 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 				em.set_image(url=j[0]["url"])
 				await ctx.send(embed=em)
 
-	@commands.group(name="playvc")
-	@commands.guild_only()
-	@commands.check(mobile_check)
-	async def play_in_vc(self,ctx):
-		if ctx.invoked_subcommand is None:
-			await ctx.send_help(ctx.command)
+	# @commands.group(name="playvc")
+	# @commands.guild_only()
+	# @commands.check(mobile_check)
+	# async def play_in_vc(self,ctx):
+	# 	if ctx.invoked_subcommand is None:
+	# 		await ctx.send_help(ctx.command)
 
-	@play_in_vc.command(name="youtube")
-	async def act_ytb(self,ctx,channel:nextcord.VoiceChannel=None):
-		if channel is None:
-			if not ctx.author.voice or not ctx.author.voice.channel:
-				await ctx.send("Vui lòng vào một kênh voice hoặc tag một kênh voice nào đó để tạo game")
-				return
-			else:
-				channel = ctx.author.voice.channel
-		try:
-			inv_link = await channel.create_activity_invite(activities.Activity.youtube)
+	# @play_in_vc.command(name="youtube")
+	# async def act_ytb(self,ctx,channel:nextcord.VoiceChannel=None):
+	# 	if channel is None:
+	# 		if not ctx.author.voice or not ctx.author.voice.channel:
+	# 			await ctx.send("Vui lòng vào một kênh voice hoặc tag một kênh voice nào đó để tạo game")
+	# 			return
+	# 		else:
+	# 			channel = ctx.author.voice.channel
+	# 	try:
+	# 		inv_link = await channel.create_activity_invite(activities.Activity.youtube)
 			
-		except Exception as e:
-			await ctx.send(e)
-			return
-		em = Embed(title="UwU!!!!!",description=f"{ctx.author.mention} đã bắt đầu Watch Together")
-		em.set_thumbnail(url="https://ik.imagekit.io/tcdn/cdn/ytb.jpg?ik-sdk-version=javascript-1.4.3&updatedAt=1647142470778")
-		em.set_footer(text="Lưu ý: Có thể chức năng này sẽ không thể hoạt động trên điện thoại")
-		em.set_author(name=ctx.author,icon_url=ctx.author.avatar.url)
-		em.add_field(name="Cách tham gia?",value="Nhấn vào nút bên dưới! 👇",inline=False)
-		view = nextcord.ui.View(timeout=180)
-		view.add_item(nextcord.ui.Button(label="Vào game",style=nextcord.ButtonStyle.link,url=str(inv_link)))
-		await ctx.send(embed=em,view=view)
+	# 	except Exception as e:
+	# 		await ctx.send(e)
+	# 		return
+	# 	em = Embed(title="UwU!!!!!",description=f"{ctx.author.mention} đã bắt đầu Watch Together")
+	# 	em.set_thumbnail(url="https://ik.imagekit.io/tcdn/cdn/ytb.jpg?ik-sdk-version=javascript-1.4.3&updatedAt=1647142470778")
+	# 	em.set_footer(text="Chơi game vui vẻ!")
+	# 	em.set_author(name=ctx.author,icon_url=ctx.author.avatar.url)
+	# 	em.add_field(name="Cách tham gia?",value="Nhấn vào nút bên dưới! 👇",inline=False)
+	# 	view = nextcord.ui.View(timeout=180)
+	# 	view.add_item(nextcord.ui.Button(label="Vào game",style=nextcord.ButtonStyle.link,url=str(inv_link)))
+	# 	await ctx.send(embed=em,view=view)
 
 	
-	@play_in_vc.command(name="word_snacks",aliases=["ws"])
-	async def act_word_snacks(self,ctx,channel:nextcord.VoiceChannel=None):
-		if channel is None:
-			if not ctx.author.voice or not ctx.author.voice.channel:
-				await ctx.send("Vui lòng vào một kênh voice hoặc tag một kênh voice nào đó để tạo game")
-				return
-			else:
-				channel = ctx.author.voice.channel
-		try:
-			inv_link = await channel.create_activity_invite(activities.Activity.word_snacks)
-		except Exception as e:
-			await ctx.send(e)
-			return
+	# @play_in_vc.command(name="word_snacks",aliases=["ws"])
+	# async def act_word_snacks(self,ctx,channel:nextcord.VoiceChannel=None):
+	# 	if channel is None:
+	# 		if not ctx.author.voice or not ctx.author.voice.channel:
+	# 			await ctx.send("Vui lòng vào một kênh voice hoặc tag một kênh voice nào đó để tạo game")
+	# 			return
+	# 		else:
+	# 			channel = ctx.author.voice.channel
+	# 	try:
+	# 		inv_link = await channel.create_activity_invite(activities.Activity.word_snacks)
+	# 	except Exception as e:
+	# 		await ctx.send(e)
+	# 		return
 
-		em = Embed(title="UwU!!!!!",description=f"{ctx.author.mention} đã bắt đầu Word Snacks")
-		em.set_thumbnail(url="https://ik.imagekit.io/tcdn/cdn/word_snacks.png?ik-sdk-version=javascript-1.4.3&updatedAt=1665847779323")
-		em.set_author(name=ctx.author,icon_url=ctx.author.avatar.url)
-		em.add_field(name="Cách tham gia?",value="Nhấn vào nút bên dưới! 👇",inline=False)
-		em.set_footer(text="Lưu ý: Có thể chức năng này sẽ không thể hoạt động trên điện thoại")
-		view = nextcord.ui.View(timeout=180)
-		view.add_item(nextcord.ui.Button(label="Vào game",style=nextcord.ButtonStyle.link,url=str(inv_link)))
-		await ctx.send(embed=em,view=view)
+	# 	em = Embed(title="UwU!!!!!",description=f"{ctx.author.mention} đã bắt đầu Word Snacks")
+	# 	em.set_thumbnail(url="https://ik.imagekit.io/tcdn/cdn/word_snacks.png?ik-sdk-version=javascript-1.4.3&updatedAt=1665847779323")
+	# 	em.set_author(name=ctx.author,icon_url=ctx.author.avatar.url)
+	# 	em.add_field(name="Cách tham gia?",value="Nhấn vào nút bên dưới! 👇",inline=False)
+	# 	em.set_footer(text="Lưu ý: Có thể chức năng này sẽ không thể hoạt động trên điện thoại")
+	# 	view = nextcord.ui.View(timeout=180)
+	# 	view.add_item(nextcord.ui.Button(label="Vào game",style=nextcord.ButtonStyle.link,url=str(inv_link)))
+	# 	await ctx.send(embed=em,view=view)
 
-	@play_in_vc.command(name="betrayal")
-	async def act_betrayal(self,ctx,channel:nextcord.VoiceChannel=None):
-		if channel is None:
-			if not ctx.author.voice or not ctx.author.voice.channel:
-				await ctx.send("Vui lòng vào một kênh voice hoặc tag một kênh voice nào đó để tạo game")
-				return
-			else:
-				channel = ctx.author.voice.channel
-		try:
-			inv_link = await channel.create_activity_invite(activities.Activity.betrayal)
-		except Exception as e:
-			await ctx.send(e)
-			return
+	# @play_in_vc.command(name="betrayal")
+	# async def act_betrayal(self,ctx,channel:nextcord.VoiceChannel=None):
+	# 	if channel is None:
+	# 		if not ctx.author.voice or not ctx.author.voice.channel:
+	# 			await ctx.send("Vui lòng vào một kênh voice hoặc tag một kênh voice nào đó để tạo game")
+	# 			return
+	# 		else:
+	# 			channel = ctx.author.voice.channel
+	# 	try:
+	# 		inv_link = await channel.create_activity_invite(activities.Activity.betrayal)
+	# 	except Exception as e:
+	# 		await ctx.send(e)
+	# 		return
 
-		em = Embed(title="UwU!!!!!",description=f"{ctx.author.mention} đã bắt đầu Betrayal")
-		em.set_thumbnail(url="https://ik.imagekit.io/tcdn/cdn/sketch.png?ik-sdk-version=javascript-1.4.3&updatedAt=1647144533238")
-		em.set_author(name=ctx.author,icon_url=ctx.author.avatar.url)
-		em.add_field(name="Cách tham gia?",value="Nhấn vào nút bên dưới! 👇",inline=False)
-		em.set_footer(text="Lưu ý: Có thể chức năng này sẽ không thể hoạt động trên điện thoại")
-		view = nextcord.ui.View(timeout=180)
-		view.add_item(nextcord.ui.Button(label="Vào game",style=nextcord.ButtonStyle.link,url=str(inv_link)))
-		await ctx.send(embed=em,view=view)
+	# 	em = Embed(title="UwU!!!!!",description=f"{ctx.author.mention} đã bắt đầu Betrayal")
+	# 	em.set_thumbnail(url="https://ik.imagekit.io/tcdn/cdn/sketch.png?ik-sdk-version=javascript-1.4.3&updatedAt=1647144533238")
+	# 	em.set_author(name=ctx.author,icon_url=ctx.author.avatar.url)
+	# 	em.add_field(name="Cách tham gia?",value="Nhấn vào nút bên dưới! 👇",inline=False)
+	# 	em.set_footer(text="Lưu ý: Có thể chức năng này sẽ không thể hoạt động trên điện thoại")
+	# 	view = nextcord.ui.View(timeout=180)
+	# 	view.add_item(nextcord.ui.Button(label="Vào game",style=nextcord.ButtonStyle.link,url=str(inv_link)))
+	# 	await ctx.send(embed=em,view=view)
 
-	@play_in_vc.command(name="sketch")
-	async def act_sketch(self,ctx,channel:nextcord.VoiceChannel=None):
-		if channel is None:
-			if not ctx.author.voice or not ctx.author.voice.channel:
-				await ctx.send("Vui lòng vào một kênh voice hoặc tag một kênh voice nào đó để tạo game")
-				return
-			else:
-				channel = ctx.author.voice.channel
-		try:
-			inv_link = await channel.create_activity_invite(activities.Activity.sketch)
-		except Exception as e:
-			await ctx.send(e)
-			return
+	# @play_in_vc.command(name="sketch")
+	# async def act_sketch(self,ctx,channel:nextcord.VoiceChannel=None):
+	# 	if channel is None:
+	# 		if not ctx.author.voice or not ctx.author.voice.channel:
+	# 			await ctx.send("Vui lòng vào một kênh voice hoặc tag một kênh voice nào đó để tạo game")
+	# 			return
+	# 		else:
+	# 			channel = ctx.author.voice.channel
+	# 	try:
+	# 		inv_link = await channel.create_activity_invite(activities.Activity.sketch)
+	# 	except Exception as e:
+	# 		await ctx.send(e)
+	# 		return
 
-		em = Embed(title="UwU!!!!!",description=f"{ctx.author.mention} đã bắt đầu Sketch Heads")
-		em.set_thumbnail(url="https://ik.imagekit.io/tcdn/cdn/sketch.png?ik-sdk-version=javascript-1.4.3&updatedAt=1647144533238")
-		em.set_author(name=ctx.author,icon_url=ctx.author.avatar.url)
-		em.add_field(name="Cách tham gia?",value="Nhấn vào nút bên dưới! 👇",inline=False)
-		em.set_footer(text="Lưu ý: Có thể chức năng này sẽ không thể hoạt động trên điện thoại")
-		view = nextcord.ui.View(timeout=180)
-		view.add_item(nextcord.ui.Button(label="Vào game",style=nextcord.ButtonStyle.link,url=str(inv_link)))
-		await ctx.send(embed=em,view=view)
+	# 	em = Embed(title="UwU!!!!!",description=f"{ctx.author.mention} đã bắt đầu Sketch Heads")
+	# 	em.set_thumbnail(url="https://ik.imagekit.io/tcdn/cdn/sketch.png?ik-sdk-version=javascript-1.4.3&updatedAt=1647144533238")
+	# 	em.set_author(name=ctx.author,icon_url=ctx.author.avatar.url)
+	# 	em.add_field(name="Cách tham gia?",value="Nhấn vào nút bên dưới! 👇",inline=False)
+	# 	em.set_footer(text="Lưu ý: Có thể chức năng này sẽ không thể hoạt động trên điện thoại")
+	# 	view = nextcord.ui.View(timeout=180)
+	# 	view.add_item(nextcord.ui.Button(label="Vào game",style=nextcord.ButtonStyle.link,url=str(inv_link)))
+	# 	await ctx.send(embed=em,view=view)
 
 
 	

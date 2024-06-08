@@ -18,10 +18,10 @@ app = Quart(__name__,template_folder="/bot/templates",static_folder='/bot/static
 app.secret_key = b"tinoy"
 os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "true"
 
-app.config["DISCORD_CLIENT_ID"] = os.getenv("client_id")
-app.config["DISCORD_CLIENT_SECRET"] = os.getenv("client_secret")
-app.config["DISCORD_REDIRECT_URI"] =os.getenv("redirect_url")
-app.config["DISCORD_BOT_TOKEN"] = os.getenv("Token")
+app.config["DISCORD_CLIENT_ID"] = os.getenv("CLIENT_ID")
+app.config["DISCORD_CLIENT_SECRET"] = os.getenv("CLIENT_SECRET")
+app.config["DISCORD_REDIRECT_URI"] =os.getenv("REDIRECT_URL")
+app.config["DISCORD_BOT_TOKEN"] = os.getenv("TOKEN")
 
 ipc_client = ipc.Client(secret_key="tinoy")
 discord = DiscordOAuth2Session(app)

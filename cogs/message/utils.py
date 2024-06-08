@@ -11,16 +11,13 @@ import base64
 import func
 from qrcode import QRCode
 from nextcord.ext import commands
-from nextcord import Color,Embed,VerificationLevel,Status,TextChannel,VoiceChannel,InvalidArgument,Member,ContentFilter
-from nextcord.ext.commands import has_permissions,bot_has_permissions
+from nextcord import Color,Embed,VerificationLevel,Status,TextChannel,VoiceChannel,Member,ContentFilter
 import googletrans
 from asyncio import sleep
-from func import in_math,convert
+from func import convert
 from io import BytesIO
 from aiohttp import ClientSession
-from PIL import Image
 from unidecode import unidecode
-from typing import Literal
 
 
 pf = os.getenv("prefix")

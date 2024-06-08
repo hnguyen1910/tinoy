@@ -15,7 +15,7 @@ load_dotenv()
 
 
 pf = os.getenv('prefix')
-Token = str(os.getenv('Token'))
+token = str(os.getenv('TOKEN'))
 apikey = None
 
 intent = nextcord.Intents.all()
@@ -146,7 +146,7 @@ def main():
 	bot.vername = "DASHBOARD UPDATE"
 	bot.load_extension('cogs.server')
 	# bot.loop.create_task(serve(bot.app,config))
-	bot.run(Token,reconnect=True)
+	bot.run(token,reconnect=True)
 
 if __name__ == "__main__":
 	main()

@@ -1,6 +1,6 @@
 import os
 import nextcord
-import datetime
+from datetime import datetime,timezone
 from nextcord.ext import commands
 
 INVIS_CHAR = '‎'
@@ -9,16 +9,20 @@ INV_LINK = nextcord.utils.oauth_url(client_id=os.getenv('client_id'),scopes=('bo
 class HelpEmbed(nextcord.Embed): #Can be use for both Context and Interaction
 	def __init__(self,ctx, **kwargs):
 		super().__init__(**kwargs)
-		self.timestamp = datetime.datetime.utcnow()
+		self.timestamp = datetime.now(timezone.utc)
 		self.color=nextcord.Color.from_rgb(255,0,0)
-		self.set_author(name=ctx.bot.user.display_name or ctx.client.user.display_name,icon_url=ctx.bot.user.display_avatar.url or ctx.client.user.display_avatar.url)
+		bot_name = ctx.bot.user.display_name or ctx.client.user.display_name
+		bot_icon = ctx.bot.user.display_avatar.url or ctx.client.user.display_avatar.url
+		author_name = ctx.author.display_name or ctx.user.display_name
+		author_icon = ctx.author.display_avatar.url or ctx.user.display_avatar.url
+		self.set_author(name=bot_name,icon_url=bot_icon)
 		self.add_field(name=INVIS_CHAR, value=f"[Mời tôi!]({INV_LINK})", inline=False)
-		self.set_footer(text=f'Yêu cầu bởi {ctx.author.display_name or ctx.user.display_name}',icon_url=ctx.author.display_avatar.url or ctx.user.display_avatar.url)
+		self.set_footer(text=f'Yêu cầu bởi {author_name}',icon_url=author_icon)
 		
 
 
 class HelpSelect(nextcord.ui.Select):
-	def __init__(self, ctx: commands.Context, options):
+	def __init__(self, ctx, options):
 		super().__init__(placeholder="Hãy chọn một danh mục", options=options)
 		self.ctx = ctx
 
@@ -35,7 +39,7 @@ class HelpSelect(nextcord.ui.Select):
 
 
 class HelpMenu(nextcord.ui.View):
-	def __init__(self, ctx: commands.Context, mapping):
+	def __init__(self, ctx, mapping):
 		super().__init__(timeout=None)
 		self.ctx = ctx
 		self.mapping = mapping
@@ -82,14 +86,12 @@ class HelpMenu(nextcord.ui.View):
 
 			embed = HelpEmbed(ctx=self.ctx,title="Tất cả lệnh")
 			for cog,cmds in self.mapping.items():
-				all_cm = []
-				_cl = []
 				cog_name = cog.qualified_name
+				fcmd = []
 				for command in cmds:
-					all_cm.append(command)
 					if command.hidden is False:
-						_cl.append(command.name)
-				commands_str ="`{}`".format("`, `".join(_cl))
+						fcmd.append(command.name)
+				commands_str ="`{}`".format("`, `".join(fcmd))
 				if cmds is not None and cmds != []:
 					embed.add_field(name=cog_name,value=commands_str)
 
@@ -121,9 +123,6 @@ class TinoyHelp(commands.HelpCommand):
 		await self.get_destination().send(**kwargs)
 		
 	async def send_bot_help(self, mapping):
-
-		
-		
 		all_cogs = []
 		
 		for cog,cmds in mapping.items():

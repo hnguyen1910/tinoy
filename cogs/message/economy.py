@@ -1,9 +1,7 @@
 import os
-import json
 import random
 import nextcord
 import secrets
-import aiosqlite
 import asyncio
 import datetime
 from asyncio import sleep
@@ -16,9 +14,9 @@ import func
 from image.data.dice import dice
 from typing import Literal,Optional
 
-cur = os.getenv('currency','NC0in')
-min_cur = 100
-max_cur = 50000
+cur = os.getenv('CURRENCY','NC0in')
+min_cur = int(os.getenv("MIN_CUR",100))
+max_cur = int(os.getenv("MAX_CUR",50000))
 
 class TaixiuView(nextcord.ui.View):
 	def __init__(self,ctx):
