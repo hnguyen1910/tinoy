@@ -358,7 +358,7 @@ class Music(commands.Cog):
 
         ctx.voice_state.voice = await destination.connect()
 
-    @nextcord.slash_command(name='leave', aliases=['disconnect'])
+    @nextcord.slash_command(name='leave')
     @commands.has_permissions(manage_guild=True)
     async def _leave(self, ctx: nextcord.Interaction):
         """Clears the queue and leaves the voice channel."""
@@ -382,7 +382,7 @@ class Music(commands.Cog):
         ctx.voice_state.volume = volume / 100
         await ctx.send('Volume of the player set to {}%'.format(volume))	
 
-    @nextcord.slash_command(name='now', aliases=['current', 'playing'])
+    @nextcord.slash_command(name='now')
     async def _now(self, ctx: nextcord.Interaction):
         """Displays the currently playing song."""
 
