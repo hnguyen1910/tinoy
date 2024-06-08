@@ -139,7 +139,7 @@ class Fun(commands.Cog,description="Những lệnh vui nhộn"):
 		await ctx.send(f'<a:sparkle:958718759403659365> Số ngẫu nhiên của bạn là **{random.randint(0, num)}** <a:sparkle:958718759403659365>')
 			
 	@commands.command(aliases=['howgay', 'gay', 'gr'],description="Bạn có bao nhêu phần trăm gay? [ONLY FOR FUN]")
-	async def gay(self,ctx, member: nextcord.Member = None):
+	async def _gay(self,ctx, member: nextcord.Member = None):
 		if member == None:
 			member = ctx.author
 		gayrate = random.randint(0, 101)
