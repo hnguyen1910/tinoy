@@ -10,6 +10,11 @@ class IpcRoutes(commands.Cog):
 		self.bot = bot
 
 	@ipc.server.route()
+	async def get_command_count(self,abc="abc"):
+		commands = self.bot.commands
+		return len(commands)
+
+	@ipc.server.route()
 	async def get_user_count(self,abc="abc"):
 		users = self.bot.users
 		count = len(users)

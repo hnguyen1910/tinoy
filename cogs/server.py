@@ -14,7 +14,7 @@ from quart_nextcord import DiscordOAuth2Session,Unauthorized,requires_authorizat
 dotenv.load_dotenv()
 
 
-app = Quart(__name__,template_folder="/bot/templates",static_folder='/bot/static',static_url_path='/')
+app = Quart(__name__,template_folder="/bot/templates",static_folder='/bot/static',static_url_path='/static')
 app.secret_key = b"tinoy"
 os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "true"
 
@@ -33,11 +33,12 @@ async def home():
 	logged = ""
 	tu = await ipc_client.request("get_user_count")
 	tg = await ipc_client.request("get_guild_count")
+	tc = await ipc_client.request("get_command_count")
 	if await discord.authorized:
 		logged = True
 		mem = await discord.fetch_user()
 		money = await get_balance(mem.id)
-		return await render_template("home.html",logged=logged,balance=money,user=mem.name,total_users=tu,total_guilds=tg)
+		return await render_template("home.html",logged=logged,balance=money,user=mem.name,total_users=tu,total_guilds=tg,total_commands=tc)
 	return await render_template("home.html",logged=logged,total_users=tu,total_guilds=tg)
 
 @app.route("/manage/")
@@ -94,7 +95,7 @@ async def logout():
 
 @app.route("/invite/")
 async def invite():
-	iv = str(nextcord.utils.oauth_url(client_id=os.getenv("client_id"),scopes=('bot','applications.commands',)))+"&permissions=8"
+	iv = str(nextcord.utils.oauth_url(client_id=os.getenv("CLIENT_ID"),scopes=('bot','applications.commands',)))+"&permissions=8"
 	return redirect(iv)
 
 @app.errorhandler(404)

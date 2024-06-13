@@ -1,190 +1,320 @@
+<!DOCTYPE html>
 <html>
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
-    <meta name="description" content="Một con bot toẹt vời">
-    <meta name="theme-color" content="#f54254">
-    <title>Tinoy</title>
-
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-    <link rel="manifest" href="/site.webmanifest">
-    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tinoy - A multifunctional discord bot.</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bulma/1.0.1/css/bulma.min.css" integrity="sha512-dF4b2QV/0kq+qlwefqCyb+edbWZ63ihXhE4A2Pju3u4QyaeFzMChqincJsKYwghbclpLE92jPb9yaz/LQ8aNlg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="/static/css/home.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js" integrity="sha512-A7AYk1fGKX6S2SsHywmPkrnzTZHrgiVT7GcQkLGDe2ev0aWb8zejytzS8wjo7PGEXKqJOrjQ4oORtnimIRZBtw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tippy.js/6.3.7/tippy.umd.min.js" integrity="sha512-2TtfktSlvvPzopzBA49C+MX6sdc7ykHGbBQUTH8Vk78YpkXVD5r6vrNU+nOmhhl1MyTWdVfxXdZfyFsvBvOllw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://kit.fontawesome.com/0820a2b253.js" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" integrity="sha512-894YE6QWD5I59HgZOGReFYm4dnWc1Qt5NtvYSaNcOP+u1T9qYdvdihz0PPSiiqn/+/3e7Jo4EaG7TubfWGUrMQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="/static/js/home.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/2.11.8/umd/popper.min.js" integrity="sha512-TPh2Oxlg1zp+kz3nFA0C5vVC6leG/6mm1z9+mA81MI5eaUVqasPLO8Cuk4gMF4gUfP5etR73rgU/8PNMsSesoQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png">
+    <link rel="manifest" href="/static/site.webmanifest">
+    <link rel="mask-icon" href="/static/safari-pinned-tab.svg" color="#5bbad5">
     <meta name="msapplication-TileColor" content="#da532c">
     <meta name="theme-color" content="#ffffff">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Alfa+Slab+One">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.5.2/animate.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
+  </head>.
+  <body>
+    <!-- Back To Top Start -->
+    <a id="backtotop" data-tippy-content="Back To Top.">
+      <i class="fa-solid fa-angle-up has-text-white fa-2xl mt-5"></i>
+    </a>
+    <!-- Back To Top End -->
 
-  
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.4/jquery.min.js" integrity="sha512-pumBsjNRGGqkPzKHndZMaAG+bir374sORyzM3uulLV14lN5LyykqNk8eEeUlUkB3U0M4FApyaHraT65ihJhDpQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="https://kit.fontawesome.com/0820a2b253.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct" crossorigin="anonymous"></script>
-    <style>
+    <!-- Navbar Start -->
+    <nav
+      class="navbar is-fixed-top"
+      role="navigation"
+      aria-label="main navigation"
+    >
+      <div class="navbar-brand mt-2 mb-2">
+        <a class="navbar-item" href="#">
+          <strong>Tinoy</strong>
+        </a>
 
+        <a
+          role="button"
+          class="navbar-burger has-text-white"
+          data-target="navMenu"
+          aria-label="menu"
+          aria-expanded="false"
+        >
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+        </a>
+      </div>
 
-:root {
-  --main-color: #f54254;
-  --background: #1d1d1e;
-  --secondary: #262626;
-  --link: #f54254;
-  --text-color: #fff;
-  --secondary-text-color: #dcdcdc;
-}
+      <div id="navbarBasicExample" class="navbar-menu">
+        <div class="navbar-start">
+          <a href="#" class="navbar-item is-tab">
+            Trang chủ
+          </a>
 
-/* scroll bar */
+          <a href="#features" class="navbar-item is-tab">
+            Tính năng
+          </a>
 
-::-webkit-scrollbar {
-  width: 8px;
-}
+          <a href="#stats" class="navbar-item is-tab">
+            Thống kê
+          </a>
 
-::-webkit-scrollbar-track {
-  background: black;
-}
+          <!-- <a href="#" class="navbar-item is-tab">
+            Tài liệu
+          </a> -->
+        </div>
 
-::-webkit-scrollbar-thumb {
-  background: var(--main-color);
-}
+        <div class="navbar-end">
+          <a href="#" class="navbar-item is-tab" target="_blank">
+            <i class="fa-brands fa-discord"></i>
+          </a>
 
-.footer-dark {
-  padding: 50px 0;
-}
+          <a href="#" class="navbar-item is-tab" target="_blank">
+            <i class="fa-brands fa-github"></i>
+          </a>
 
-.footer-dark .item.text {
-  margin-bottom: 36px;
-}
-
-.footer-dark .item.social {
-  text-align: center;
-}
-
-.footer-dark .item.social > a {
-  font-size: 20px;
-  width: 36px;
-  height: 36px;
-  line-height: 36px;
-  display: inline-block;
-  text-align: center;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px rgba(255,255,255,0.4);
-  margin: 0 8px;
-  color: #fff;
-  opacity: 0.75;
-}
-
-.footer-dark .item.social > a:hover {
-  background-color: #474350;
-}
-
-.footer-dark .copyright {
-  text-align: center;
-  padding-top: 24px;
-}
-    </style>
-		<script>
-$('.counting').each(function() {
-  var $this = $(this),
-      countTo = $this.attr('data-count');
-  
-  $({ countNum: $this.text()}).animate({
-    countNum: countTo
-  },
-
-  {
-
-    duration: 4000,
-    easing:'linear',
-    step: function() {
-      $this.text(Math.floor(this.countNum));
-    },
-    complete: function() {
-      $this.text(this.countNum);
-    }
-
-  });  
-  
-
-});
-		</script>
-	
-		
-  </head>
-  <!-------------------------EASTER EGG :)-------------------------------->
-<!--  __  __ _   _ _   _____ ___ ____  _____ ____  ____   ___  ____  _____   ____ ___ ____   ____ ___  ____  ____    ____   ___ _____ -->
-<!-- |  \/  | | | | | |_   _|_ _|  _ \| ____|  _ \|  _ \ / _ \/ ___|| ____| |  _ \_ _/ ___| / ___/ _ \|  _ \|  _ \  | __ ) / _ \_   _|-->
-<!-- | |\/| | | | | |   | |  | || |_) |  _| | |_) | |_) | | | \___ \|  _|   | | | | |\___ \| |  | | | | |_) | | | | |  _ \| | | || |  -->
-<!-- | |  | | |_| | |___| |  | ||  __/| |___|  _ <|  __/| |_| |___) | |___  | |_| | | ___) | |__| |_| |  _ <| |_| | | |_) | |_| || |  -->
-<!-- |_|  |_|\___/|_____|_| |___|_|   |_____|_| \_\_|    \___/|____/|_____| |____/___|____/ \____\___/|_| \_\____/  |____/ \___/ |_|  -->
-<!-------------------------EASTER EGG :)-------------------------------->           
-  <body style="background-color: var(--background);">
-
-  <!-- * NAVBAR -->
-    <div id="top" style="height: 12px;">
-      <nav class="navbar navbar-light navbar-expand fixed-top" style="color: var(--main-color);border-top-width: 6px;border-top-style: solid;background: var(--background);">
-        <div class="container-fluid"><a class="navbar-brand" href="https://tinoy.tinvn.eu.org" style="color: var(--main-color);font-family: 'Alfa Slab One', cursive;">Tinoy</a><button data-toggle="collapse" class="navbar-toggler" data-target="#navcol-1"><span class="sr-only">Nút chuyển hướng</span><span class="navbar-toggler-icon"></span></button>
-          <div class="collapse navbar-collapse" id="navcol-1">
-            <ul class="nav navbar-nav">
-              <li class="nav-item"><a class="nav-link" href="/invite" style="color: var(--text-color);">Mời tôi</a></li>
-              {% if logged %}
-              <li class="nav-item"><a class="nav-link smoothScroll" href="/manage" style="color: var(--text-color);">Trang quản lý</a></li>
-                      <!-- <li><a href="/logout" class="btn btn-primary shadow-none" type="button" style="margin: 5px;background-color: var(--main-color);border-color: var(--main-color);border-radius: 10px;">Đăng xuất</a></li>
-                      
-                                
-                      <li><a href="/login" class="btn btn-primary shadow-none" type="button" style="margin: 5px;background-color: var(--main-color);border-color: var(--main-color);border-radius: 10px;">Đăng nhập</a></li> -->
-              {% endif %}
-            </ul>
+          <div class="navbar-item">
+            <div class="buttons">
+              <a href="/login" class="button is-blurple">
+                <strong
+                  ><i class="fa-solid fa-right-to-bracket mr-2"></i>
+                  Đăng nhập</strong
+                >
+              </a>
+            </div>
           </div>
         </div>
-      </nav>
-    </div>
+      </div>
+    </nav>
+    <!-- Navbar End -->
 
-    <!-- * CONTENT -->
-    <header class="d-xl-flex flex-column justify-content-xl-center align-items-xl-center" style="height: 418px;text-align: center;margin: 55px;"><img class="rounded" src="/icon.png" width="150" height="150" style="margin-top: 30px;">
-        <h1 class="d-xl-flex justify-content-xl-start" style="color: var(--text-color);">Tinoy</h1>
-        {% if logged %}
-        <p style="color: var(--secondary-text-color);">Xin chào <strong>{{user}}</strong>,bạn đang có <strong>{{balance}} NC0in</strong></p>
-        {% else %}
-        <p style="color: var(--secondary-text-color);">Bạn chưa đăng nhập!</p>
-        {% endif %}
-        <div class="tada animated"><div role="group" class="btn-group">
+    <!-- Hero Section Start -->
+    <section class="hero bg-base is-fullheight">
+      <div class="hero-body">
+        <div class="">
+          <div class="columns">
+            <div class="column mr-6 mt-12 is-two-thirds" data-aos="fade-up">
+              <p class="title has-text-white has-text-weight-bold">
+                Đây là Tinoy.
+              </p>
+              <p class="subtitle has-text-grey-light is-size-6 mt-3">
+                Một con bot <strong class="has-text-grey-lighter">trong quá trình thử nghiệm</strong> với nhiều lệnh nhảm nhí nhưng cũng rất hợp lí mà chủ bot đã thêm vào. 
+              </p>
+              <p class="subtitle has-text-danger is-size-6 mt-3">
+                MADE IN VIETNAM 🇻🇳
+              </p>
+              <div class="buttons">
+                <a href="/invite" class="button is-info">
+                    <span class="icon is-small">
+                        <i class="fa-brands fa-discord"></i>
+                    </span>
+                    <strong>Thêm vào Discord</strong>
+                </a>
 
-          <!-- <a href="/invite" class="btn btn-primary shadow-none" type="button" style="margin: 5px;background-color: var(--main-color);border-color: var(--main-color);border-radius: 10px;">Mời tôi</a> -->
- 
-          {% if logged %}
-          <a href="/logout" class="btn btn-primary shadow-none" type="button" style="margin: 5px;background-color: var(--main-color);border-color: var(--main-color);border-radius: 10px;">Đăng xuất <i class="fa-solid fa-right-from-bracket"></i></a>
-          {% else %}
-          <a href="/login" class="btn btn-primary shadow-none" type="button" style="margin: 5px;background-color: var(--main-color);border-color: var(--main-color);border-radius: 10px;">Đăng nhập với Discord <i class="fa-brands fa-discord fa-bounce fa-sm"></i></a>
-          {% endif %}
-        </div></div>
-    </header>
+                <!-- <a href="#" class="button is-primary is-outlined" >
+                  <strong><i class="fa-solid fa-crown"></i> Premium</strong>
+                </a> -->
+              </div>
+            </div>
+            <div class="column mt-6" data-aos="fade-left">
+                <figure class="image has-image-centered">
+                    <img class="vert-move mt-4 is-rounded" src="https://ik.imagekit.io/tcdn/cdn/icon__DzqfxcKI.png?updatedAt=1718264883120" alt="tinoy logo" style="width: 20rem;"/>
+                </figure>
 
-    <!-- * STATS -->
-    <div style="background-color: var(--background);"><div style="height: 150px; overflow: hidden;" ><svg viewBox="0 0 500 150" preserveAspectRatio="none" style="height: 100%; width: 100%;"><path d="M-41.53,-9.56 C167.83,173.98 302.14,-60.89 534.09,89.10 L500.00,0.00 L0.00,0.00 Z" style="stroke: none; fill: var(--secondary);"></path></svg></div></div>
-    <section>
-      <div class="container-fluid text-white">
-        <div class="row row-cols-3 justify-content-center" style="color: var(--secondary-text-color);">
-          <div class="col-auto col-md-6 col-lg-4 text-center pb-5 pt-5 number-item">
-            <h1 style="font-size: 70px;"><strong>{{total_guilds}}</strong></h1>
-            <h4 style="color: var(--main-color);margin-top: -6px;">Tổng máy chủ</h4>
+            </div>
           </div>
-          <div class="col-auto col-lg-4 text-center align-self-center pb-5 pt-5">
-            <h1 style="font-size: 70px;"><strong>{{total_users}}</strong></h1>
-            <h4 style="color: var(--main-color);margin-top: -6px;">Tổng người dùng</h4>
+        </div>
+      </div>
+      <div class="has-text-centered" data-tippy-content="Kéo xuống">
+        <a href="#features"
+          ><i
+            class="fa-solid fa-circle-chevron-down fa-lg vert-move2 has-text-white"
+          ></i
+        ></a>
+      </div>
+    </section>
+    <!-- Hero Section End -->
+
+    <!-- Hero Waves Start -->
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320">
+      <path
+        fill="#1a2634"
+        fill-opacity="1"
+        d="M0,288L24,261.3C48,235,96,181,144,154.7C192,128,240,128,288,149.3C336,171,384,213,432,202.7C480,192,528,128,576,133.3C624,139,672,213,720,213.3C768,213,816,139,864,101.3C912,64,960,64,1008,106.7C1056,149,1104,235,1152,240C1200,245,1248,171,1296,144C1344,117,1392,139,1416,149.3L1440,160L1440,0L1416,0C1392,0,1344,0,1296,0C1248,0,1200,0,1152,0C1104,0,1056,0,1008,0C960,0,912,0,864,0C816,0,768,0,720,0C672,0,624,0,576,0C528,0,480,0,432,0C384,0,336,0,288,0C240,0,192,0,144,0C96,0,48,0,24,0L0,0Z"
+      ></path>
+    </svg>
+    <!-- Hero Waves End -->
+
+    <!-- Features Section Start -->
+    <section id="features" class="section mt-6">
+      <div class="has-text-centered">
+        <h1 class="title lined">Tính năng nổi bật</h1>
+        <div class="line line-center blurple"></div>
+      </div>
+
+      <!-- single feature start (Left) -->
+      <div class="single-feature">
+        <div class="columns mt-6">
+          <div class="column mr-6">
+            <h4 class="title"><span class="blurple">#1</span></h4>
+            <p class="subtitle mt-3">
+                Bạn có thể <strong>tuỳ chỉnh</strong> sáng tạo những tính năng của bot để phù hợp với server.
+            </p>
           </div>
+          <div class="column" data-aos="fade-left">
+            <figure class="image has-image-centered">
+                <img src="https://ik.imagekit.io/tcdn/cdn/customizable_4-Fa7vS_4.gif?updatedAt=1718264883805" alt="customizable" style="width: 23rem;"/>
+            </figure>
+
+          </div>
+        </div>
+      </div>
+      <!-- single feature end (Left) -->
+
+      <!-- single feature start (Right) -->
+      <div class="single-feature">
+        <div class="columns mt-6">
+          <div class="column" data-aos="fade-right">
+            <figure class="image has-image-centered">
+                <img src="https://ik.imagekit.io/tcdn/cdn/alwaysonline_qdvLDG42t.png?updatedAt=1718264882425" alt="online 24/7" style="width: 23rem;"/>
+            </figure>
+          </div>
+          <div class="column">
+            <h4 class="title"><span class="has-text-primary">#2</span></h4>
+            <p class="subtitle mt-3">
+                Bot được chạy trên nền tảng host uy tín, <strong>hoạt động 24/7</strong>
+            </p>
+          </div>
+        </div>
+      </div>
+      <!-- single feature end (Right) -->
+
+      <!-- single feature start (Left) -->
+      <div class="single-feature">
+        <div class="columns mt-6">
+          <div class="column mr-6">
+            <h4 class="title"><span class="has-text-warning">#3</span></h4>
+            <p class="subtitle mt-3">
+                <strong class="has-text-danger">[WORK IN PROGRESS]</strong> Hỗ trợ <strong>slash commands</strong> giúp việc dùng lệnh dễ hơn khi trước
+            </p>
+          </div>
+          <div class="column" data-aos="fade-left">
+            <figure class="image has-image-centered">
+                <img src="https://ik.imagekit.io/tcdn/cdn/slashcommands_4YJD3CzlD.gif?updatedAt=1718265619853" alt="supports slash commands" style="width: 23rem;"/>
+            </figure>
+          </div>
+        </div>
+      </div>
+      <!-- single feature end (Left) -->
+
+      <!-- single feature start (Right) -->
+      <div class="single-feature">
+        <div class="columns mt-6">
+          <div class="column" data-aos="fade-right">
+            <figure class="image has-image-centered">
+                <img src="https://ik.imagekit.io/tcdn/cdn/manycommands_gjAqHO_jS.gif?updatedAt=1718266440362" alt="many commands" style="width: 23rem;"/>
+            </figure>
+          </div>
+          <div class="column">
+            <h4 class="title"><span class="has-text-info">#4</span></h4>
+            <p class="subtitle mt-3">
+                <strong class="has-text-danger">[WORK IN PROGRESS]</strong> <strong>Hệ thống lệnh đa dạng</strong>, từ giải trí cho tới quản lí server
+            </p>
+          </div>
+        </div>
+      </div>
+      <!-- single feature end (Right) -->
+    </section>
+    <!-- Features Section End -->
+
+    <!-- Stats Section Start -->
+    <section id="stats" class="section mt-6">
+      <div class="has-text-centered">
+        <h1 class="title lined">Thống kê</h1>
+        <div class="line line-center blurple"></div>
+      </div>
+
+      <div class="columns mt-6">
+        <div class="column has-text-centered">
+          <p class="title has-text-weight-bold lined">{{total_guilds}}</p>
+          <span class="subtitle has-text-weight-bold blurple"><i class="fa-solid fa-server"></i> Máy chủ</span>
+        </div>
+
+        <div class="column has-text-centered">
+          <p class="title has-text-weight-bold lined">{{total_commands}}</p>
+          <span class="subtitle has-text-weight-bold blurple"><i class="fa-solid fa-terminal"></i> Lệnh</span>
+        </div>
+
+        <div class="column has-text-centered">
+          <p class="title has-text-weight-bold lined">{{total_users}}</p>
+          <span class="subtitle has-text-weight-bold blurple"><i class="fa-solid fa-users"></i> Người dùng</span>
         </div>
       </div>
     </section>
-      
-    <!-- * FOOTER -->
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="var(--secondary)" fill-opacity="1" d="M0,160L48,154.7C96,149,192,139,288,154.7C384,171,480,213,576,218.7C672,224,768,192,864,181.3C960,171,1056,181,1152,192C1248,203,1344,213,1392,218.7L1440,224L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>
-    <div class="footer-dark" style="background: var(--secondary);padding-top: 0px;padding-bottom: 0px;">
-      <div class="container">
-        <p class="copyright" style="color: var(--text-color);"> Tinoy © 2023</p>
-        <p class="copyright" style="color: var(--text-color);padding: 0px;">Theme by&nbsp;<a href="https://itshoozi.com" style="color: var(--main-color);">itsHoozi</a></p>
-        <p style="color: var(--text-color);padding: 0px;font-size:12px;text-align: center;">Discord logo is owned by <a href="https://discord.com">Discord</a></p>
+    <!-- Stats Section End -->
+
+    <!-- Invite Section Start -->
+    <section class="section mt-6">
+      <div class="columns">
+        <div class="column has-text-left">
+          <p class="title has-text-weight-bold">
+            Sẵn sàng để thử <span class="blurple">Tinoy</span> chưa?
+          </p>
+          <p class="subtitle mt-3 has-text-gray">
+            Nếu rồi thì hãy bấm vào nút dưới, nếu chưa thì chừng nào sẵn sàng rồi thì hãy bấm nút dưới :)
+          </p>
+          <a href="#" class="button is-blurple is-medium"
+            ><strong><i class="fa-solid fa-book"></i> Bắt đầu nào!</strong></a
+          >
+        </div>
+
+        <div class="column"></div>
       </div>
-    </div>
-    
+    </section>
+    <!-- Invite Section End -->
+
+    <!-- Footer Section Start -->
+    <footer class="footer bg-base">
+      <div class="content has-text-centered has-text-white">
+        <div class="mb-2">
+          <a href="#" class="has-text-white" target="_blank">
+            <i class="fa-brands fa-discord"></i>
+          </a>
+          &nbsp; &nbsp;
+          <a href="#" class="has-text-white" target="_blank">
+            <i class="fa-brands fa-github"></i>
+          </a>
+        </div>
+
+        <p>
+          <span class="has-text-weight-bold">Tinoy</span>
+          <br />
+          &copy; <span id="cp-year"></span> Copyright Tin (hntinvn). All Rights
+          Reserved.
+        </p>
+
+        <p style="letter-spacing: 0.1em;" class="is-size-7 is-uppercase">
+          Website Designed By
+          <a
+            href="https://jstnlt.my.id"
+            class="blurple has-text-weight-bold"
+            target="_blank"
+            >JstnLT</a
+          >.<br>The Original Website Design is Open Source on <a
+            href="https://github.com/JastinXyz/discord-bot-landing-page-web"
+            class="blurple has-text-weight-bold"
+            target="_blank"
+            >Github</a
+          >
+        </p>
+      </div>
+    </footer>
+    <!-- Footer Section End -->
   </body>
 </html>
