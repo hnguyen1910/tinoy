@@ -81,12 +81,15 @@
 
           <div class="navbar-item">
             <div class="buttons">
-              <a href="/login" class="button is-blurple">
-                <strong
-                  ><i class="fa-solid fa-right-to-bracket mr-2"></i>
-                  Đăng nhập</strong
-                >
+              {% if logged %}
+              <a href="/logout" class="button is-blurple">
+                <strong><i class="fa-solid fa-right-from-bracket"></i>Đăng xuất</strong>
               </a>
+              {% else %}
+              <a href="/login" class="button is-blurple">
+                <strong><i class="fa-solid fa-right-to-bracket mr-2"></i>Đăng nhập</strong>
+              </a>
+              {% endif %}
             </div>
           </div>
         </div>
@@ -116,10 +119,11 @@
                     </span>
                     <strong>Thêm vào Discord</strong>
                 </a>
-
-                <!-- <a href="#" class="button is-primary is-outlined" >
-                  <strong><i class="fa-solid fa-crown"></i> Premium</strong>
-                </a> -->
+                {% if logged %}
+                <a href="/manage" class="button is-blurple">
+                  <strong><i class="fa-solid fa-gear"></i>Quản lí</strong>
+                </a>
+                {% endif %}
               </div>
             </div>
             <div class="column mt-6" data-aos="fade-left">
