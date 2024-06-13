@@ -71,23 +71,29 @@
         </div>
 
         <div class="navbar-end">
-          <a href="#" class="navbar-item is-tab" target="_blank">
+          <!-- <a href="#" class="navbar-item is-tab" target="_blank">
             <i class="fa-brands fa-discord"></i>
           </a>
 
           <a href="#" class="navbar-item is-tab" target="_blank">
             <i class="fa-brands fa-github"></i>
-          </a>
+          </a> -->
 
           <div class="navbar-item">
             <div class="buttons">
               {% if logged %}
               <a href="/logout" class="button is-blurple">
-                <strong><i class="fa-solid fa-right-from-bracket"></i>Đăng xuất</strong>
+                <span class="icon is-small">
+                  <i class="fa-solid fa-right-from-bracket"></i>
+                </span>
+                <strong>Đăng xuất</strong>
               </a>
               {% else %}
               <a href="/login" class="button is-blurple">
-                <strong><i class="fa-solid fa-right-to-bracket mr-2"></i>Đăng nhập</strong>
+                <span class="icon is-small">
+                  <i class="fa-solid fa-right-to-bracket"></i>
+                </span>
+                <strong>Đăng nhập</strong>
               </a>
               {% endif %}
             </div>
@@ -121,7 +127,10 @@
                 </a>
                 {% if logged %}
                 <a href="/manage" class="button is-blurple">
-                  <strong><i class="fa-solid fa-gear"></i>Quản lí</strong>
+                  <span class="icon is-small">
+                    <i class="fa-solid fa-gear"></i>
+                  </span>
+                  <strong>Quản lí</strong>
                 </a>
                 {% endif %}
               </div>
