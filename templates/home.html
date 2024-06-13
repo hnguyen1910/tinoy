@@ -4,13 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Tinoy - A multifunctional discord bot.</title>
+    <meta name="description" content="A multifunctional discord bot by hntinvn"/>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bulma/1.0.1/css/bulma.min.css" integrity="sha512-dF4b2QV/0kq+qlwefqCyb+edbWZ63ihXhE4A2Pju3u4QyaeFzMChqincJsKYwghbclpLE92jPb9yaz/LQ8aNlg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="/static/css/home.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js" integrity="sha512-A7AYk1fGKX6S2SsHywmPkrnzTZHrgiVT7GcQkLGDe2ev0aWb8zejytzS8wjo7PGEXKqJOrjQ4oORtnimIRZBtw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tippy.js/6.3.7/tippy.umd.min.js" integrity="sha512-2TtfktSlvvPzopzBA49C+MX6sdc7ykHGbBQUTH8Vk78YpkXVD5r6vrNU+nOmhhl1MyTWdVfxXdZfyFsvBvOllw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="https://kit.fontawesome.com/0820a2b253.js" crossorigin="anonymous"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" integrity="sha512-894YE6QWD5I59HgZOGReFYm4dnWc1Qt5NtvYSaNcOP+u1T9qYdvdihz0PPSiiqn/+/3e7Jo4EaG7TubfWGUrMQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="/static/js/home.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/2.11.8/umd/popper.min.js" integrity="sha512-TPh2Oxlg1zp+kz3nFA0C5vVC6leG/6mm1z9+mA81MI5eaUVqasPLO8Cuk4gMF4gUfP5etR73rgU/8PNMsSesoQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png">
@@ -295,7 +294,7 @@
     <!-- Footer Section Start -->
     <footer class="footer bg-base">
       <div class="content has-text-centered has-text-white">
-        <div class="mb-2">
+        <!-- <div class="mb-2">
           <a href="#" class="has-text-white" target="_blank">
             <i class="fa-brands fa-discord"></i>
           </a>
@@ -303,7 +302,7 @@
           <a href="#" class="has-text-white" target="_blank">
             <i class="fa-brands fa-github"></i>
           </a>
-        </div>
+        </div> -->
 
         <p>
           <span class="has-text-weight-bold">Tinoy</span>
@@ -311,15 +310,17 @@
           &copy; <span id="cp-year"></span> Copyright Tin (hntinvn). All Rights
           Reserved.
         </p>
-
-        <p style="letter-spacing: 0.1em;" class="is-size-7 is-uppercase">
+      </div>
+      <div class="content has-text-right has-text-grey-dark">
+        <p class="is-size-7 is-uppercase">
           Website Designed By
-          <a
+          <a class="has-text-grey-darker"
             href="https://jstnlt.my.id"
             class="blurple has-text-weight-bold"
             target="_blank"
             >JstnLT</a
           >.<br>The Original Website Design is Open Source on <a
+          class="has-text-grey-darker"
             href="https://github.com/JastinXyz/discord-bot-landing-page-web"
             class="blurple has-text-weight-bold"
             target="_blank"
@@ -329,5 +330,9 @@
       </div>
     </footer>
     <!-- Footer Section End -->
+    <script src="https://unpkg.com/@popperjs/core@2"></script>
+    <script src="https://unpkg.com/tippy.js@6"></script>
+    <script src="/static/js/home.js"></script>
+
   </body>
 </html>

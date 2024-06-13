@@ -1,28 +1,35 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png">
-  <link rel="manifest" href="/static/site.webmanifest">
-  <link rel="mask-icon" href="/static/safari-pinned-tab.svg" color="#5bbad5">
-  <meta name="msapplication-TileColor" content="#da532c">
-  <meta name="theme-color" content="#ffffff">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-	  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.8.0/css/bulma.min.css">
-
-		{% for message in get_flashed_messages() %}
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
+	<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png">
+	<link rel="manifest" href="/static/site.webmanifest">
+	<link rel="mask-icon" href="/static/safari-pinned-tab.svg" color="#5bbad5">
+	<meta name="msapplication-TileColor" content="#da532c">
+	<meta name="theme-color" content="#ffffff">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.8.0/css/bulma.min.css">
+	<title>Dashboard</title>
+	<style type="text/css">
+		.greenborder {border: #4CAF50 solid 5px;-webkit-border-radius:5px;border-radius: 5px;}
+		.redborder {border: hsl(0, 98%, 47%) solid 5px;-webkit-border-radius:5px;border-radius: 5px;}
+	</style>
 	<script>
-  alert("{{ message }}")
+		document.addEventListener('DOMContentLoaded', () => {
+		  (document.querySelectorAll('.notification .delete') || []).forEach(($delete) => {
+			const $notification = $delete.parentNode;
+			const $section = $notification.parentNode
+		
+			$delete.addEventListener('click', () => {
+			  $notification.parentNode.removeChild($notification);
+			  $section.parentNode.removeChild($section);
+			});
+		  });
+		});
 	</script>
-{% endfor %}
-  <title>Dashboard</title>
-  <style type="text/css">
-	.greenborder {border: #4CAF50 solid 5px;-webkit-border-radius:5px;border-radius: 5px;}
-	.redborder {border: hsl(0, 98%, 47%) solid 5px;-webkit-border-radius:5px;border-radius: 5px;}
-  </style>
 </head>
 <!-------------------------EASTER EGG :)-------------------------------->
 <!--  __  __ _   _ _   _____ ___ ____  _____ ____  ____   ___  ____  _____   ____ ___ ____   ____ ___  ____  ____    ____   ___ _____ -->
@@ -30,9 +37,60 @@
 <!-- | |\/| | | | | |   | |  | || |_) |  _| | |_) | |_) | | | \___ \|  _|   | | | | |\___ \| |  | | | | |_) | | | | |  _ \| | | || |  -->
 <!-- | |  | | |_| | |___| |  | ||  __/| |___|  _ <|  __/| |_| |___) | |___  | |_| | | ___) | |__| |_| |  _ <| |_| | | |_) | |_| || |  -->
 <!-- |_|  |_|\___/|_____|_| |___|_|   |_____|_| \_\_|    \___/|____/|_____| |____/___|____/ \____\___/|_| \_\____/  |____/ \___/ |_|  -->
-<!-------------------------EASTER EGG :)-------------------------------->           
+<!-------------------------EASTER EGG :)-------------------------------->     
+
 <body>
-	<div class="container">
+	<!-- Nav Start -->
+	<nav
+	class="navbar is-fixed-top"
+	role="navigation"
+	aria-label="main navigation"
+  >
+	<div class="navbar-brand mt-2 mb-2">
+	  <a class="navbar-item" href="#">
+		<strong>Tinoy</strong>
+	  </a>
+
+	  <a
+		role="button"
+		class="navbar-burger has-text-white"
+		data-target="navMenu"
+		aria-label="menu"
+		aria-expanded="false"
+	  >
+		<span aria-hidden="true"></span>
+		<span aria-hidden="true"></span>
+		<span aria-hidden="true"></span>
+	  </a>
+	</div>
+
+	<div id="navbarBasicExample" class="navbar-menu">
+	  <div class="navbar-start">
+		<a href="/" class="navbar-item is-tab">
+		  Trang chủ
+		</a>
+
+		<a href="/manage" class="navbar-item is-tab is-active">
+		  Quản lí
+		</a>
+	  </div>
+
+	  <div class="navbar-end">
+		<div class="navbar-item">
+		  <div class="buttons">
+			<a href="/logout" class="button is-blurple">
+			  <span class="icon is-small">
+				<i class="fa-solid fa-right-from-bracket"></i>
+			  </span>
+			  <strong>Đăng xuất</strong>
+			</a>
+		  </div>
+		</div>
+	  </div>
+	</div>
+  </nav>
+  <!-- Nav End -->
+	<!-- <div class="container">
 		<div class="block">
 			<a href="{{ url_for('home') }}">
 				<button class="button is-small is-responsive">
@@ -44,34 +102,64 @@
 			</a>
 		</div>
 		<div class="block">
-	<h1 class="title is-spaced">Chào mừng {{user}} đến với trang chỉ huy!</h1>
+	<h1 class="title is-spaced">Chào mừng {{user}} đến với trang quản lí!</h1>
 </div>
 </div>
 <div>
 	<div class="container">
 	<h2 class="subtitle is-spaced">Hãy chọn một server để quản lý!</h2>
-	<section>
-		<div class="columns is-desktop is-mobile is-multiline">
-		{% for guild in guilds %}
-		<div class="column is-one-fifths">
-		<div class="block">
-		<div>
-			<a href="/manage/{{guild.id}}">
-				<figure class="image is-128x128">
-					<img src="{{guild.icon}}" class="{{guild.classcolor}} is-rounded" alt="{{guild.name}}">
-				</figure>
-			</a>
-		</div>
-		<a href="/manage/{{guild.id}}" class='has-text-centered'>
-		{{guild.name}}
-		</a>
-		</div>
-		</div>
-	{% endfor %}
-		</div>
-</section>
+
 	</div>
 </div>
-<br />
+<br /> -->
+
+{% for message in get_flashed_messages() %}
+	<section class="section">
+		<div class="notification">
+			<button class="delete"></button>
+			{{message}}
+		</div>
+	</section>
+{% endfor %}
+  <!-- Hero Section Start -->
+	<section class="hero">
+		<div class="hero-body">
+			<div class="columns">
+				<div class="column mr-6 mt-12 is-two-thirds">
+					<p class="title has-text-black has-text-weight-bold">
+						Trang quản lí
+					</p>
+					<p class="subtitle has-text-grey-light is-size-6 mt-3">
+						Hãy bắt đầu bằng cách chọn một trong những máy chủ phía dưới.
+					</p>
+				</div>
+				<div class="column">
+					<p class="content has-text-left">
+						<strong class="has-text-danger">Đỏ:</strong> bot chưa được mời vào máy chủ <br>
+						<strong class="has-text-success">Xanh:</strong> có thể được quản lí
+					</p>
+				</div>
+			</div>
+		</div>
+	</section>
+	<div class="container">
+		<section class="section">
+			<div class="columns is-multiline">
+			{% for guild in guilds %}
+				<div class="column is-one-fifths">
+					<div class="block">
+						<a href="/manage/{{guild.id}}">
+							<figure class="image is-128x128 is-rounded">
+								<img src="{{guild.icon}}" class="{{guild.classcolor}}" alt="{{guild.name}}">
+							</figure>
+						</a>
+					</div>
+					<a href="/manage/{{guild.id}}" class='has-text-centered'>{{guild.name}}</a>
+				</div>
+			{% endfor %}
+			</div>
+		</section>
+	</div>
+  <!-- Hero Section End -->
 </body>
 </html>

@@ -1,32 +1,75 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{guild.name}}'s Manage page</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.8.0/css/bulma.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
-  <script defer src="https://use.fontawesome.com/releases/v6.0.0/js/all.js"></script>
-  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png">
-  <link rel="manifest" href="/static/site.webmanifest">
-  <link rel="mask-icon" href="/static/safari-pinned-tab.svg" color="#5bbad5">
-  <meta name="msapplication-TileColor" content="#da532c">
-  <meta name="theme-color" content="#ffffff">
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-  (document.querySelectorAll('.notification .delete') || []).forEach(($delete) => {
-    const $notification = $delete.parentNode;
-
-    $delete.addEventListener('click', () => {
-      $notification.parentNode.removeChild($notification);
-    });
-  });
-});
-</script>
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>{{guild.name}}'s Manage page</title>
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.8.0/css/bulma.min.css">
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct" crossorigin="anonymous"></script>
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
+	<script defer src="https://use.fontawesome.com/releases/v6.0.0/js/all.js"></script>
+	<link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
+	<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png">
+	<link rel="manifest" href="/static/site.webmanifest">
+	<link rel="mask-icon" href="/static/safari-pinned-tab.svg" color="#5bbad5">
+	<meta name="msapplication-TileColor" content="#da532c">
+	<meta name="theme-color" content="#ffffff">
+	<script>
+		document.addEventListener('DOMContentLoaded', () => {
+			(document.querySelectorAll('.notification .delete') || []).forEach(($delete) => {
+			const $notification = $delete.parentNode;
+			const $section = $notification.parentNode
+			$delete.addEventListener('click', () => {
+				$notification.parentNode.removeChild($notification);
+				$section.parentNode.removeChild($section);
+			});
+			});
+		});
+		document.addEventListener('DOMContentLoaded', () => {
+			// Functions to open and close a modal
+			function openModal($el) {
+			  $el.classList.add('is-active');
+			}
+		  
+			function closeModal($el) {
+			  $el.classList.remove('is-active');
+			}
+		  
+			function closeAllModals() {
+			  (document.querySelectorAll('.modal') || []).forEach(($modal) => {
+				closeModal($modal);
+			  });
+			}
+		  
+			// Add a click event on buttons to open a specific modal
+			(document.querySelectorAll('.js-modal-trigger') || []).forEach(($trigger) => {
+			  const modal = $trigger.dataset.target;
+			  const $target = document.getElementById(modal);
+		  
+			  $trigger.addEventListener('click', () => {
+				openModal($target);
+			  });
+			});
+		  
+			// Add a click event on various child elements to close the parent modal
+			(document.querySelectorAll('.modal-close-btn') || []).forEach(($close) => {
+			  const $target = $close.closest('.modal');
+		  
+			  $close.addEventListener('click', () => {
+				closeModal($target);
+			  });
+			});
+		  
+			// Add a keyboard event to close all modals
+			document.addEventListener('keydown', (event) => {
+			  if(event.key === "Escape") {
+				closeAllModals();
+			  }
+			});
+		  });
+	</script>
 </head>
 <!-------------------------EASTER EGG :)-------------------------------->
 <!--  __  __ _   _ _   _____ ___ ____  _____ ____  ____   ___  ____  _____   ____ ___ ____   ____ ___  ____  ____    ____   ___ _____ -->
@@ -38,7 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <body>
 
 
-	<div class="container">
+	<!-- <div class="container">
 		{% if message %}
 		<div class="notification">
 			<button class="delete"></button>
@@ -66,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		</div>
 		<div class="box">
 		<div class="block">
-			<form method="POST">
+			
 				<div class="field">
 					<label class="label">Prefix mới</label>
 					<div class="control has-icons-left">
@@ -83,6 +126,95 @@ document.addEventListener('DOMContentLoaded', () => {
 				</div>
 			</form>
 		</div>
+		</div> -->
+	<!-- Nav Start -->
+	<nav class="breadcrumb is-fixed-top has-background-white" aria-label="breadcrumbs">
+		<ul>
+		  <li><a href="/">Tinoy</a></li>
+		  <li><a href="/manage">Trang quản lí</a></li>
+		  <li class="is-active"><a href="#" aria-current="page">{{guild.name}}</a></li>
+		</ul>
+	  </nav>
+	<!-- Nav End -->
+{% for message in get_flashed_messages() %}
+	<section class="section">
+		<div class="notification">
+			<button class="delete"></button>
+			{{message}}
 		</div>
-	</body>
+	</section>
+{% endfor %}
+  <!-- Hero Section Start -->
+	<section class="hero is-halfheight">
+		<div class="hero-body">
+			<div class="columns">
+				<div class="column is-full">
+					<p class="title has-text-black has-text-weight-bold">
+						{{guild.name}}
+					</p>
+					<p class="subtitle has-text-grey-light is-size-6 mt-3">
+						Chọn những chức năng phía dưới!
+					</p>
+				</div>
+			</div>
+		</div>
+	</section>
+  <!-- Hero Section End -->
+
+  <!-- Prefix Section Start -->
+  <!-- Prefix Trigger -->
+	<section class="section js-modal-trigger" data-target="prefixmodal">
+		<div class="container">
+			<div class="box" >
+				<h4 class="content">
+					Prefix
+				</h4>
+				<span class="icon is-large is-pulled-right">
+					<i class="fa-solid fa-2x fa-chevron-right fa-fade"></i>
+				</span>
+				<p class="content">
+					Chỉnh sửa prefix
+				</p>
+			</div>
+		</div>
+	</section>
+
+
+  <!-- Prefix Form Start-->
+  <form method="POST">
+	<div class="modal" id="prefixmodal">
+		<div class="modal-background"></div>
+		<div class="modal-card">
+			<header class="modal-card-head">
+				<p class="modal-card-title">Chỉnh sửa prefix</p>
+			</header>
+			<section class="modal-card-body">
+				<p class="content">Prefix hiện tại là <strong>{{guild.prefix}}</strong></p>
+				<div class="field">
+					<label class="label">Prefix mới</label>
+					<div class="control has-icons-left">
+						<input class="input" type="text" name="newprefix" placeholder="Nhập prefix mới vào đây!" required>
+						<span class="icon is-small is-left"><i class="fas fa-gear"></i></span>
+					</div>
+				</div>
+			</section>
+			<footer class="modal-card-foot">
+				<div class="field is-grouped">
+					<p class="control">
+						<button class="button is-success" type="submit">
+							Đổi prefix
+						</button>
+					</p>
+					<p class="control">
+						<button class="button is-light modal-close-btn">
+							Huỷ bỏ
+						</button>
+					</p>
+				</div>
+			</footer>
+		</div>
+	</div>
+</form>
+<!-- Prefix Form End-->
+</body>
 </html>
