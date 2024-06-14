@@ -11,25 +11,12 @@
 	<meta name="msapplication-TileColor" content="#da532c">
 	<meta name="theme-color" content="#ffffff">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.8.0/css/bulma.min.css">
+
 	<title>Dashboard</title>
-	<style type="text/css">
-		.greenborder {border: #4CAF50 solid 5px;-webkit-border-radius:5px;border-radius: 5px;}
-		.redborder {border: hsl(0, 98%, 47%) solid 5px;-webkit-border-radius:5px;border-radius: 5px;}
-	</style>
-	<script>
-		document.addEventListener('DOMContentLoaded', () => {
-		  (document.querySelectorAll('.notification .delete') || []).forEach(($delete) => {
-			const $notification = $delete.parentNode;
-			const $section = $notification.parentNode
-		
-			$delete.addEventListener('click', () => {
-			  $notification.parentNode.removeChild($notification);
-			  $section.parentNode.removeChild($section);
-			});
-		  });
-		});
-	</script>
+	<link rel="stylesheet" href="/static/css/manage.css" />
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bulma/1.0.1/css/bulma.min.css" integrity="sha512-dF4b2QV/0kq+qlwefqCyb+edbWZ63ihXhE4A2Pju3u4QyaeFzMChqincJsKYwghbclpLE92jPb9yaz/LQ8aNlg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+	<script src="/static/js/manage.js"></script>
 </head>
 <!-------------------------EASTER EGG :)-------------------------------->
 <!--  __  __ _   _ _   _____ ___ ____  _____ ____  ____   ___  ____  _____   ____ ___ ____   ____ ___  ____  ____    ____   ___ _____ -->
@@ -47,13 +34,13 @@
 	aria-label="main navigation"
   >
 	<div class="navbar-brand mt-2 mb-2">
-	  <a class="navbar-item" href="#">
+	  <a class="navbar-item" href="/">
 		<strong>Tinoy</strong>
 	  </a>
 
 	  <a
 		role="button"
-		class="navbar-burger has-text-white"
+		class="navbar-burger has-text-black"
 		data-target="navMenu"
 		aria-label="menu"
 		aria-expanded="false"
@@ -122,7 +109,7 @@
 	</section>
 {% endfor %}
   <!-- Hero Section Start -->
-	<section class="hero">
+	<section class="section hero">
 		<div class="hero-body">
 			<div class="columns">
 				<div class="column mr-6 mt-12 is-two-thirds">
@@ -136,7 +123,8 @@
 				<div class="column">
 					<p class="content has-text-left">
 						<strong class="has-text-danger">Đỏ:</strong> bot chưa được mời vào máy chủ <br>
-						<strong class="has-text-success">Xanh:</strong> có thể được quản lí
+						<strong class="has-text-success">Xanh:</strong> có thể được quản lí<br>
+						<strong class="has-text-info">Nếu không có máy chủ:</strong> bạn không có quyền quản lí trong server nào cả
 					</p>
 				</div>
 			</div>
@@ -144,17 +132,17 @@
 	</section>
 	<div class="container">
 		<section class="section">
-			<div class="columns is-multiline">
+			<div class="columns is-multiline is-mobile">
 			{% for guild in guilds %}
 				<div class="column is-one-fifths">
 					<div class="block">
 						<a href="/manage/{{guild.id}}">
-							<figure class="image is-128x128 is-rounded">
-								<img src="{{guild.icon}}" class="{{guild.classcolor}}" alt="{{guild.name}}">
+							<figure class="image is-128x128">
+								<img src="{{guild.icon}}" class="{{guild.classcolor}} is-rounded" alt="{{guild.name}}">
 							</figure>
 						</a>
 					</div>
-					<a href="/manage/{{guild.id}}" class='has-text-centered'>{{guild.name}}</a>
+					<a href="/manage/{{guild.id}}" class='has-text-centered'>{{guild.shortname}}</a>
 				</div>
 			{% endfor %}
 			</div>

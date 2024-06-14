@@ -1,6 +1,6 @@
 from hypercorn.config import Config
 
-config = Config()
-
-config.bind = ["0.0.0.0:8080"]
-config.server_names = ["tinoy.tinvn.eu.org","tinoy.fly.dev"]
+class ProductionConfig(Config):
+    def __init__(self):
+        self.bind = ["0.0.0.0:8080"]
+        self.server_names = ["tinoy.tinvn.eu.org","tinoy.fly.dev"]
