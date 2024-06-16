@@ -56,14 +56,6 @@ class Config(commands.Cog,description="Các lệnh dùng để chỉnh sửa (VD
 					await ctx.send('{} là prefix mới của server!'.format(newprefix))
 			await db.commit()
 	
-	@commands.command()
-	async def fixguild(self,ctx):
-		async with aiosqlite.connect("databases/prefixes.sqlite") as db:
-			async with db.cursor() as cursor:
-				await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES(?,?)",(pf,ctx.guild.id))
-			await db.commit()
-
-	
 
 def setup(bot):
 	bot.add_cog(Config(bot))

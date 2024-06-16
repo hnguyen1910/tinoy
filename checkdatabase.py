@@ -21,23 +21,18 @@
 # 			await db.commit()
 
 # asyncio.run(loaddatabase())
-import os
-import sys
+import asyncio
+import aiosqlite
 from os.path import isdir
 
-notworking = []
-for f in os.listdir('databases/'):
-    if isdir('databases/'+f):
-        pass
-    else:
-        notworking.append(f)
-        
-if notworking != []:
-    print(("database not working: " + f for f in notworking),file=sys.stdout)
-    exit('database not working: '+ ", ".join(notworking))
-        
-        
+databases = ["prefixes","economy","logging"]
 
+async def databasecheck():
+    for path in databases:
+        if not isdir(f"databases/{path}.sqlite"):
+            async with aiosqlite.connect(f"databases/{path}.sqlite") as db:
+                async with db.cursor() as cs:
+                    await cs.execute("CREATE TABLE IF NOT EXISTS prefixes (prefix TEXT,guild INTEGER)")
+                await db.commit()
 
-
-		
+asyncio.run(databasecheck())		
