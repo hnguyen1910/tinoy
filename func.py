@@ -9,19 +9,14 @@ import os,dotenv
 import nextcord
 from aiohttp import web
 import aiosqlite
-dotenv.load_dotenv()
-pf = os.getenv("prefix")
 import aiohttp
 from io import BytesIO
 from typing import Union,Literal
 import time
 
-cur = os.getenv('currency','NC0in')
-class Error(Exception):
-	def __init__(self):
-		raise self
-
-import src
+dotenv.load_dotenv()
+pf = os.getenv("PREFIX",'.')
+cur = os.getenv('CURRENCY','NC0in')
 
 async def get_balance(user_id:int) -> int:
 	async with aiosqlite.connect("databases/economy.sqlite") as db:
@@ -255,7 +250,9 @@ def list_to_str_ns(data:list):
 	afterconv = "".join(map(str,data))
 
 import aiosqlite
-async def get_prefix(guild_id):
+async def get_prefix(guild_id=None) -> str:
+	if guild_id is None:
+		return pf
 	async with aiosqlite.connect("databases/prefixes.sqlite") as db:
 			async with db.cursor() as cursor:
 				await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild_id,))
@@ -263,13 +260,13 @@ async def get_prefix(guild_id):
 				if data:
 					return data[0]
 				else:
-					await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES(?,?)",("t!",guild_id,))
+					await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES(?,?)",(pf,guild_id,))
 					await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild_id,))
 					data = await cursor.fetchone()
 					if data:
 						return data[0]
 					else:
-						return "t!"
+						return pf
 
 
 def vi2en(letter:str):
@@ -517,8 +514,7 @@ async def lock_channel(channel):
 async def unlock_channel(channel):
     overwrite = channel.overwrites_for(channel.guild.default_role)
     overwrite.send_messages = True
-    await channel.set_permissions(channel.guild.default_role,
-                                  overwrite=overwrite)
+    await channel.set_permissions(channel.guild.default_role,overwrite=overwrite)
 
 def calculate(exp):
 	o = exp.replace('x', '*')
@@ -529,3 +525,13 @@ def calculate(exp):
 	except:
 		result = None
 	return result
+
+async def timed(coro) -> tuple:
+        """Time the execution of a coroutine."""
+
+        start = time()
+        result = await coro
+        end = time()
+
+        return (result, f"{(end - start) * 1000:.2f}ms")
+

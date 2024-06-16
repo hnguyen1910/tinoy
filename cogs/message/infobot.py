@@ -5,7 +5,7 @@ import aiosqlite
 from nextcord import Embed,Color,Permissions
 from nextcord.ext import commands
 from psutil import virtual_memory as ram
-from func import convert
+from func import convert,timed
 
 pf = os.getenv("prefix")
 client_id = os.getenv("client_id")
@@ -14,10 +14,21 @@ class InfoBot(commands.Cog,description="Lệnh về thông tin của bot"):
 	def __init__(self,bot):
 		self.bot = bot
 
-	@commands.command(description="Xem ping của bot")
-	async def ping(self,ctx):
-		await ctx.send(
-			f'Pong!\nTrả lời trong {round(self.bot.latency * 1000)}ms({round(self.bot.latency * 1000)}miligiây)')
+	@commands.command(description="Xem độ trễ của bot")
+	async def ping(self, ctx):
+		"""Get the bot's websocket and HTTP ping."""
+
+		send = await self.timed(ctx.send("Đang thử gửi tin nhắn..."))
+		msg = send[0]
+		edit = await self.timed(msg.edit(content="Đang thử sửa tin nhắn..."))
+		delete = await self.timed(msg.delete())
+
+		results = Embed(
+			colour=0x87CEEB,
+			title="Ping của Tinoy",
+			description=f"🌐 Ping Websocket: {self.bot.latency * 1000:.2f}ms\n▶️ Gửi tin nhắn: {send[1]}\n🔄 Sửa tin nhắn: {edit[1]}\n🚫 Xoá tin nhắn: {delete[1]}"
+			)
+		await ctx.reply(embed=results)
 		
 	@commands.command(name='invite', aliases=['iv'],description="Mời bot và server")
 	async def invite(self,ctx):

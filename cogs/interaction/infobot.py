@@ -2,9 +2,10 @@ import nextcord
 import os
 import sys #DEBUG
 import datetime
+from func import timed
 from nextcord.ext import commands
 from nextcord.abc import GuildChannel
-from nextcord import slash_command,SlashOption,Interaction,user_command,Thread
+from nextcord import slash_command,SlashOption,Interaction,user_command,Thread,Embed
 from help import HelpEmbed,HelpMenu,HelpSelect
 
 for_test = ([int(guild_id) for guild_id in os.getenv("test_ids").split(",")] if os.getenv("test_ids",None) else nextcord.utils.MISSING)
@@ -59,9 +60,21 @@ class SInfoBot(commands.Cog):
 
 
     @slash_command(name="ping",description="Show ping của bot")
-    async def ping(self,interaction:Interaction):
-        latency = round(self.bot.latency * 1000)
-        await interaction.send("Pong!!! \n"+str(latency)+"ms" )
+    async def ping(self, ctx:Interaction):
+        """Get the bot's websocket and HTTP ping."""
+
+        channel = ctx.channel
+        send = await timed(channel.send("Đang thử gửi tin nhắn..."))
+        msg = send[0]
+        edit = await timed(msg.edit(content="Đang thử sửa tin nhắn..."))
+        delete = await timed(msg.delete())
+
+        results = Embed(
+			colour=0x87CEEB,
+			title="Ping của Tinoy",
+			description=f"🌐 Ping Websocket: {self.bot.latency * 1000:.2f}ms\n▶️ Gửi tin nhắn: {send[1]}\n🔄 Sửa tin nhắn: {edit[1]}\n🚫 Xoá tin nhắn: {delete[1]}"
+			)
+        await ctx.send(embed=results)
 
     async def cog_command_error(self,ctx,e):
         raise commands.CommandError('Có lỗi:'+e)

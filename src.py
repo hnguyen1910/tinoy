@@ -7,9 +7,6 @@ from help import TinoyHelp
 
 pf = os.getenv("prefix",".")
 
-
-
-
 class Tinoy(commands.Bot):
 	def __init__(self,prefix,*args,**kwargs):
 		super().__init__(command_prefix=prefix,*args,**kwargs)
@@ -27,8 +24,8 @@ class Tinoy(commands.Bot):
 		
 	@tasks.loop(minutes=30)
 	async def bot_update(self):
-		self.guild_count =await self.ipc_client.request("get_guild_count")
-		self.user_count =  await self.ipc_client.request("get_user_count")
+		self.guild_count = len((self.guilds))
+		self.user_count =  len((self.users))
 		self.ipc.update_endpoints()
 
 
@@ -40,11 +37,11 @@ class Tinoy(commands.Bot):
 	async def on_ready(self):
 		print('Bot đang đăng nhập vào {0.user}\n==========================='.format(self))
 
-		self.guild_count =await self.ipc_client.request("get_guild_count")
-		self.user_count =  await self.ipc_client.request("get_user_count")
+		self.guild_count = len((self.guilds))
+		self.user_count =  len((self.users))
 		self.change_status.start()
 		self.bot_update.start()
-
+		
 
 		#self.pinging.start()
 
