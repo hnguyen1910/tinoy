@@ -31,7 +31,7 @@ databases = {"prefixes" : "CREATE TABLE IF NOT EXISTS prefixes (prefix TEXT,guil
              }
 
 async def databasecheck():
-    for path,command in databases:
+    for path,command in databases.items():
         if not isdir(f"databases/{path}.sqlite"):
             async with aiosqlite.connect(f"databases/{path}.sqlite") as db:
                 async with db.cursor() as cs:
