@@ -1,6 +1,9 @@
+import os
 import aiosqlite
 import nextcord
 from nextcord.ext import commands
+
+pf = os.getenv("prefix",".")
 
 class Config(commands.Cog,description="Các lệnh dùng để chỉnh sửa (VD: prefix)"):
 	def __init__(self,bot):
@@ -51,6 +54,13 @@ class Config(commands.Cog,description="Các lệnh dùng để chỉnh sửa (VD
 				else:
 					await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES (?,?)",(newprefix,ctx.guild.id,))
 					await ctx.send('{} là prefix mới của server!'.format(newprefix))
+			await db.commit()
+	
+	@commands.command()
+	async def fixguild(self,ctx):
+		async with aiosqlite.connect("databases/prefixes.sqlite") as db:
+			async with db.cursor() as cursor:
+				await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES(?,?)",(pf,ctx.guild.id))
 			await db.commit()
 
 	

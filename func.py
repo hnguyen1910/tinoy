@@ -15,7 +15,7 @@ from typing import Union,Literal
 import time
 
 dotenv.load_dotenv()
-pf = os.getenv("PREFIX",'.')
+pf = os.getenv("prefix",'.')
 cur = os.getenv('CURRENCY','NC0in')
 
 async def get_balance(user_id:int) -> int:

@@ -4,9 +4,10 @@ from nextcord import Embed,Color
 from nextcord.ext import commands
 from asyncio import sleep
 from nextcord.ext.commands import Cog
-event = Cog.listener
+from func import get_prefix
 import aiosqlite
- 
+
+event = Cog.listener
 pf = os.getenv('prefix')
 
 class Events(commands.Cog):
@@ -15,10 +16,15 @@ class Events(commands.Cog):
 		
 	@event()
 	async def on_message(self,message):
+		custom_prefix = await get_prefix(message.guild.id)
 		if self.bot.user.mentioned_in(message):
 			if message.author != self.bot.user:
-
-				await message.channel.send(f"PING GÌ VẬY PA? NÓI GÌ NÓI NHANH LÊN.\n(prefix gốc là {pf})")
+				if not message.guild:
+					if not message.content.startswith(pf):
+						return await message.channel.send(f"PING GÌ VẬY PA? NÓI GÌ NÓI NHANH LÊN.\n(prefix gốc là {pf})")
+					return
+				elif not message.content.startswith(custom_prefix):
+					await message.channel.send(f"PING GÌ VẬY PA? NÓI GÌ NÓI NHANH LÊN.\n(prefix gốc là {pf})")
 
 
 	@event(name="on_command")
