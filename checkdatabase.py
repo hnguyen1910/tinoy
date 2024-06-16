@@ -25,14 +25,17 @@ import asyncio
 import aiosqlite
 from os.path import isdir
 
-databases = ["prefixes","economy","logging"]
+databases = {"prefixes" : "CREATE TABLE IF NOT EXISTS prefixes (prefix TEXT,guild INTEGER)",
+             "economy" : "CREATE TABLE IF NOT EXISTS economy (user_id INTEGER,money_count INTEGER)",
+             "logging" : "CREATE TABLE IF NOT EXISTS logging (channel INTEGER,guild INTEGER)"
+             }
 
 async def databasecheck():
-    for path in databases:
+    for path,command in databases:
         if not isdir(f"databases/{path}.sqlite"):
             async with aiosqlite.connect(f"databases/{path}.sqlite") as db:
                 async with db.cursor() as cs:
-                    await cs.execute("CREATE TABLE IF NOT EXISTS prefixes (prefix TEXT,guild INTEGER)")
+                    await cs.execute(command)
                 await db.commit()
 
 asyncio.run(databasecheck())		
