@@ -17,6 +17,8 @@ class Tinoy(commands.Bot):
 		self.help_command = TinoyHelp()
 		self.on_time = datetime.datetime.now(datetime.timezone.utc)
 		self.voice_states = {}
+		self.guild_count = 0
+		self.user_count = 0
 		self.displaying = cycle([
 			f"❓ Quên prefix? Hãy dùng prefix gốc: '{pf}'",
 			f"💼 Đang quản lí {self.guild_count} máy chủ",
