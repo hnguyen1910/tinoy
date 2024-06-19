@@ -1,29 +1,28 @@
 import os
+import sys
+import signal
+import logging
 import nextcord
 import aiosqlite
-import logging
 from dotenv import load_dotenv
 from src import Tinoy
 from nextcord.ext import commands
-import signal
 
-from nextcord import Embed
 
 
 load_dotenv()
 
 
 
-pf = os.getenv('prefix')
+pf = os.getenv('prefix',".")
 token = str(os.getenv('TOKEN'))
-apikey = None
 
 intent = nextcord.Intents.all()
 
 async def get_prefix(bot, message):
 	if not message.guild:
 		return commands.when_mentioned_or(pf)(bot, message)
-	async with aiosqlite.connect("databases/prefixes.sqlite") as db:
+	async with aiosqlite.connect("databases/tinoy.db") as db:
 		async with db.cursor() as cursor:
 			await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(message.guild.id,))
 			data = await cursor.fetchone()
@@ -45,17 +44,8 @@ async def get_prefix(bot, message):
         
 bot = Tinoy(prefix=get_prefix,intents=intent,status=nextcord.Status.idle)
 
-
-activities = None
-
-
-
 def not_everyone(ctx):
     return not any(m in ctx.message.content for m in ["@here", "@everyone"])
-
-
-
-
 
 @bot.command()
 @commands.is_owner()
@@ -73,22 +63,6 @@ async def unload_cogs(ctx,*,cogs):
 					pass
 	await ctx.send('Đã unload các cog')
 
-
-
-@bot.event
-async def on_disconnect():
-	bot.bot_update.stop()
-	bot.on_time = None
-	bot.change_status.stop()
-
-
-
-
-#logger = logging.getLogger('nextcord')
-#logger.setLevel(logging.DEBUG)
-import logging
-import sys
-
 root = logging.getLogger()
 root.setLevel(logging.DEBUG)
 logging.getLogger("nextcord").setLevel(logging.WARNING)
@@ -103,11 +77,7 @@ formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(messag
 handler.setFormatter(formatter)
 root.addHandler(handler)
 
-
-
 folders = ["message","interaction"]
-
-
 
 for f in folders:
 	for filename in os.listdir(f'./cogs/{f}'):
@@ -142,10 +112,9 @@ async def sigint_handler(sig,fra):
 def main():
 	signal.signal(signal.SIGINT,sigint_handler)
 	bot.ipc.start()
-	bot.version = "0.4.2"
-	bot.vername = "DASHBOARD UPDATE"
+	bot.version = "0.4.5b1"
+	bot.vername = "DATABASES UPDATE [WIP]"
 	bot.load_extension('cogs.server')
-	# bot.loop.create_task(serve(bot.app,config))
 	bot.run(token,reconnect=True)
 
 if __name__ == "__main__":

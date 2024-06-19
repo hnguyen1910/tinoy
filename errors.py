@@ -52,11 +52,3 @@ class RateLimited(MainError):
 		except:
 			return
 		super().__init__(f"Bạn đã bị rate limit,thử lại sau {time} phút")
-
-
-from nextcord.ext.commands import CommandError
-
-class ExistsTrigger(CommandError):
-	def __init__(self):
-		self.message="Trigger đã có sẵn"
-		super().__init__(self.message)

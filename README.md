@@ -1,5 +1,5 @@
 [![Được làm với Nextcord](https://custom-icon-badges.herokuapp.com/badge/-Được%20làm%20với%20Nextcord-0d1620?logo=nextcord)](https://github.com/nextcord/nextcord "Powered by Nextcord Python API Wrapper")
-[![Mời tôi!](https://custom-icon-badges.herokuapp.com/badge/-Mời%20tôi%20vào%20server%20của%20bạn-bec3fd?logo=discord)](https://discord.com/oauth2/authorize?client_id=906191476113961071&permissions=8&scope=bot%20applications.commands)
+[![Mời tôi!](https://custom-icon-badges.herokuapp.com/badge/-Mời%20tôi%20vào%20server%20của%20bạn-bec3fd?logo=discord)](https://discord.com/oauth2/authorize?client_id=1013088687178911806&permissions=8&scope=bot%20applications.commands)
 
 # Tinoy
 
@@ -9,7 +9,7 @@ Like other discord bot, I have a prefix too. It's "**.**"
 
 Use **.help** for commands
 
-**[Invite](https://discord.com/oauth2/authorize?client_id=906191476113961071&permissions=8&scope=bot%20applications.commands) me to your server!**
+**[Invite](https://discord.com/oauth2/authorize?client_id=1013088687178911806&permissions=8&scope=bot%20applications.commands) me to your server!**
 
 ## Environment secrets
 
@@ -36,5 +36,9 @@ Use **.help** for commands
 | CLIENT_SECRET | app's client secret      |
 | REDIRECT_URL  | preset redirect url      |
 
-rsa_authkey: RSA API key <br>
-WT_APIKEY: weather api key
+*BETA FEATURE*
+| KEY           | DESCRIPTION              |
+|---------------|--------------------------|
+| RSA_APIKEY    | RSA API key              |
+| RAPID_APIKEY  | Rapid API key(for RSA)   |
+| WT_APIKEY     | Weather API key          |

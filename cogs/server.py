@@ -91,6 +91,7 @@ async def invite():
 async def manage_guild(guild_id):
 	user =await discord.fetch_user()
 	guild = await ipc_client.request(endpoint="get_guild_data",guild_id=guild_id)
+	guild["shortname"] = (guild["name"][:25] + '...') if len(guild["name"]) > 28 else guild["name"]
 	for g in(await discord.fetch_guilds()):
 		if int(g.id) == guild_id:
 			dguild = g
@@ -102,7 +103,7 @@ async def manage_guild(guild_id):
 		if (await request.form)["newprefix"] is not None:
 
 			newprefix = (await request.form)["newprefix"]
-			async with aiosqlite.connect("databases/prefixes.sqlite") as db:
+			async with aiosqlite.connect("databases/tinoy.db") as db:
 				async with db.cursor() as cs:
 					await cs.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild_id,))
 					data = await cs.fetchone()
@@ -150,6 +151,5 @@ def setup(bot):
 	from configs import ProductionConfig
 	bot.server = app
 	bot.loop.create_task(serve(app,ProductionConfig()))
-#	bot.loop.create_task(app.run_task(host="0.0.0.0",port=8080,debug=True)) e
 
 

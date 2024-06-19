@@ -12,7 +12,7 @@ class Config(commands.Cog,description="Các lệnh dùng để chỉnh sửa (VD
 	@commands.command(aliases=["setlog","setlogchannel","logging"])
 	@commands.has_permissions(administrator=True)
 	async def logchannel(self,ctx, channel: nextcord.TextChannel):
-		async with aiosqlite.connect("databases/logging.sqlite") as db:
+		async with aiosqlite.connect("databases/tinoy.db") as db:
 			async with db.cursor() as cursor:
 				await cursor.execute("SELECT channel FROM logging WHERE guild = ?",(ctx.guild.id,))
 				data = await cursor.fetchone()
@@ -44,7 +44,7 @@ class Config(commands.Cog,description="Các lệnh dùng để chỉnh sửa (VD
 	@commands.command(aliases=['sp'])
 	@commands.has_permissions(administrator=True)
 	async def setprefix(self,ctx, *, newprefix):
-		async with aiosqlite.connect("databases/prefixes.sqlite") as db:
+		async with aiosqlite.connect("databases/tinoy.db") as db:
 			async with db.cursor() as cursor:
 				await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(ctx.guild.id,))
 				data = await cursor.fetchone()

@@ -12,9 +12,10 @@ from async_timeout import timeout
 from nextcord import slash_command,SlashOption
 from src import Tinoy
 
-# Silence useless bug reports messages
 youtube_dl.utils.bug_reports_message = lambda: ''
 OWNER_ID = os.getenv("OWNER_ID","834446726445269090")
+for_test = ([int(guild_id) for guild_id in os.getenv("test_ids").split(",")] if os.getenv("test_ids",None) else nextcord.utils.MISSING)
+
 
 class VoiceError(Exception):
     pass
@@ -331,7 +332,7 @@ class Music(commands.Cog):
                 await voice_state.stop()
                 del self.bot.voice_states[before.channel.guild.id]
 
-    @slash_command(name='join')
+    @slash_command(name='join',guild_ids=for_test)
     async def _join(self, ctx: nextcord.Interaction):
         """Joins a voice channel."""
 
@@ -343,7 +344,7 @@ class Music(commands.Cog):
         ctx.voice_state.voice = await destination.connect()
         await ctx.send("Đang join...")
 
-    @slash_command(name='summon')
+    @slash_command(name='summon',guild_ids=for_test)
     @commands.has_permissions(manage_guild=True)
     async def _summon(self, ctx: nextcord.Interaction, *, channel: nextcord.VoiceChannel = None):
         """Summons the bot to a voice channel.
@@ -360,7 +361,7 @@ class Music(commands.Cog):
 
         ctx.voice_state.voice = await destination.connect()
 
-    @slash_command(name='leave')
+    @slash_command(name='leave',guild_ids=for_test)
     @commands.has_permissions(manage_guild=True)
     async def _leave(self, ctx: nextcord.Interaction):
         """Clears the queue and leaves the voice channel."""
@@ -371,7 +372,7 @@ class Music(commands.Cog):
         await ctx.voice_state.stop()
         del self.bot.voice_states[ctx.guild.id]
 
-    @slash_command(name='volume')
+    @slash_command(name='volume',guild_ids=for_test)
     async def _volume(self, ctx: nextcord.Interaction, *, volume: int):
         """Sets the volume of the player."""
 
@@ -384,13 +385,13 @@ class Music(commands.Cog):
         ctx.voice_state.volume = volume / 100
         await ctx.send('Volume of the player set to {}%'.format(volume))	
 
-    @slash_command(name='now')
+    @slash_command(name='now',guild_ids=for_test)
     async def _now(self, ctx: nextcord.Interaction):
         """Displays the currently playing song."""
 
         await ctx.send(embed=ctx.voice_state.current.create_embed())
 
-    @slash_command(name='pause')
+    @slash_command(name='pause',guild_ids=for_test)
     @commands.has_permissions(manage_guild=True)
     async def _pause(self, ctx: nextcord.Interaction):
         """Pauses the currently playing song."""
@@ -399,7 +400,7 @@ class Music(commands.Cog):
             ctx.voice_state.voice.pause()
             await ctx.send("Đang dừng nhạc...")
 
-    @slash_command(name='resume')
+    @slash_command(name='resume',guild_ids=for_test)
     @commands.has_permissions(manage_guild=True)
     async def _resume(self, ctx: nextcord.Interaction):
         """Resumes a currently paused song."""
@@ -408,7 +409,7 @@ class Music(commands.Cog):
             ctx.voice_state.voice.resume()
             await ctx.send("Đang tiếp tục nhạc...")
 
-    @slash_command(name='stop')
+    @slash_command(name='stop',guild_ids=for_test)
     @commands.has_permissions(manage_guild=True)
     async def _stop(self, ctx: nextcord.Interaction):
         """Stops playing song and clears the queue."""
@@ -422,7 +423,7 @@ class Music(commands.Cog):
         del self.bot.voice_states[ctx.guild.id]
         await ctx.send('Đang dừng...')
 
-    @slash_command(name='skip')
+    @slash_command(name='skip',guild_ids=for_test)
     async def _skip(self, ctx: nextcord.Interaction):
         """Vote to skip a song. The requester can automatically skip.
         3 skip votes are needed for the song to be skipped.
@@ -450,7 +451,7 @@ class Music(commands.Cog):
         else:
             await ctx.send('Bạn đã bầu để bỏ qua nhạc rồi.',ephemeral=True)
 
-    @slash_command(name='queue')
+    @slash_command(name='queue',guild_ids=for_test)
     async def _queue(self, ctx: nextcord.Interaction, *, page: int = 1):
         """Shows the player's queue.
         You can optionally specify the page to show. Each page contains 10 elements.
@@ -473,7 +474,7 @@ class Music(commands.Cog):
                  .set_footer(text='Trang {}/{}'.format(page, pages)))
         await ctx.send(embed=embed)
 
-    @slash_command(name='shuffle')
+    @slash_command(name='shuffle',guild_ids=for_test)
     async def _shuffle(self, ctx: nextcord.Interaction):
         """Shuffles the queue."""
 
@@ -483,7 +484,7 @@ class Music(commands.Cog):
         ctx.voice_state.songs.shuffle()
         await ctx.send('Đã trộn danh sách nhạc.')
     
-    @slash_command(name='convert',description= 'Chuyển nhạc thành file wav hoặc mp3')
+    @slash_command(name='convert',description= 'Chuyển nhạc thành file wav hoặc mp3',guild_ids=for_test)
     async def _convert(self, ctx:nextcord.Interaction, url:str = SlashOption(description="URL cần tải",required=True), format:str =  SlashOption(description="Định dạng tải", choices=['wav','mp3'])):
         ydl_opts = {
             'format': 'bestaudio/best',
@@ -512,7 +513,7 @@ class Music(commands.Cog):
         os.remove(filename)
 
 
-    @slash_command(name='remove')
+    @slash_command(name='remove',guild_ids=for_test)
     async def _remove(self, ctx: nextcord.Interaction, index: int):
         """Removes a song from the queue at a given index."""
 
@@ -522,7 +523,7 @@ class Music(commands.Cog):
         ctx.voice_state.songs.remove(index - 1)
         await ctx.send("Đang xoá bài số %d" %(index))
 
-    @slash_command(name='loop')
+    @slash_command(name='loop',guild_ids=for_test)
     async def _loop(self, ctx: nextcord.Interaction):
         """Loops the currently playing song.
         Invoke this command again to unloop the song.
@@ -538,7 +539,7 @@ class Music(commands.Cog):
             await ctx.send("Đã tắt *lặp lại*")
 
 
-    @slash_command(name='play',description='plays a song')
+    @slash_command(name='play',description='plays a song',guild_ids=for_test)
     async def _play(self, ctx: nextcord.Interaction, *, search: str):
         """Plays a song.
         If there are songs in the queue, this will be queued until the
@@ -548,7 +549,13 @@ class Music(commands.Cog):
         """
 
         if not ctx.voice_state.voice or not ctx.voice_state.is_in_channel():
-            await ctx.invoke(self._join)
+            destination = ctx.user.voice.channel
+            if ctx.voice_state.voice:
+                await ctx.voice_state.voice.move_to(destination)
+                return await ctx.send("Đang join...")
+
+            ctx.voice_state.voice = await destination.connect()
+            await ctx.send("Đang join...")
         
 
         if ctx.voice_state.audio_player.done():

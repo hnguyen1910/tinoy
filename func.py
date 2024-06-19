@@ -2,24 +2,28 @@
 Chứa những function cần thiết
 """
 
-import json
-from humanfriendly import parse_timespan
-from nextcord.ext import commands
-import os,dotenv
-import nextcord
-from aiohttp import web
-import aiosqlite
-import aiohttp
-from io import BytesIO
-from typing import Union,Literal
+import os
 import time
+import dotenv
+import aiohttp
+import nextcord
+import datetime
+import aiosqlite
+import googletrans
+from aiohttp import web
+from typing import Union
+from collections.abc import Coroutine
+from humanfriendly import parse_timespan
+from PIL import Image,ImageDraw,ImageFont
 
 dotenv.load_dotenv()
 pf = os.getenv("prefix",'.')
 cur = os.getenv('CURRENCY','NC0in')
 
+#? ECONOMY
+
 async def get_balance(user_id:int) -> int:
-	async with aiosqlite.connect("databases/economy.sqlite") as db:
+	async with aiosqlite.connect("databases/tinoy.db") as db:
 		async with db.cursor() as cs:
 			await cs.execute("SELECT money_count FROM economy WHERE user_id = ?",(user_id,))
 			data = await cs.fetchone()
@@ -30,7 +34,7 @@ async def get_balance(user_id:int) -> int:
 				return 0
 
 async def create_new_account(user_id:int) -> None:
-	async with aiosqlite.connect("databases/economy.sqlite") as db:
+	async with aiosqlite.connect("databases/tinoy.db") as db:
 		async with db.cursor() as cs:
 			await cs.execute("SELECT money_count FROM economy WHERE user_id = ? ",(user_id,))
 			data = await cs.fetchone()
@@ -42,7 +46,7 @@ async def create_new_account(user_id:int) -> None:
 
 		
 async def update_balance(user_id:int,new_amount) -> None:
-	async with aiosqlite.connect("databases/economy.sqlite") as db:
+	async with aiosqlite.connect("databases/tinoy.db") as db:
 		async with db.cursor() as cursor:
 			await cursor.execute("SELECT money_count FROM economy WHERE user_id = ?",(user_id,))
 			data = await cursor.fetchone()
@@ -57,14 +61,14 @@ async def new_table(name,value):
 	"""
 	Tạo table mới nếu chưa có 
 	"""
-	async with aiosqlite.connect(f"databases/{name}.sqlite") as db:
+	async with aiosqlite.connect(f"databases/{name}.db") as db:
 		async with db.cursor() as cursor:
 			await cursor.execute(f"CREATE TABLE IF NOT EXISTS {name} ({value})")
 		await db.commit()
 		return
 
 async def get_global_leaderboard(bot,limit:int=5):
-	async with aiosqlite.connect("databases/economy.sqlite") as db:
+	async with aiosqlite.connect("databases/tinoy.db") as db:
 		async with db.cursor() as cs:
 			await cs.execute(f"SELECT user_id,money_count FROM economy ORDER BY money_count DESC LIMIT {limit}")
 			data = await cs.fetchall()
@@ -90,7 +94,7 @@ async def get_global_leaderboard(bot,limit:int=5):
 				
 
 async def get_server_leaderboard(bot,server,limit=5):
-	async with aiosqlite.connect("databases/economy.sqlite") as db:
+	async with aiosqlite.connect("databases/tinoy.db") as db:
 		async with db.cursor() as cs:
 			await cs.execute(f"SELECT user_id,money_count FROM economy ORDER BY money_count DESC")
 			data = await cs.fetchall()
@@ -124,20 +128,14 @@ async def get_server_leaderboard(bot,server,limit=5):
 
 					_lb += "\n```"
 					return _lb
+				
+
+#? RANDOM STUFF
 
 def format_emoji(emoji:nextcord.Emoji):
 	"""Định dạng lại emoji thành dạng bot có thể gửi
 	"""
 	return f"<:{emoji.name}:{emoji.id}>"
-
-
-def readjson(filepath,name="json"):
-	"""
-	Trả lại một json.load() của filepath bạn đã cho
-	"""
-	with open(filepath,"r") as f:
-		name = json.load(f)
-		return name
 
 def in_math(ctx):
 	"""
@@ -187,12 +185,7 @@ class convert:
 		if seconds > 0:
 			duration.append('{}s'.format(seconds))
 		return ','.join(duration)
-
-
-def dumpjson(filepath,object):
-	with open(filepath,"w") as f:
-		json.dump(object,f)
-
+	
 def make_custom_id(name,id) -> str:
 	return f"Tinoy-{name}-{id}"
 
@@ -204,34 +197,6 @@ async def webhook_send(webhookurl,content):
 	async with aiohttp.ClientSession() as cs:
 		webhook = nextcord.Webhook.from_url(webhookurl,session=cs)
 		await webhook.send(content)
-
-ASCII_CHARS = ["-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "@"]
-
-
-def resized_gray_image(image, new_width=70):
-	new_height = 20
-	resized_gray = image.resize((new_width, new_height)).convert('L')
-	return resized_gray
-
-
-def pix2chars(image):
-	pixels = image.getdata()
-	characters = "".join([ASCII_CHARS[pixel // 25] for pixel in pixels])
-	return characters
-
-
-def generate_frame(image, new_width=70):
-	new_image_data = pix2chars(resized_gray_image(image, new_width=new_width))
-
-	total_pixels = len(new_image_data)
-	print(total_pixels)
-
-	ascii_image = "\n".join([new_image_data[index:(index + new_width)] for index in range(0, total_pixels, new_width)])
-	"""
-		sys.stdout.write(ascii_image)
-		os.system('cls' if os.name == 'nt' else 'clear')
-		"""
-	return "`" + ascii_image + "`"
 
 def str_to_list(data:str,key):
 	afterconv = data.split(key)
@@ -249,11 +214,11 @@ def list_to_str(data:list):
 def list_to_str_ns(data:list):
 	afterconv = "".join(map(str,data))
 
-import aiosqlite
-async def get_prefix(guild_id=None) -> str:
+
+async def get_prefix(guild_id:int=None) -> str:
 	if guild_id is None:
 		return pf
-	async with aiosqlite.connect("databases/prefixes.sqlite") as db:
+	async with aiosqlite.connect("databases/tinoy.db") as db:
 			async with db.cursor() as cursor:
 				await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild_id,))
 				data = await cursor.fetchone()
@@ -271,7 +236,7 @@ async def get_prefix(guild_id=None) -> str:
 
 def vi2en(letter:str):
 	"""
-	[WORKING ON ]
+	[WIP]
 	Đang hỗ trợ âm a
 
 	Yêu cầu:
@@ -283,7 +248,6 @@ def vi2en(letter:str):
 		s + getlist.get(l)
 	return s
 		
-
 			
 class ModalTest(nextcord.ui.Modal):
 	def __init__(self):
@@ -296,9 +260,6 @@ class ModalTest(nextcord.ui.Modal):
 		for item in value:
 			str_ += item
 		await inter.send(f"Bạn đã nhập {str_}")
-
-import googletrans
-import datetime
 
 
 class TransModal(nextcord.ui.Modal):
@@ -336,6 +297,8 @@ class TransModal(nextcord.ui.Modal):
 			except Exception as e:
 				print(e)
 				await inter.send(e,ephemeral=True)
+
+#? KBB
 
 class kqkbb:
 	win = 1
@@ -382,95 +345,7 @@ def check_nitro(member):
 	return has_nitro
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-import aiosqlite
-import errors
-from typing import Union
-
-async def create_guild_data(id) -> None:
-	async with aiosqlite.connect("guilds.db") as db:
-		async with db.cursor() as cs:
-			await cs.execute("SELECT ar_dict FROM ar WHERE guild = ?",(id,))
-			data = await cs.fetchone()
-			if data:
-				return
-			else:
-				await cs.execute("INSERT INTO ar (guild,ar_dict) VALUES (?,?)",(id,"{}",))
-		await db.commit()
-
-
-
-		
-
-
-
-async def add_ar(id,trigger,response):
-	async with aiosqlite.connect("guilds.db") as db:
-		async with db.cursor() as cs:
-			await cs.execute("SELECT ar_dict FROM ar WHERE guild = ?",(id,))
-			data = await cs.fetchone()
-			if data:
-				ar_dict = dict(data[0])
-				if trigger in ar_dict.keys():
-					raise errors.ExistsTrigger()
-				ar_dict[trigger] = response
-				await cs.execute("UPDATE ar SET ar_dict = ? WHERE guild = ?",(ar_dict,id,))
-			else:
-				await create_guild_data(id)
-				ar_dict = dict(data[0])
-				if trigger in ar_dict.keys():
-					raise errors.ExistsTrigger()
-					return
-				ar_dict[trigger] = response
-				await cs.execute("UPDATE ar SET ar_dict = ? WHERE guild = ?",(ar_dict,id,))
-		await db.commit()
-				
-async def get_ar_data(id) -> Union[dict,None]:
-	async with aiosqlite.connect("guilds.db") as db:
-		async with db.cursor() as cs:
-			await cs.execute("SELECT ar_dict FROM ar WHERE guild = ?",(id,))
-			data = await cs.fetchone()
-			if data:
-				return data[0]
-			else:
-				await create_guild_data(id)
-				return None
-				
-async def del_ar(id,trigger):
-	async with aiosqlite.connect("guilds.db") as db:
-		async with db.cursor() as cs:
-			await cs.execute("SELECT ar_dict FROM ar WHERE guild = ?",(id,))
-			data = await cs.fetchone()
-			if data:
-				ar_dict = dict(data[0])
-				if trigger not in ar_dict.keys():
-					raise AttributeError()
-					return
-				del ar_dict[trigger]
-				await cs.execute("UPDATE ar SET ar_dict = ? WHERE guild = ?",(ar_dict,id,))
-			else:
-				await create_guild_data()
-				raise AttributeError()
-
-
 async def make_wanted(user,money:str="1,000,000"):
-	from PIL import Image,ImageDraw,ImageFont
 	fontwes50 = ImageFont.truetype("font/Western-Bang-Bang.ttf",50)
 	fontwes60 = ImageFont.truetype("font/Western-Bang-Bang.ttf",60)
 	img = Image.open("image/wanted.png").convert("RGBA")
@@ -481,28 +356,8 @@ async def make_wanted(user,money:str="1,000,000"):
 	w,h = drawer.textsize(user.name,font=fontwes50)
 	drawer.text(((img.size[0]-w/2)/2,410),user.name,fill="#472400",align="center",font=fontwes50)
 	drawer.text((115,465),money,align="right",font=fontwes60,fill="#472400")
-	
-
 	return img
 
-def create_err_handle(overrides):
-	@web.middleware
-	async def error_middleware(request, handler):
-		try:
-			return await handler(request)
-		except web.HTTPException as ex:
-			override = overrides.get(ex.status)
-			if override:
-				return await override(request)
-				raise
-		except Exception:
-			request.protocol.logger.exception("Đã xảy ra lỗi khi xử lí lỗi")
-			return await overrides[500](request)
-	return error_middleware
-
-def add_err_handler(app,code,handler):
-	middleware = create_err_handle({code:handler })
-	app.middlewares.append(middleware)
 
 async def lock_channel(channel):
     overwrite = channel.overwrites_for(channel.guild.default_role)
@@ -526,7 +381,7 @@ def calculate(exp):
 		result = None
 	return result
 
-async def timed(coro) -> tuple:
+async def timed(coro:Coroutine) -> tuple:
         """Time the execution of a coroutine."""
 
         start = time()
@@ -534,4 +389,3 @@ async def timed(coro) -> tuple:
         end = time()
 
         return (result, f"{(end - start) * 1000:.2f}ms")
-

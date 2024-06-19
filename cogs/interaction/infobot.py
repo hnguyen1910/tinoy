@@ -1,11 +1,10 @@
 import nextcord
 import os
 import sys #DEBUG
-import datetime
 from func import timed
 from nextcord.ext import commands
 from nextcord.abc import GuildChannel
-from nextcord import slash_command,SlashOption,Interaction,user_command,Thread,Embed
+from nextcord import slash_command,SlashOption,Interaction,Thread,Embed
 from help import HelpEmbed,HelpMenu,HelpSelect
 
 for_test = ([int(guild_id) for guild_id in os.getenv("test_ids").split(",")] if os.getenv("test_ids",None) else nextcord.utils.MISSING)
@@ -77,7 +76,7 @@ class SInfoBot(commands.Cog):
         await ctx.send(embed=results)
 
     async def cog_command_error(self,ctx,e):
-        raise commands.CommandError('Có lỗi:'+e)
+        raise commands.CommandError('Có lỗi: '+e)
 
 def setup(bot):
     bot.add_cog(SInfoBot(bot))

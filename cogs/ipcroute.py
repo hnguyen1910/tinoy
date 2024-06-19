@@ -45,7 +45,7 @@ class IpcRoutes(commands.Cog):
 		if guild is None:
 			return None
 			
-		async with aiosqlite.connect("databases/prefixes.sqlite") as db:
+		async with aiosqlite.connect("databases/tinoy.db") as db:
 			async with db.cursor() as cursor:
 				await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild.id,))
 				data = await cursor.fetchone()
@@ -72,7 +72,7 @@ class IpcRoutes(commands.Cog):
 		if guild is None:
 			return None
 			
-		async with aiosqlite.connect("databases/prefixes.sqlite") as db:
+		async with aiosqlite.connect("databases/tinoy.db") as db:
 			async with db.cursor() as cursor:
 				await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild.id,))
 				data = await cursor.fetchone()

@@ -3,10 +3,9 @@ import wikipedia
 import os
 import datetime
 from nextcord.ext import commands
-from nextcord import slash_command,SlashOption,Interaction,user_command,VerificationLevel,Status,VoiceChannel,TextChannel,Embed,Color,ContentFilter
+from nextcord import slash_command,SlashOption,Interaction,VerificationLevel,Status,VoiceChannel,TextChannel,Embed,Color,ContentFilter
 from dotenv import load_dotenv
-from func import ModalTest
-import func
+from func import randomer
 
 load_dotenv()
 
@@ -98,7 +97,7 @@ class SUtils(commands.Cog):
 		for role in inter.guild.roles:
 			if search.lower() in str(role.name).lower():
 				_list.append(role.mention)
-		if _list is not None:
+		if _list != []:
 			_list.reverse()
 			em = Embed(title=f"Các role đã tìm được từ {search}",description="\n".join(_list))
 			await inter.send(embed=em)
@@ -109,14 +108,14 @@ class SUtils(commands.Cog):
 
 	@slash_command()
 	async def membercount(self,inter):
-		em = Embed(title="Số người trong máy chủ",description=inter.guild.member_count,timestamp=datetime.datetime.utcnow())
+		em = Embed(title="Số người trong máy chủ",description=inter.guild.member_count,timestamp=datetime.datetime.now(datetime.timezone.utc))
 		await inter.send(embed=em)
 
 	@slash_command()
 	async def inviteinfo(self,ctx,code_or_link):
 		try:
 			invite = await self.bot.fetch_invite(code_or_link)
-		except nextcord.NotFound:
+		except nextcord.NotFound: 
 			await ctx.send("Link hoặc code không hợp lệ!")
 			return
 		guild = invite.guild
@@ -153,7 +152,7 @@ class SUtils(commands.Cog):
 			link = f"https://wikipedia.org/wiki/{linktitle}"
 			em = Embed(title=title,description=content + f"\n\nXem tiếp: {link}",timestamp=datetime.datetime.utcnow())
 			if page.images is not None:
-				em.set_image(url=page.images[func.randomer(0,len(page.images)-1)])
+				em.set_image(url=page.images[randomer(0,len(page.images)-1)])
 			em.set_author(name=ctx.author,icon_url=ctx.author.avatar.url)
 			await ctx.send(embed=em)
 def setup(bot):
