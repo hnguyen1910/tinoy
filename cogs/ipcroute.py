@@ -2,7 +2,7 @@ from nextcord.ext import commands,ipc
 import os
 import aiosqlite
 
-dprefix= str(os.getenv("prefix"))
+dprefix = str(os.getenv("prefix"))
 
 
 class IpcRoutes(commands.Cog):
@@ -61,8 +61,8 @@ class IpcRoutes(commands.Cog):
 						prefix = dprefix
 			await db.commit()
 		ic = guild.icon.url if guild.icon else "https://ik.imagekit.io/tcdn/cdn/noimagesv"
-
-		guild_data = {"name":guild.name,"id":guild.id,"prefix":prefix,"icon":ic}
+		gsn = (guild.name[:25] + '...') if len(guild.name) > 28 else guild.name
+		guild_data = {"name":guild.name,"shortname":gsn,"id":guild.id,"prefix":prefix,"icon":ic}
 		print(guild_data)
 		return dict(guild_data)
 	

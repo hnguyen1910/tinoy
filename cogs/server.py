@@ -91,7 +91,6 @@ async def invite():
 async def manage_guild(guild_id):
 	user =await discord.fetch_user()
 	guild = await ipc_client.request(endpoint="get_guild_data",guild_id=guild_id)
-	guild["shortname"] = (guild["name"][:25] + '...') if len(guild["name"]) > 28 else guild["name"]
 	for g in(await discord.fetch_guilds()):
 		if int(g.id) == guild_id:
 			dguild = g
