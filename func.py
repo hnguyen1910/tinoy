@@ -23,7 +23,7 @@ cur = os.getenv('CURRENCY','NC0in')
 #? ECONOMY
 
 async def get_balance(user_id:int) -> int:
-	async with aiosqlite.connect("databases/tinoy.db") as db:
+	async with aiosqlite.connect("./databases/tinoy.db") as db:
 		async with db.cursor() as cs:
 			await cs.execute("SELECT money_count FROM economy WHERE user_id = ?",(user_id,))
 			data = await cs.fetchone()
@@ -34,7 +34,7 @@ async def get_balance(user_id:int) -> int:
 				return 0
 
 async def create_new_account(user_id:int) -> None:
-	async with aiosqlite.connect("databases/tinoy.db") as db:
+	async with aiosqlite.connect("./databases/tinoy.db") as db:
 		async with db.cursor() as cs:
 			await cs.execute("SELECT money_count FROM economy WHERE user_id = ? ",(user_id,))
 			data = await cs.fetchone()
@@ -46,7 +46,7 @@ async def create_new_account(user_id:int) -> None:
 
 		
 async def update_balance(user_id:int,new_amount) -> None:
-	async with aiosqlite.connect("databases/tinoy.db") as db:
+	async with aiosqlite.connect("./databases/tinoy.db") as db:
 		async with db.cursor() as cursor:
 			await cursor.execute("SELECT money_count FROM economy WHERE user_id = ?",(user_id,))
 			data = await cursor.fetchone()
@@ -61,14 +61,14 @@ async def new_table(name,value):
 	"""
 	Tạo table mới nếu chưa có 
 	"""
-	async with aiosqlite.connect(f"databases/{name}.db") as db:
+	async with aiosqlite.connect(f"./databases/{name}.db") as db:
 		async with db.cursor() as cursor:
 			await cursor.execute(f"CREATE TABLE IF NOT EXISTS {name} ({value})")
 		await db.commit()
 		return
 
 async def get_global_leaderboard(bot,limit:int=5):
-	async with aiosqlite.connect("databases/tinoy.db") as db:
+	async with aiosqlite.connect("./databases/tinoy.db") as db:
 		async with db.cursor() as cs:
 			await cs.execute(f"SELECT user_id,money_count FROM economy ORDER BY money_count DESC LIMIT {limit}")
 			data = await cs.fetchall()
@@ -94,7 +94,7 @@ async def get_global_leaderboard(bot,limit:int=5):
 				
 
 async def get_server_leaderboard(bot,server,limit=5):
-	async with aiosqlite.connect("databases/tinoy.db") as db:
+	async with aiosqlite.connect("./databases/tinoy.db") as db:
 		async with db.cursor() as cs:
 			await cs.execute(f"SELECT user_id,money_count FROM economy ORDER BY money_count DESC")
 			data = await cs.fetchall()
@@ -218,7 +218,7 @@ def list_to_str_ns(data:list):
 async def get_prefix(guild_id:int=None) -> str:
 	if guild_id is None:
 		return pf
-	async with aiosqlite.connect("databases/tinoy.db") as db:
+	async with aiosqlite.connect("./databases/tinoy.db") as db:
 			async with db.cursor() as cursor:
 				await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild_id,))
 				data = await cursor.fetchone()

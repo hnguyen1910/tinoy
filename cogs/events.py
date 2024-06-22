@@ -31,7 +31,7 @@ class Events(commands.Cog):
 	async def command_logger(self,ctx):
 		if not ctx.guild:
 			return
-		async with aiosqlite.connect("databases/tinoy.db") as db:
+		async with aiosqlite.connect("./databases/tinoy.db") as db:
 			async with db.cursor() as cursor:
 				await cursor.execute("SELECT channel FROM logging WHERE guild = ?",(ctx.guild.id,))
 				data = await cursor.fetchone()
@@ -57,7 +57,7 @@ class Events(commands.Cog):
 	async def on_guild_channel_delete(self,channel):
 		if not channel.guild:
 			return
-		async with aiosqlite.connect("databases/tinoy.db") as db:
+		async with aiosqlite.connect("./databases/tinoy.db") as db:
 			async with db.cursor() as cs:
 				await cs.execute("SELECT channel FROM logging WHERE guild = ?",(channel.guild.id,))
 				data = await cs.fetchone()
@@ -104,7 +104,7 @@ class Events(commands.Cog):
 	async def on_guild_join(self,guild):
 		self.bot.guild_count += 1
 		self.bot.user_count += 1
-		async with aiosqlite.connect("databases/tinoy.db") as db:
+		async with aiosqlite.connect("./databases/tinoy.db") as db:
 			async with db.cursor() as cursor:
 				await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES(?,?)",(pf,guild.id))
 			await db.commit()
@@ -113,7 +113,7 @@ class Events(commands.Cog):
 	async def on_guild_remove(self,guild):
 		self.bot.guild_count -= 1
 		self.bot.user_count -= 1
-		async with aiosqlite.connect("databases/tinoy.db") as db:
+		async with aiosqlite.connect("./databases/tinoy.db") as db:
 			async with db.cursor() as cursor:
 				await cursor.execute("DELETE FROM prefixes WHERE guild = ?",(guild.id,))
 			await db.commit()
@@ -124,7 +124,7 @@ class Events(commands.Cog):
 			return
 		if not ctx.guild:
 			return
-		async with aiosqlite.connect("databases/tinoy.db") as db:
+		async with aiosqlite.connect("./databases/tinoy.db") as db:
 			async with db.cursor() as cs:
 				await cs.execute("SELECT channel FROM logging WHERE guild = ?",(ctx.guild.id,))
 				data = await cs.fetchone()
@@ -145,7 +145,7 @@ class Events(commands.Cog):
 			return
 		elif ctx.content == now.content:
 			return
-		async with aiosqlite.connect("databases/tinoy.db") as db:
+		async with aiosqlite.connect("./databases/tinoy.db") as db:
 			async with db.cursor() as cs:
 				await cs.execute("SELECT channel FROM logging WHERE guild = ?",(now.guild.id,))
 				data = await cs.fetchone()

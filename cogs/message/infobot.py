@@ -63,7 +63,7 @@ class InfoBot(commands.Cog,description="Lệnh về thông tin của bot"):
 	async def prefix(self,ctx):
 		if not ctx.guild:
 			return await ctx.send("Bạn đã quên prefix rồi à? Đừng lo,prefix của tôi tại máy chủ này là: `{}`\nBạn luôn có thể dùng prefix gốc: `{}`".format(pf,pf))
-		async with aiosqlite.connect("databases/tinoy.db") as db:
+		async with aiosqlite.connect("./databases/tinoy.db") as db:
 			async with db.cursor() as cursor:
 				await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(ctx.guild.id,))
 				data = await cursor.fetchone()

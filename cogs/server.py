@@ -102,7 +102,7 @@ async def manage_guild(guild_id):
 		if (await request.form)["newprefix"] is not None:
 
 			newprefix = (await request.form)["newprefix"]
-			async with aiosqlite.connect("databases/tinoy.db") as db:
+			async with aiosqlite.connect("./databases/tinoy.db") as db:
 				async with db.cursor() as cs:
 					await cs.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild_id,))
 					data = await cs.fetchone()

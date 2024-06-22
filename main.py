@@ -22,7 +22,7 @@ intent = nextcord.Intents.all()
 async def get_prefix(bot, message):
 	if not message.guild:
 		return commands.when_mentioned_or(pf)(bot, message)
-	async with aiosqlite.connect("databases/tinoy.db") as db:
+	async with aiosqlite.connect("./databases/tinoy.db") as db:
 		async with db.cursor() as cursor:
 			await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(message.guild.id,))
 			data = await cursor.fetchone()
