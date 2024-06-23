@@ -1,3 +1,10 @@
+
+
+
+# REWRITING
+
+
+
 [![Được làm với Nextcord](https://custom-icon-badges.herokuapp.com/badge/-Được%20làm%20với%20Nextcord-0d1620?logo=nextcord)](https://github.com/nextcord/nextcord "Powered by Nextcord Python API Wrapper")
 [![Mời tôi!](https://custom-icon-badges.herokuapp.com/badge/-Mời%20tôi%20vào%20server%20của%20bạn-bec3fd?logo=discord)](https://discord.com/oauth2/authorize?client_id=1013088687178911806&permissions=8&scope=bot%20applications.commands)
 

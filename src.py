@@ -1,5 +1,5 @@
 import os
-import sys
+import aiosqlite
 import nextcord
 import datetime
 from nextcord.ext import commands,ipc,tasks
@@ -7,13 +7,34 @@ from help import TinoyHelp
 from itertools import cycle
 
 pf = os.getenv("prefix",".")
+ipcport = os.getenv("IPC_PORT",8081)
 
+async def get_prefix(bot, message):
+	if not message.guild:
+		return commands.when_mentioned_or(pf)(bot, message)
+	async with aiosqlite.connect("./databases/tinoy.db") as db:
+		async with db.cursor() as cursor:
+			await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(message.guild.id,))
+			data = await cursor.fetchone()
+			if data:
+				prefix = data[0]
+				return commands.when_mentioned_or(pf,prefix)(bot,message)
+			else:
+				await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES(?,?)",(pf,message.guild.id,))
+				await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(message.guild.id,))
+				await db.commit()
+				data = await cursor.fetchone()
+				if data:
+					prefix = data[0]
+					return commands.when_mentioned_or(pf,prefix)(bot,message)
+				else:
+					return commands.when_mentioned_or(pf)(bot,message)
 
 class Tinoy(commands.Bot):
-	def __init__(self,prefix,*args,**kwargs):
-		super().__init__(command_prefix=prefix,*args,**kwargs)
-		self.ipc = ipc.Server(self,host="0.0.0.0",port=8081,secret_key="tinoy")
-		self.ipc_client = ipc.Client(secret_key="tinoy")
+	def __init__(self,*args,**kwargs):
+		super().__init__(command_prefix=get_prefix,*args,**kwargs)
+		self.intents = nextcord.Intents.all()
+		self.ipc = ipc.Server(self,host="0.0.0.0",port=ipcport,secret_key="tinoy")
 		self.help_command = TinoyHelp()
 		self.on_time = datetime.datetime.now(datetime.timezone.utc)
 		self.voice_states = {}
@@ -32,7 +53,9 @@ class Tinoy(commands.Bot):
 			
 	@tasks.loop(minutes=10)
 	async def change_status(self):
-		await self.change_presence(activity=nextcord.CustomActivity(name=next(self.displaying)),status=nextcord.Status.idle)
+		self.guild_count = len((self.guilds))
+		self.user_count = len((self.users))
+		await self.change_presence(activity=nextcord.CustomActivity(name=next(self.displaying)),status=nextcord.Status.online)
 
 	@change_status.before_loop
 	async def wait(self):
@@ -42,14 +65,8 @@ class Tinoy(commands.Bot):
 		print('Bot đang đăng nhập vào {0.user}'.format(self))
 		print("Bot có lỗi không? :0")
 		print("===========================")
-
-		self.guild_count = len((self.guilds))
-		self.user_count =  len((self.users))
 		self.change_status.start()
 		self.ipc.update_endpoints()
-		
-
-		#self.pinging.start()
 
 	async def on_disconnect(self):
 		self.on_time = None
@@ -60,5 +77,3 @@ class Tinoy(commands.Bot):
 
 	async def on_ipc_error(self,endpoint,error):
 		print(f"{endpoint} đã xảy ra lỗi: {error}")
-
-
