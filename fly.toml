@@ -4,7 +4,6 @@ app = "tinoy"
 primary_region = "sin"
 kill_signal = "SIGINT"
 kill_timeout = 15
-processes = []
 
 [build]
   dockerfile = "./Dockerfile"
@@ -14,27 +13,25 @@ processes = []
   strategy = "rolling"
 
 [env]
-prefix="."
-
-[experimental]
-  auto_rollback = true
+  prefix = "."
 
 [mounts]
-source="databases"
-destination="bot/databases"
+  source = "databases"
+  destination = "/bot/databases"
+  initial_size = "1gb"
 
 [[services]]
   internal_port = 8080
   protocol = "tcp"
 
-  [services.concurrency]
-    hard_limit = 25
-    soft_limit = 20
-		
   [[services.ports]]
     handlers = ["tls", "http"]
     port = "8080"
     force_http = true
+
+  [services.concurrency]
+    hard_limit = 25
+    soft_limit = 20
 		
   [[services.tcp_checks]]
     interval = 10000
@@ -56,3 +53,13 @@ destination="bot/databases"
   [[services.tcp_checks]]
     interval = 10000
     timeout = 2000
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
+  cpus = 1
+  cpu_kind = "shared"
+
+[[restart]]
+  policy = "on-failure"
+  retries = 5
