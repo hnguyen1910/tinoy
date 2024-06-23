@@ -5,6 +5,12 @@ import aiosqlite
 from nextcord.ext import ipc
 from quart import redirect,url_for,render_template,request,Quart,flash,session
 from quart_nextcord import DiscordOAuth2Session,Unauthorized,requires_authorization
+from hypercorn.config import Config
+
+class ProductionConfig(Config):
+    def __init__(self):
+        self.bind = ["0.0.0.0:8080"]
+        self.server_names = ["tinoy.tinvn.eu.org","tinoy.fly.dev"]
 
 dotenv.load_dotenv()
 
@@ -147,7 +153,6 @@ async def _500(e):
 
 def setup(bot):
 	from hypercorn.asyncio import serve
-	from configs import ProductionConfig
 	bot.server = app
 	bot.loop.create_task(serve(app,ProductionConfig()))
 
