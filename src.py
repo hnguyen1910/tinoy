@@ -32,10 +32,14 @@ async def get_prefix(bot, message):
 
 class Tinoy(commands.Bot):
 	def __init__(self,*args,**kwargs):
-		super().__init__(command_prefix=get_prefix,*args,**kwargs)
-		self.intents = nextcord.Intents.all()
+		super().__init__(
+			command_prefix=get_prefix,
+			intents=nextcord.Intents.all(),
+			help_command = TinoyHelp(),
+			*args,
+			**kwargs
+			)
 		self.ipc = ipc.Server(self,host="0.0.0.0",port=ipcport,secret_key="tinoy")
-		self.help_command = TinoyHelp()
 		self.on_time = datetime.datetime.now(datetime.timezone.utc)
 		self.voice_states = {}
 		self.guild_count = len((self.guilds))
