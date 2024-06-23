@@ -6,6 +6,12 @@ kill_signal = "SIGINT"
 kill_timeout = 15
 processes = []
 
+[build]
+  dockerfile = "./Dockerfile"
+  ignorefile = "./.dockerignore"
+
+[deploy]
+  strategy = "rolling"
 
 [env]
 prefix="."
@@ -24,19 +30,11 @@ destination="bot/databases"
   [services.concurrency]
     hard_limit = 25
     soft_limit = 20
-
-  [[services.ports]]
-    handlers = ["http"]
-    port = "80"
-    force_https = true
-		
-  [[services.ports]]
-    handlers = ["tls", "http"]
-    port = "443"
 		
   [[services.ports]]
     handlers = ["tls", "http"]
     port = "8080"
+    force_http = true
 		
   [[services.tcp_checks]]
     interval = 10000

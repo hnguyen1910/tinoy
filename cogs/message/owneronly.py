@@ -1,16 +1,35 @@
-import nextcord
-import func
-import os
 import re
-from nextcord.ext import commands
-from cogs.events import event
-from nextcord import Embed,Color,Member
-from typing import Union,Literal
+import os
 import aiohttp
+import nextcord
+from PIL import Image,ImageFont,ImageDraw
+from nextcord.ext import commands
+from nextcord import Embed,Color,Member
+
 
 class OwnerOnly(commands.Cog,command_attrs=dict(hidden=True)):
 	def __init__(self,bot):
 		self.bot = bot
+		self.folders = ["interaction","message"]
+
+	@commands.command()
+	@commands.is_owner()
+	async def unload_cogs(self,ctx,*,cogs:str):
+		cogs = cogs.lower()
+		cogs:list = cogs.split(" ")
+		for cog in cogs:
+			if cog == "owneronly":
+				cogs.remove(cog)
+				pass
+			try:
+				self.bot.unload_extension(f'cogs.{cog}')
+			except:
+				for f in self.folders:
+					try:
+						self.bot.unload_extension(f'cogs.{f}.{cog}')
+					except:
+						pass
+		await ctx.send('Đã unload các cog')
 		
 	@commands.command(aliases=['pbeta'])
 	@commands.is_owner()
@@ -99,28 +118,24 @@ class OwnerOnly(commands.Cog,command_attrs=dict(hidden=True)):
 			return
 		await reference.resolved.reply(text)
 		await ctx.message.delete()
-	
-	@commands.command()
-	@commands.is_owner()
-	async def addcash(self,ctx,user:nextcord.Member,num:int):
-		bal = await func.get_balance(user.id)
-		await func.update_balance(user.id,bal+num)
-	
-	@commands.command()
-	@commands.is_owner()
-	async def delcash(self,ctx,user:nextcord.Member,num:Union[int,Literal['all']]):
-		bal = await func.get_balance(user.id)
-		num = bal if num == "all" else num
-		await func.update_balance(user.id,bal-num)
 
 	@commands.command(hidden=True)
 	@commands.is_owner()
-	async def wanted_test(self,ctx,user:nextcord.Member=None):
+	async def wanted_test(self,ctx,user:nextcord.Member=None,money:str = "1,000,000"):
 		if user is None:
 			user = ctx.author
 		av = user.avatar.with_size(128)
 		await av.save(f"image/temp/avatar-{user.id}.png")
-		img = await func.make_wanted(user)
+		fontwes50 = ImageFont.truetype("font/Western-Bang-Bang.ttf",50)
+		fontwes60 = ImageFont.truetype("font/Western-Bang-Bang.ttf",60)
+		img = Image.open("image/wanted.png").convert("RGBA")
+		drawer = ImageDraw.Draw(img)
+		avatar = Image.open(f"image/temp/avatar-{user.id}.png").convert("RGBA")
+		avatar = avatar.resize((329,223))
+		img.paste(avatar,(53,135))
+		w,h = drawer.textsize(user.name,font=fontwes50)
+		drawer.text(((img.size[0]-w/2)/2,410),user.name,fill="#472400",align="center",font=fontwes50)
+		drawer.text((115,465),money,align="right",font=fontwes60,fill="#472400")
 		img.save(f"image/temp/avatar-{user.id}.png")
 		file = nextcord.File(f"image/temp/avatar-{user.id}.png")
 		await ctx.send(file=file)

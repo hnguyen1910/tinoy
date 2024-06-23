@@ -3,79 +3,35 @@ import sys
 import signal
 import logging
 import nextcord
-import aiosqlite
 from dotenv import load_dotenv
 from src import Tinoy
 from nextcord.ext import commands
 
-
-
+#? ENVIRONMENT VARIABLES
 load_dotenv()
-
-
-
 pf = os.getenv('prefix',".")
-token = str(os.getenv('TOKEN'))
+token = os.getenv('TOKEN')
 
-intent = nextcord.Intents.all()
-
-async def get_prefix(bot, message):
-	if not message.guild:
-		return commands.when_mentioned_or(pf)(bot, message)
-	async with aiosqlite.connect("./databases/tinoy.db") as db:
-		async with db.cursor() as cursor:
-			await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(message.guild.id,))
-			data = await cursor.fetchone()
-			if data:
-				prefix = data[0]
-				return commands.when_mentioned_or(pf,prefix)(bot,message)
-			else:
-				await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES(?,?)",(pf,message.guild.id,))
-				await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(message.guild.id,))
-				await db.commit()
-				data = await cursor.fetchone()
-				if data:
-					prefix = data[0]
-					return commands.when_mentioned_or(pf,prefix)(bot,message)
-				else:
-					return commands.when_mentioned_or(pf)(bot,message)
-				
-
-        
-bot = Tinoy(prefix=get_prefix,intents=intent,status=nextcord.Status.idle)
-
-def not_everyone(ctx):
-    return not any(m in ctx.message.content for m in ["@here", "@everyone"])
-
-@bot.command()
-@commands.is_owner()
-async def unload_cogs(ctx,*,cogs):
-	cogs = cogs.lower()
-	cogs = cogs.split(" ")
-	for cog in cogs:
-		try:
-			bot.unload_extension(f'cogs.{cog}')
-		except:
-			for f in folders:
-				try:
-					bot.unload_extension(f'cogs.{f}.{cog}')
-				except:
-					pass
-	await ctx.send('Đã unload các cog')
+bot = Tinoy()
 
 root = logging.getLogger()
-root.setLevel(logging.DEBUG)
-logging.getLogger("nextcord").setLevel(logging.WARNING)
-logging.getLogger('aiohttp.access').setLevel(logging.WARNING)
-logging.getLogger('httpcore.http2').setLevel(logging.WARNING)
-logging.getLogger('httpx').setLevel(logging.WARNING)
-logging.getLogger('hpack.hpack').setLevel(logging.WARNING)
-logging.getLogger('aiosqlite').setLevel(logging.WARNING)
+root.setLevel(logging.INFO)
 handler = logging.StreamHandler(sys.stdout)
-handler.setLevel(logging.DEBUG)
+handler.setLevel(logging.INFO)
 formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 handler.setFormatter(formatter)
 root.addHandler(handler)
+
+class GatewayEventFilter(logging.Filter):
+    def __init__(self) -> None:
+        super().__init__('nextcord.gateway')
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if record.exc_info is not None and isinstance(record.exc_info[1], nextcord.ConnectionClosed):
+            return False
+        return True
+
+logging.getLogger('nextcord.gateway').addFilter(GatewayEventFilter())
 
 folders = ["message","interaction"]
 
@@ -89,7 +45,6 @@ for f in folders:
 				print(f"Không thể cài {filename[:-3]}")
 				raise e
 			
-
 for filename in os.listdir('./cogs'):
 	if filename.endswith('.py'):
 		if filename != 'server.py':
@@ -100,7 +55,7 @@ for filename in os.listdir('./cogs'):
 				print(f"Không thể cài {filename[:-3]}")
 				raise e
 
-async def sigint_handler(sig,fra):
+def sigint_handler(sig,fra):
 	for filename in os.listdir('./cogs'):
 		if filename.endswith('.py'):
 				bot.unload_extension(f'cogs.{filename[:-3]}')

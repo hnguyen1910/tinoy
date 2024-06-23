@@ -275,3 +275,4 @@ discord.log
 error.log
 log/*
 /.vscode
+poetry.lock
