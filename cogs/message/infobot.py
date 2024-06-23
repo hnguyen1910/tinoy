@@ -57,3 +57,6 @@ class InfoBot(commands.Cog,description="Lệnh về thông tin của bot"):
 		inbot.add_field(name="RAM",value=f"{ram().percent}%")
 		inbot.add_field(name="Hosted w/ ",value="fly.io (not sponsored)")
 		await ctx.send(embed=inbot)
+
+def setup(bot):
+	bot.add_cog(InfoBot(bot))
