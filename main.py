@@ -33,7 +33,7 @@ class GatewayEventFilter(logging.Filter):
 
 logging.getLogger('nextcord.gateway').addFilter(GatewayEventFilter())
 
-folders = ["message","interaction"]
+folders = ["message"]
 
 for f in folders:
 	for filename in os.listdir(f'./cogs/{f}'):
