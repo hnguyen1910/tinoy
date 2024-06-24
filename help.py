@@ -118,8 +118,8 @@ class HelpMenu(nextcord.ui.View):
 
 
 class TinoyHelp(commands.HelpCommand):
-	def __init__(self,helpcog:commands.Cog):
-		super().__init__(command_attrs=dict(help="Lệnh trợ giúp của Tinoy",aliases=["commands","Command","Help"],extras=dict(cooldown=commands.cooldown(1,10,commands.BucketType.user))),cog=helpcog)
+	def __init__(self,helpcog:commands.Cog,*args,**kwargs):
+		super().__init__(command_attrs=dict(help="Lệnh trợ giúp của Tinoy",aliases=["commands","Command","Help"],extras=dict(cooldown=commands.cooldown(1,10,commands.BucketType.user))),cog=helpcog,*args,**kwargs)
 
 	async def send(self, **kwargs):
 		await self.get_destination().send(**kwargs)
