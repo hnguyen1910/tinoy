@@ -91,6 +91,8 @@ class HelpMenu(nextcord.ui.View):
 			embed.remove_field(0)
 			for cog,cmds in self.mapping.items():
 				cog_name = cog.qualified_name if cog else "Help"
+				if cog_name == "OwnerOnly":
+					continue
 				fcmd = []
 				for command in cmds:
 					if command.hidden is False:
