@@ -43,8 +43,6 @@ class HelpMenu(nextcord.ui.View):
 		super().__init__(timeout=None)
 		self.ctx = ctx
 		self.mapping = mapping
-		self.requester = ctx.author or ctx.user
-		self.bot_avatar = ctx.bot.user.display_avatar.url or ctx.client.user.display_avatar.url
 
 	@nextcord.ui.button(label="Trang chủ", emoji="🏠", style=nextcord.ButtonStyle.blurple, disabled=True)
 	async def home(self, button: nextcord.ui.Button, interaction: nextcord.Interaction):
@@ -66,7 +64,7 @@ class HelpMenu(nextcord.ui.View):
 		all_cogs.sort(key=e)
 
 		embed =  HelpEmbed(ctx=self.ctx,title="Chào!",description=f"**Đây là các danh mục lệnh của tôi** :)\nBot có {len(self.ctx.bot.commands)} lệnh \n\n" + "\n".join([ f"**{cog.qualified_name.title()}** [ `{len(cog.get_commands())}` ]" for cog in all_cogs]))
-		embed.set_thumbnail(url=self.bot_avatar)
+		embed.set_thumbnail(url=self.ctx.bot.user.display_avatar.url)
 		view = HelpMenu(self.ctx, self.mapping)
 		select = HelpSelect(
 			self.ctx,
@@ -88,7 +86,7 @@ class HelpMenu(nextcord.ui.View):
 
 			embed = HelpEmbed(ctx=self.ctx,title="Tất cả lệnh")
 			for cog,cmds in self.mapping.items():
-				cog_name = cog.qualified_name if cog else "N/A"
+				cog_name = cog.qualified_name
 				fcmd = []
 				for command in cmds:
 					if command.hidden is False:
@@ -112,7 +110,7 @@ class HelpMenu(nextcord.ui.View):
 		await interaction.message.delete()
 
 	async def interaction_check(self, interaction: nextcord.Interaction):
-		if interaction.user == self.requester:
+		if interaction.user == self.ctx.author:
 			return True
 		await interaction.send("Không phải lệnh của bạn ._.", ephemeral=True)
 
@@ -151,6 +149,30 @@ class TinoyHelp(commands.HelpCommand):
 			) for cog in all_cogs]
 		)
 		view.add_item(select)
+		# nc_cm = []
+		# for cog in all_cogs:
+		# 	all_cm = []
+		# 	_cl = []
+		# 	cog_name = cog.qualified_name
+		# 	cog_commands = cog.get_commands()
+		# 	for command in cog_commands:
+		# 		all_cm.append(command)
+		# 		if command.hidden is False:
+		# 			_cl.append(command.name)
+		# 	commands_str ="`{}`".format("`, `".join(_cl))
+		# 	if cog_commands is not None and cog_commands != []:
+		# 		embed.add_field(name=cog_name,value=commands_str)
+		# for command in cmds:
+		# 	if command.cog_name is None:
+		# 		if command.hidden is not None:
+		# 			nc_cm.append(command.name)
+
+		# cm_str = "`{}`".format("`, `".join(nc_cm))
+		# embed.add_field(name="Lệnh trợ giúp",value=cm_str)
+		# for i in range(len(embed.fields)-2):
+		# 	print(i)
+		# 	if embed.fields[i].value is None or embed.fields[i].value == "``":
+		# 		embed.remove_field(i)
 		await self.send(embed=embed,view=view)
 				
 	async def send_command_help(self, command):

@@ -35,11 +35,12 @@ class Tinoy(commands.Bot):
 		super().__init__(
 			command_prefix=get_prefix,
 			intents=nextcord.Intents.all(),
-			help_command=TinoyHelp()
+			help_command = TinoyHelp(),
 			*args,
 			**kwargs
 			)
 		self.ipc = ipc.Server(self,host="0.0.0.0",port=ipcport,secret_key="tinoy")
+		self.on_time = datetime.datetime.now(datetime.timezone.utc)
 		self.voice_states = {}
 		self.guild_count = len((self.guilds))
 		self.user_count = len((self.users))
