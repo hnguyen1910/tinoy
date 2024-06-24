@@ -87,6 +87,8 @@ class HelpMenu(nextcord.ui.View):
 			button.disabled = True
 
 			embed = HelpEmbed(ctx=self.ctx,title="Tất cả lệnh")
+			invfield = embed.fields[0]
+			embed.remove_field(0)
 			for cog,cmds in self.mapping.items():
 				cog_name = cog.qualified_name if cog else "Help"
 				fcmd = []
@@ -97,10 +99,7 @@ class HelpMenu(nextcord.ui.View):
 				if cmds is not None and cmds != []:
 					embed.add_field(name=cog_name,value=commands_str,inline=False)
 
-			# for i in range(len(embed.fields)):
-			# 	if embed.fields[i].value is None or embed.fields[i].value == "``":
-			# 		embed.remove_field(i)
-
+			embed.add_field(name=invfield.name,value=invfield.value,inline=invfield.inline)
 			await interaction.edit(embed=embed, view=self)
 		except Exception as e:
 			await interaction.send(e)
