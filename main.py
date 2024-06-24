@@ -3,9 +3,9 @@ import sys
 import signal
 import logging
 import nextcord
-from dotenv import load_dotenv
 from src import Tinoy
-from nextcord.ext import commands
+from dotenv import load_dotenv
+
 
 #? ENVIRONMENT VARIABLES
 load_dotenv()
@@ -13,6 +13,7 @@ pf = os.getenv('prefix',".")
 token = os.getenv('TOKEN')
 
 bot = Tinoy()
+bot.help_command.cog = bot.get_cog("InfoBot")
 
 root = logging.getLogger()
 root.setLevel(logging.INFO)
