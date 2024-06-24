@@ -35,6 +35,7 @@ class Tinoy(commands.Bot):
 		super().__init__(
 			command_prefix=get_prefix,
 			intents=nextcord.Intents.all(),
+			help_command=TinoyHelp()
 			*args,
 			**kwargs
 			)
@@ -68,11 +69,6 @@ class Tinoy(commands.Bot):
 		print("Bot có lỗi không? :0")
 		print("===========================")
 		self.on_time = (datetime.datetime.now(datetime.timezone.utc))
-		
-		self.remove_command("help")
-		helpcog = self.get_cog("InfoBot")
-		self.help_command = TinoyHelp(helpcog=helpcog)
-
 		self.change_status.start()
 		self.ipc.update_endpoints()
 

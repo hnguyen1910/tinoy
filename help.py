@@ -2,6 +2,7 @@ import os
 import nextcord
 from datetime import datetime,timezone
 from nextcord.ext import commands
+from cogs.message.infobot import InfoBot
 
 INVIS_CHAR = '‎'
 INV_LINK = nextcord.utils.oauth_url(client_id=os.getenv('client_id'),scopes=('bot','applications.commands',)) + '&permissions=8'
@@ -118,8 +119,8 @@ class HelpMenu(nextcord.ui.View):
 
 
 class TinoyHelp(commands.HelpCommand):
-	def __init__(self,helpcog:commands.Cog,*args,**kwargs):
-		super().__init__(command_attrs=dict(help="Lệnh trợ giúp của Tinoy",aliases=["commands","Command","Help"],extras=dict(cooldown=commands.cooldown(1,10,commands.BucketType.user))),cog=helpcog,*args,**kwargs)
+	def __init__(self):
+		super().__init__(command_attrs=dict(help="Lệnh trợ giúp của Tinoy",aliases=["commands","Command","Help"],extras=dict(cooldown=commands.cooldown(1,10,commands.BucketType.user))),cog=InfoBot)
 
 	async def send(self, **kwargs):
 		await self.get_destination().send(**kwargs)
