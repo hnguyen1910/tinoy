@@ -88,14 +88,14 @@ class HelpMenu(nextcord.ui.View):
 
 			embed = HelpEmbed(ctx=self.ctx,title="Tất cả lệnh")
 			for cog,cmds in self.mapping.items():
-				cog_name = cog.qualified_name if cog else "N/A"
+				cog_name = cog.qualified_name if cog else "Help"
 				fcmd = []
 				for command in cmds:
 					if command.hidden is False:
 						fcmd.append(command.name)
 				commands_str ="`{}`".format("`, `".join(fcmd))
 				if cmds is not None and cmds != []:
-					embed.add_field(name=cog_name,value=commands_str)
+					embed.add_field(name=cog_name,value=commands_str,inline=False)
 
 			# for i in range(len(embed.fields)):
 			# 	if embed.fields[i].value is None or embed.fields[i].value == "``":

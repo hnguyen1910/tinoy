@@ -13,7 +13,6 @@ pf = os.getenv('prefix',".")
 token = os.getenv('TOKEN')
 
 bot = Tinoy()
-bot.help_command.cog = bot.get_cog("InfoBot")
 
 root = logging.getLogger()
 root.setLevel(logging.INFO)
