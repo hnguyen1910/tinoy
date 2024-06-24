@@ -1,3 +1,6 @@
+"""
+	Công cụ cần thiết.
+"""
 from time import time
 from typing import Coroutine
 from humanfriendly import parse_timespan

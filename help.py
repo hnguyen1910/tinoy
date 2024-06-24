@@ -43,6 +43,8 @@ class HelpMenu(nextcord.ui.View):
 		super().__init__(timeout=None)
 		self.ctx = ctx
 		self.mapping = mapping
+		self.requester = ctx.author or ctx.user
+		self.bot_avatar = ctx.bot.user.display_avatar.url or ctx.client.user.display_avatar.url
 
 	@nextcord.ui.button(label="Trang chủ", emoji="🏠", style=nextcord.ButtonStyle.blurple, disabled=True)
 	async def home(self, button: nextcord.ui.Button, interaction: nextcord.Interaction):
@@ -64,7 +66,7 @@ class HelpMenu(nextcord.ui.View):
 		all_cogs.sort(key=e)
 
 		embed =  HelpEmbed(ctx=self.ctx,title="Chào!",description=f"**Đây là các danh mục lệnh của tôi** :)\nBot có {len(self.ctx.bot.commands)} lệnh \n\n" + "\n".join([ f"**{cog.qualified_name.title()}** [ `{len(cog.get_commands())}` ]" for cog in all_cogs]))
-		embed.set_thumbnail(url=self.ctx.bot.user.display_avatar.url)
+		embed.set_thumbnail(url=self.bot_avatar)
 		view = HelpMenu(self.ctx, self.mapping)
 		select = HelpSelect(
 			self.ctx,
@@ -86,7 +88,7 @@ class HelpMenu(nextcord.ui.View):
 
 			embed = HelpEmbed(ctx=self.ctx,title="Tất cả lệnh")
 			for cog,cmds in self.mapping.items():
-				cog_name = cog.qualified_name
+				cog_name = cog.qualified_name if cog else "N/A"
 				fcmd = []
 				for command in cmds:
 					if command.hidden is False:
@@ -110,7 +112,7 @@ class HelpMenu(nextcord.ui.View):
 		await interaction.message.delete()
 
 	async def interaction_check(self, interaction: nextcord.Interaction):
-		if interaction.user == self.ctx.author:
+		if interaction.user == self.requester:
 			return True
 		await interaction.send("Không phải lệnh của bạn ._.", ephemeral=True)
 

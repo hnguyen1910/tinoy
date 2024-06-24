@@ -74,7 +74,6 @@ class Tinoy(commands.Bot):
 		self.ipc.update_endpoints()
 
 	async def on_disconnect(self):
-		self.on_time = None
 		self.change_status.stop()
 
 	async def on_ipc_ready(self):
