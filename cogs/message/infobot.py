@@ -4,7 +4,7 @@ import nextcord
 import datetime
 from nextcord import Embed,Color,Permissions
 from nextcord.ext import commands
-from psutil import virtual_memory as ram
+from psutil import virtual_memory,cpu_percent,disk_usage
 from utils import convert,timed
 
 pf = os.getenv("prefix")
@@ -35,27 +35,34 @@ class InfoBot(commands.Cog,description="Lệnh về thông tin của bot"):
 		invembed = Embed(description=f'<:addbot:959043465663119360> Add bot: [Link]({iv})',color=Color.blue())
 		await ctx.send(embed=invembed)
 		
-	@commands.command()
-	async def vote(self,ctx):
-		await ctx.invoke(self.invite)
+	# @commands.command()
+	# async def vote(self,ctx):
+	# 	await ctx.invoke(self.invite)
 		
 	@commands.command()
 	async def infobot(self,ctx):
 		app = await self.bot.application_info()
-		inbot =Embed(title='Một số thông tin về bot',color=Color.red(),description=f"**Owner**: [{app.owner}](https://discordapp.com/users/{app.owner.id})\n```Nextcord: {nextcord.__version__}({nextcord.version_info.releaselevel})\nBuild: {sys.version}```")
-		inbot.set_author(name=self.bot.user,icon_url=self.bot.user.avatar)
+		inbot =Embed(title='Một số thông tin về bot',color=Color.red(),description=
+			   f"**Owner**: [{app.owner}](https://discordapp.com/users/{app.owner.id})\n"
+			   f"```Nextcord: {nextcord.__version__}({nextcord.version_info.releaselevel})\n"
+			   f"Build: {sys.version}```")
 		inbot.add_field(name="Phiên bản Bot",value=f'{self.bot.version} ({self.bot.vername})',inline=False)
 		inbot.add_field(name='Tên của bot',value='{0.user}'.format(self.bot),inline=False)
-		inbot.add_field(name="Ngày sinh", value=nextcord.utils.format_dt(self.bot.user.created_at), inline=False)
-		inbot.add_field(name="Nơi sinh", value="Việt Nam (Vietnamese) 🇻🇳", inline=False)
-		inbot.add_field(name="Ping",value=f"{round(self.bot.latency * 1000)}ms",inline=False)
+		inbot.add_field(name="Ngày sinh", value=nextcord.utils.format_dt(self.bot.user.created_at), inline=True)
+		inbot.add_field(name="Nơi sinh", value="🇻🇳", inline=False)
 		on = round(((datetime.datetime.now(datetime.timezone.utc)) - self.bot.on_time).total_seconds())
 		ontime = convert.parse_duration(on)
-		inbot.add_field(name="Thời gian bot đã online",value=ontime,inline=False)
-		inbot.add_field(name="Tổng người dùng",value=self.bot.user_count,inline=False)
-		inbot.add_field(name="Tổng máy chủ",value=self.bot.guild_count,inline=False)
-		inbot.add_field(name="RAM",value=f"{ram().percent}%")
-		inbot.add_field(name="Hosted w/ ",value="fly.io (not sponsored)")
+		inbot.add_field(name="Về bot",value=
+				  f"**Ping:**{round(self.bot.latency * 1000)}\n"
+				  f"**Thời gian bot đã online:** {ontime}\n"
+				  f"**Tổng máy chủ:** {len(self.bot.guilds)}\n"
+				  f"**Tổng người dùng:** {len(self.bot.users)}")
+		inbot.add_field(name="Về tài nguyên",value=
+				  f"**CPU:** {cpu_percent()}%"
+				  f"**RAM:** {virtual_memory().percent}%"
+				  f"**Bộ nhớ:** {disk_usage("/").percent}%")	
+		inbot.set_author(name=self.bot.user,icon_url=self.bot.user.avatar)	
+		inbot.set_footer(text="Hosted w/ fly.io (not sponsored)")
 		await ctx.send(embed=inbot)
 
 def setup(bot):
