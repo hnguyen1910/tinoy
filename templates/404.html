@@ -1,14 +1,18 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-	<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-<link rel="manifest" href="/site.webmanifest">
-<link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
-<meta name="msapplication-TileColor" content="#da532c">
-<meta name="theme-color" content="#ffffff">
-	<title>404 not found</title>
+    <meta charset="UTF-8">
+    <title>404 Không tìm thấy :(</title>
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <link rel="stylesheet" href="/static/css/404.css">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png">
+    <link rel="manifest" href="/static/site.webmanifest">
+    <link rel="mask-icon" href="/static/safari-pinned-tab.svg" color="#5bbad5">
+    <meta name="msapplication-TileColor" content="#da532c">
+    <meta name="theme-color" content="#ffffff">
 </head>
 <!-------------------------EASTER EGG :)-------------------------------->
 <!--  __  __ _   _ _   _____ ___ ____  _____ ____  ____   ___  ____  _____   ____ ___ ____   ____ ___  ____  ____    ____   ___ _____ -->
@@ -16,10 +20,29 @@
 <!-- | |\/| | | | | |   | |  | || |_) |  _| | |_) | |_) | | | \___ \|  _|   | | | | |\___ \| |  | | | | |_) | | | | |  _ \| | | || |  -->
 <!-- | |  | | |_| | |___| |  | ||  __/| |___|  _ <|  __/| |_| |___) | |___  | |_| | | ___) | |__| |_| |  _ <| |_| | | |_) | |_| || |  -->
 <!-- |_|  |_|\___/|_____|_| |___|_|   |_____|_| \_\_|    \___/|____/|_____| |____/___|____/ \____\___/|_| \_\____/  |____/ \___/ |_|  -->
-<!-------------------------EASTER EGG :)-------------------------------->           
+<!-------------------------EASTER EGG :)-------------------------------->    
 <body>
-	<h2>Lỗi không thể tìm thấy trang bạn yêu cầu | 404 not found</h2>
-	<p>Hãy quay lại nơi chúng ta bắt đầu</p>
-	<button><a href="/">Trang chủ</a></button>
+    <!--particle-->
+    <div id="particles-js">
+        <canvas class="particles-js-canvas-el"></canvas>
+    </div>
+    
+    <div class="container">
+        <div id="text" class="text">
+            <!--404 Text-->
+            <div class="text-404">
+                <h1>4</h1>
+                <h1>0</h1>
+                <h1>4</h1>
+            </div>
+            <p>Oops! không tìm thấy trang :(</p>
+            <a href="/" class="btn">Về Trang Chủ</a>
+        </div>
+    </div>
+    <!--Scripts-->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mousetrap/1.6.5/mousetrap.min.js" integrity="sha512-+Jg3Ynmj9hse704K48H6rBBI3jdNBjReRGBCxUWFfOz3yVurnJFWtAWssDAsGtzWYw89xFWPxShuj2T6E9EOpg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/particles.js/2.0.0/particles.min.js" integrity="sha512-Kef5sc7gfTacR7TZKelcrRs15ipf7+t+n7Zh6mKNJbmW+/RRdCW9nwfLn4YX0s2nO6Kv5Y2ChqgIakaC6PW09A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="/static/js/404.js"></script>
 </body>
+    
 </html>

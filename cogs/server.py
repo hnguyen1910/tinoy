@@ -118,7 +118,8 @@ async def manage_guild(guild_id):
 						await cs.execute("INSERT INTO prefixes (prefix,guild) VALUES (?,?)",(newprefix,guild_id,))
 				await db.commit()
 			guild["prefix"] = newprefix
-			return await render_template("server.html",guild=guild,user=user,message="Đã cập nhật prefix thành {}".format(newprefix))
+			await flash(message="Đã cập nhật prefix thành {}".format(newprefix))
+			return await render_template("server.html",guild=guild,user=user)
 			
 	if guild is None:
 		# url = str(nextcord.utils.oauth_url(client_id=os.getenv("client_id"),scopes=('bot','applications.commands',),redirect_uri=os.getenv("redirect_url"),))+"&permissions=8"
@@ -148,6 +149,22 @@ async def error_404():
 @app.errorhandler(500)
 async def _500(e):
 	return f"<h1>500 Internal Server Error </h1><br><p>Oh no! There's something wrong with my server :( Try again later then.<p><br><h3>For tech people</h3><br>{e}",500
+
+#? Egg
+import json
+import aiofiles
+@app.route("/freecoin")
+@requires_authorization()
+async def egg():
+	user = await discord.fetch_user()
+	async with aiofiles.open("databases/coin.json","w+") as file:
+		data = json.load(file)
+		if user.id not in data:
+			data[user.id] = "redeemed"
+			json.dump(data,file)
+			#TODO add NC0in to user.
+		else:
+			return redirect(url_for("_404"),404)
 
 #? Setup function
 
