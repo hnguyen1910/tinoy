@@ -67,8 +67,8 @@ def sigint_handler(sig,fra):
 def main():
 	signal.signal(signal.SIGINT,sigint_handler)
 	bot.ipc.start()
-	bot.version = "0.4.5b1"
-	bot.vername = "DATABASES UPDATE [WIP]"
+	bot.version = "0.4.5"
+	bot.vername = "DATABASES UPDATE"
 	bot.load_extension('cogs.server')
 	bot.run(token,reconnect=True)
 
