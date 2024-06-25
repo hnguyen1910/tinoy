@@ -60,7 +60,7 @@ class InfoBot(commands.Cog,description="Lệnh về thông tin của bot"):
 		inbot.add_field(name="Về tài nguyên",value=
 				  f"**CPU:** {cpu_percent()}%\n"
 				  f"**RAM:** {virtual_memory().percent}%\n"
-				  f"**Bộ nhớ:** {(disk_usage("/").percent)}%"
+				  f"**Bộ nhớ:** {disk_usage('/').percent}%"
 				  )	
 		inbot.set_author(name=self.bot.user,icon_url=self.bot.user.avatar)	
 		inbot.set_footer(text="Hosted w/ fly.io (not sponsored)")
