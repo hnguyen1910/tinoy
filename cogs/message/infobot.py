@@ -53,14 +53,14 @@ class InfoBot(commands.Cog,description="Lệnh về thông tin của bot"):
 		on = round(((datetime.datetime.now(datetime.timezone.utc)) - self.bot.on_time).total_seconds())
 		ontime = convert.parse_duration(on)
 		inbot.add_field(name="Về bot",value=
-				  f"**Ping:**{round(self.bot.latency * 1000)}\n"
-				  f"**Thời gian bot đã online:** {ontime}\n"
-				  f"**Tổng máy chủ:** {len(self.bot.guilds)}\n"
-				  f"**Tổng người dùng:** {len(self.bot.users)}")
+				  f"*Ping:* {round(self.bot.latency * 1000)}ms\n"
+				  f"*Thời gian bot đã online:* {ontime}\n"
+				  f"*Tổng máy chủ:* {len(self.bot.guilds)}\n"
+				  f"*Tổng người dùng:* {len(self.bot.users)}")
 		inbot.add_field(name="Về tài nguyên",value=
-				  f"**CPU:** {cpu_percent()}%\n"
-				  f"**RAM:** {virtual_memory().percent}%\n"
-				  f"**Bộ nhớ:** {disk_usage('/').percent}%"
+				  f"*CPU:* {cpu_percent()}%\n"
+				  f"*RAM:* {virtual_memory().percent}%\n"
+				  f"*Bộ nhớ:* {disk_usage('/').percent}%"
 				  )	
 		inbot.set_author(name=self.bot.user,icon_url=self.bot.user.avatar)	
 		inbot.set_footer(text="Hosted w/ fly.io (not sponsored)")
