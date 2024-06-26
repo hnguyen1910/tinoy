@@ -342,7 +342,7 @@ class SMusic(commands.Cog):
 
     @slash_command(name='summon',description="Triệu hồi bot vào kênh voice. Nếu không chỉ định kênh voice,nó sẽ vào kênh của bạn",guild_ids=for_test)
     @application_checks.has_permissions(manage_guild=True)
-    async def _summon(self, ctx: nextcord.Interaction, *, channel: Union[nextcord.VoiceChannel,None] = SlashOption(name="Kênh",required=False,default=None)):
+    async def _summon(self, ctx: nextcord.Interaction, *, channel: Union[nextcord.VoiceChannel,None] = SlashOption(name="channel",description="kênh voice",required=False,default=None)):
         if not channel and not ctx.user.voice:
             raise VoiceError('Bạn phải kết nối vào một kênh voice hoặc nhập một kênh voice.')
 
@@ -363,7 +363,7 @@ class SMusic(commands.Cog):
         del self.bot.voice_states[ctx.guild.id]
 
     @slash_command(name='volume',description="Đặt âm lượng",guild_ids=for_test)
-    async def _volume(self, ctx: nextcord.Interaction, *, volume: int = SlashOption(name="Âm lượng",required=True)):
+    async def _volume(self, ctx: nextcord.Interaction, *, volume: int = SlashOption(name='volume',description="âm lượng",required=True)):
         if not ctx.voice_state.is_playing:
             return await ctx.send('Không có gì đang bật.')
 
@@ -428,7 +428,7 @@ class SMusic(commands.Cog):
             await ctx.send('Bạn đã bầu để bỏ qua nhạc rồi.',ephemeral=True)
 
     @slash_command(name='queue',description="Hiện hàng chờ. Bạn có thể chọn trang để hiện,tối đa 10 bài/trang.",guild_ids=for_test)
-    async def _queue(self, ctx: nextcord.Interaction, *, page: int = SlashOption(name="Số trang",required=False,default=1)):
+    async def _queue(self, ctx: nextcord.Interaction, *, page: int = SlashOption(name="page",description="số trang",required=False,default=1)):
         if len(ctx.voice_state.songs) == 0:
             return await ctx.send('Hàng chờ trống.')
 
@@ -455,7 +455,7 @@ class SMusic(commands.Cog):
         await ctx.send('Đã trộn danh sách nhạc.')
     
     @slash_command(name='convert',description= 'Gửi file nhạc dưới dạng wav hoặc mp3',guild_ids=for_test)
-    async def _convert(self, ctx:nextcord.Interaction, url:str = SlashOption(description="URL cần tải",required=True), format:str =  SlashOption(description="Định dạng tải", choices=['wav','mp3'])):
+    async def _convert(self, ctx:nextcord.Interaction, url:str = SlashOption(name="url",description="URL cần tải",required=True), format:str =  SlashOption(name="format",description="Định dạng tải", choices=['wav','mp3'])):
         ydl_opts = {
             'format': 'bestaudio/best',
             'outtmpl': 'databases/converts/%(title)s.%(ext)s',
@@ -484,7 +484,7 @@ class SMusic(commands.Cog):
 
 
     @slash_command(name='remove',description="Bỏ một bài hát ở số thứ tự đã cho từ hàng chờ",guild_ids=for_test)
-    async def _remove(self, ctx: nextcord.Interaction, index: int = SlashOption(name="Số thứ tự",required=True)):
+    async def _remove(self, ctx: nextcord.Interaction, index: int = SlashOption(name="index",description="Số thứ tự",required=True)):
         if len(ctx.voice_state.songs) == 0:
             return await ctx.send('Hàng chờ trống.')
 
@@ -504,7 +504,7 @@ class SMusic(commands.Cog):
 
 
     @slash_command(name='play',description='Thêm bài vào hàng chờ.',guild_ids=for_test)
-    async def _play(self, ctx: nextcord.Interaction, *, search: str = SlashOption(name="URL hoặc từ khoá",required=True)):
+    async def _play(self, ctx: nextcord.Interaction, *, search: str = SlashOption(name="search",description="URL hoặc từ khoá",required=True)):
         """Plays a song.
         If there are songs in the queue, this will be queued until the
         other songs finished playing.

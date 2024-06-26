@@ -12,7 +12,7 @@ class SConfig(commands.Cog,description="Các lệnh dùng để chỉnh sửa (V
 
     @slash_command(description="Chỉnh sửa kênh log")
     @application_checks.has_permissions(administrator=True)
-    async def logchannel(self,ctx, channel: nextcord.TextChannel = SlashOption(name="Kênh",required=True)):
+    async def logchannel(self,ctx, channel: nextcord.TextChannel = SlashOption(name="channel",description="kênh",required=True)):
         try:
             await set_logging(channel.id,channel.guild.id,self.bot)
         except Exception as e:
@@ -22,7 +22,7 @@ class SConfig(commands.Cog,description="Các lệnh dùng để chỉnh sửa (V
 
     @slash_command(description="Chỉnh sửa prefix")
     @application_checks.has_permissions(administrator=True)
-    async def setprefix(self,ctx,*,newprefix:str = SlashOption(name="Prefix mới",required=True)):
+    async def setprefix(self,ctx,*,newprefix:str = SlashOption(name="newprefix",description="prefix mới",required=True)):
         try:
             await update_prefix(newprefix,ctx.guild.id)
         except Exception as e:
