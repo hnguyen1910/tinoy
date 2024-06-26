@@ -14,13 +14,32 @@ class OwnerOnly(commands.Cog,command_attrs=dict(hidden=True)):
 
 	@commands.command()
 	@commands.is_owner()
-	async def unload_cogs(self,ctx,*,cogs:str):
+	async def loadcogs(self,ctx,*,cogs:str):
 		cogs = cogs.lower()
 		cogs:list = cogs.split(" ")
 		for cog in cogs:
 			if cog == "owneronly":
 				cogs.remove(cog)
-				pass
+				continue
+			try:
+				self.bot.load_extension(f'cogs.{cog}')
+			except:
+				for f in self.folders:
+					try:
+						self.bot.load_extension(f'cogs.{f}.{cog}')
+					except:
+						pass
+		await ctx.send('Đã load các cog')
+
+	@commands.command()
+	@commands.is_owner()
+	async def unloadcogs(self,ctx,*,cogs:str):
+		cogs = cogs.lower()
+		cogs:list = cogs.split(" ")
+		for cog in cogs:
+			if cog == "owneronly":
+				cogs.remove(cog)
+				continue
 			try:
 				self.bot.unload_extension(f'cogs.{cog}')
 			except:

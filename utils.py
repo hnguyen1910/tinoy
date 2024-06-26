@@ -1,12 +1,16 @@
 """
 	Công cụ cần thiết.
 """
+import os
+import aiosqlite
 from time import time
 from typing import Coroutine
 from humanfriendly import parse_timespan
 
+pf = os.getenv("prefix",".")
+
 async def timed(coro:Coroutine) -> tuple:
-        """Time the execution of a coroutine."""
+        """Tính thời gian chạy của một coroutine."""
 
         start = time()
         result = await coro
@@ -16,9 +20,9 @@ async def timed(coro:Coroutine) -> tuple:
 
 class convert:
 	"""
-	Một class dùng để chuyển hoá các kiểu
+	Class chứa các lệnh chuyển thời gian
 	"""
-	def time(time):
+	def timetosecs(time):
 		"""
 		Chuyển đổi thời gian từ thời gian viết tắt sang giây
 		VD:
@@ -30,7 +34,10 @@ class convert:
 		afterconv = parse_timespan(time)
 		return afterconv
 
-	def timecall(time):
+	def timetocall(time):
+		"""
+		Chuyển thời gian viết tắt sang cách gọi của tiếng Việt
+		"""
 		time = time.lower()
 		listtime = {'s':' giây','m':' phút','h':' giờ','d':' ngày'}
 		count = len(time) - 1
@@ -43,6 +50,9 @@ class convert:
 			raise ValueError("Bạn đã nhập sai gi đó")
 			
 	def parse_duration(duration: int):
+		"""
+		Chuyển giây sang cách viết tắt
+		"""
 		minutes, seconds = divmod(duration, 60)
 		hours, minutes = divmod(minutes, 60)
 		days, hours = divmod(hours, 24)
@@ -56,3 +66,24 @@ class convert:
 		if seconds > 0:
 			duration.append('{}s'.format(seconds))
 		return ','.join(duration)
+	
+async def get_prefix(guild_id="DIRECT_MESSAGE"):
+	if guild_id == "DIRECT_MESSAGE":
+		return pf
+	async with aiosqlite.connect("./databases/tinoy.db") as db:
+		async with db.cursor() as cursor:
+			await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild_id,))
+			data = await cursor.fetchone()
+			if data:
+				prefix = data[0]
+				return prefix
+			else:
+				await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES(?,?)",(pf,guild_id,))
+				await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild_id,))
+				await db.commit()
+				data = await cursor.fetchone()
+				if data:
+					prefix = data[0]
+					return prefix
+				else:
+					return pf
