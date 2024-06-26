@@ -45,20 +45,18 @@ class Tinoy(commands.Bot):
 		self.guild_count = len((self.guilds))
 		self.user_count = len((self.users))
 		self.displaying = cycle([
-			f"❓ Quên prefix? Hãy dùng prefix gốc: '{pf}'",
-			f"💼 Đang quản lí {self.guild_count} máy chủ",
-			f"🟢 Đang phục vụ {self.user_count} người dùng",
+			f"❓ Quên prefix? Hãy dùng prefix gốc: {pf}",
+			# f"💼 Đang quản lí {self.guild_count} máy chủ",
+			# f"🟢 Đang phục vụ {self.user_count} người dùng",
 			"🥱 Chán quáaaaaaaaaaaaa",
-			"💻 Xem anime :>"
-			"📖 Đọc manga",
-			"🍗 Đăng ăn "
+			"💻 Xem anime chuyển sinh :>"
+			"📖 Đọc manga Thanh gươm diệt quỷ",
+			"🍗 Đang mukbang mì tương đen,gà rán,..."
 			])
 
 			
 	@tasks.loop(minutes=10)
 	async def change_status(self):
-		self.guild_count = len((self.guilds))
-		self.user_count = len((self.users))
 		await self.change_presence(activity=nextcord.CustomActivity(name=next(self.displaying)),status=nextcord.Status.online)
 
 	@change_status.before_loop
