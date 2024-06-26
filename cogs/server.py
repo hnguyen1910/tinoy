@@ -6,6 +6,7 @@ from nextcord.ext import ipc
 from quart import redirect,url_for,render_template,request,Quart,flash,session
 from quart_nextcord import DiscordOAuth2Session,Unauthorized,requires_authorization
 from hypercorn.config import Config
+from utils import update_prefix
 
 class ProductionConfig(Config):
     def __init__(self):
@@ -108,15 +109,7 @@ async def manage_guild(guild_id):
 		if (await request.form)["newprefix"] is not None:
 
 			newprefix = (await request.form)["newprefix"]
-			async with aiosqlite.connect("./databases/tinoy.db") as db:
-				async with db.cursor() as cs:
-					await cs.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild_id,))
-					data = await cs.fetchone()
-					if data:
-						await cs.execute("UPDATE prefixes SET prefix = ? WHERE guild = ?",(newprefix,guild_id,))
-					else:
-						await cs.execute("INSERT INTO prefixes (prefix,guild) VALUES (?,?)",(newprefix,guild_id,))
-				await db.commit()
+			await update_prefix(newprefix,guild_id)
 			guild["prefix"] = newprefix
 			await flash(message="Đã cập nhật prefix thành {}".format(newprefix))
 			return await render_template("server.html",guild=guild,user=user)

@@ -1,9 +1,5 @@
+from utils import get_prefix
 from nextcord.ext import commands,ipc
-import os
-import aiosqlite
-
-dprefix = str(os.getenv("prefix"))
-
 
 class IpcRoutes(commands.Cog):
 	def __init__(self,bot:commands.Bot):
@@ -44,26 +40,10 @@ class IpcRoutes(commands.Cog):
 		guild = self.bot.get_guild(data.guild_id)
 		if guild is None:
 			return None
-			
-		async with aiosqlite.connect("./databases/tinoy.db") as db:
-			async with db.cursor() as cursor:
-				await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild.id,))
-				data = await cursor.fetchone()
-				if data:
-					prefix = str(data[0])
-				else:
-					await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES(?,?)",(dprefix,guild.id,))
-					await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild.id,))
-					data = await cursor.fetchone()
-					if data:
-						prefix = str(data[0])
-					else:
-						prefix = dprefix
-			await db.commit()
+		prefix = await get_prefix(guild.id)
 		ic = guild.icon.url if guild.icon else "https://ik.imagekit.io/tcdn/cdn/noimagesv"
 		gsn = (guild.name[:25] + '...') if len(guild.name) > 28 else guild.name
 		guild_data = {"name":guild.name,"shortname":gsn,"id":guild.id,"prefix":prefix,"icon":ic}
-		print(guild_data)
 		return dict(guild_data)
 	
 	@ipc.server.route()
@@ -71,25 +51,10 @@ class IpcRoutes(commands.Cog):
 		guild = await self.bot.fetch_guild(data.guild_id)
 		if guild is None:
 			return None
-			
-		async with aiosqlite.connect("./databases/tinoy.db") as db:
-			async with db.cursor() as cursor:
-				await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild.id,))
-				data = await cursor.fetchone()
-				if data:
-					prefix = str(data[0])
-				else:
-					await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES(?,?)",(dprefix,guild.id,))
-					await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild.id,))
-					data = await cursor.fetchone()
-					if data:
-						prefix = str(data[0])
-					else:
-						prefix = dprefix
-			await db.commit()
+		prefix = await get_prefix(guild.id)
 		ic = guild.icon.url if guild.icon is not None else "https://ik.imagekit.io/tcdn/cdn/noimagesv"
-
-		guild_data = {"name":guild.name,"id":guild.id,"prefix":prefix,"icon":ic}
+		gsn = (guild.name[:25] + '...') if len(guild.name) > 28 else guild.name
+		guild_data = {"name":guild.name,"shortname":gsn,"id":guild.id,"prefix":prefix,"icon":ic}
 		return dict(guild_data)
 
 

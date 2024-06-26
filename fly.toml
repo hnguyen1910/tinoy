@@ -15,6 +15,7 @@ kill_timeout = 15
 
 [env]
   prefix = "."
+  test_ids = "916933498500153414,1013029731479855224"
 
 [mounts]
   source = "databases"

@@ -72,18 +72,29 @@ async def get_prefix(guild_id="DIRECT_MESSAGE"):
 		return pf
 	async with aiosqlite.connect("./databases/tinoy.db") as db:
 		async with db.cursor() as cursor:
-			await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild_id,))
+			await cursor.execute("SELECT prefix FROM guilds WHERE guild = ?",(guild_id,))
 			data = await cursor.fetchone()
 			if data:
-				prefix = data[0]
+				prefix = str(data[0])
 				return prefix
 			else:
-				await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES(?,?)",(pf,guild_id,))
-				await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(guild_id,))
+				await cursor.execute("INSERT INTO guilds (prefix,guild) VALUES(?,?)",(pf,guild_id,))
+				await cursor.execute("SELECT prefix FROM guilds WHERE guild = ?",(guild_id,))
 				await db.commit()
 				data = await cursor.fetchone()
 				if data:
-					prefix = data[0]
+					prefix = str(data[0])
 					return prefix
 				else:
 					return pf
+				
+async def update_prefix(newprefix,guild_id):
+	async with aiosqlite.connect("./databases/tinoy.db") as db:
+		async with db.cursor() as cs:
+			await cs.execute("SELECT prefix FROM guilds WHERE guild = ?",(guild_id,))
+			data = await cs.fetchone()
+			if data:
+				await cs.execute("UPDATE guilds SET prefix = ? WHERE guild = ?",(newprefix,guild_id,))
+			else:
+				await cs.execute("INSERT INTO guilds (prefix,guild) VALUES (?,?)",(newprefix,guild_id,))
+		await db.commit()

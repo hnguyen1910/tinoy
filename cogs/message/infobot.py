@@ -10,7 +10,7 @@ from utils import convert,timed
 pf = os.getenv("prefix")
 client_id = os.getenv("CLIENT_ID")
 
-class InfoBot(commands.Cog,description="Lệnh về thông tin của bot"):
+class InfoBot(commands.Cog,description="Các lệnh về bot"):
 	def __init__(self,bot):
 		self.bot = bot
 
@@ -39,7 +39,7 @@ class InfoBot(commands.Cog,description="Lệnh về thông tin của bot"):
 	# async def vote(self,ctx):
 	# 	await ctx.invoke(self.invite)
 		
-	@commands.command()
+	@commands.command(description = "Xem thông tin về bot")
 	async def infobot(self,ctx):
 		app = await self.bot.application_info()
 		inbot =Embed(title='Một số thông tin về bot',color=Color.red(),description=

@@ -32,7 +32,7 @@ class Events(commands.Cog):
 			return
 		async with aiosqlite.connect("./databases/tinoy.db") as db:
 			async with db.cursor() as cursor:
-				await cursor.execute("SELECT channel FROM logging WHERE guild = ?",(ctx.guild.id,))
+				await cursor.execute("SELECT channel FROM guilds WHERE guild = ?",(ctx.guild.id,))
 				data = await cursor.fetchone()
 				if data:
 					channel_id = data[0]
@@ -58,7 +58,7 @@ class Events(commands.Cog):
 			return
 		async with aiosqlite.connect("./databases/tinoy.db") as db:
 			async with db.cursor() as cs:
-				await cs.execute("SELECT channel FROM logging WHERE guild = ?",(channel.guild.id,))
+				await cs.execute("SELECT channel FROM guilds WHERE guild = ?",(channel.guild.id,))
 				data = await cs.fetchone()
 				if data:
 					logchannelid = data[0]
@@ -127,7 +127,7 @@ class Events(commands.Cog):
 			return
 		async with aiosqlite.connect("./databases/tinoy.db") as db:
 			async with db.cursor() as cs:
-				await cs.execute("SELECT channel FROM logging WHERE guild = ?",(ctx.guild.id,))
+				await cs.execute("SELECT channel FROM guilds WHERE guild = ?",(ctx.guild.id,))
 				data = await cs.fetchone()
 				if data:
 					channelid = data[0]
@@ -148,7 +148,7 @@ class Events(commands.Cog):
 			return
 		async with aiosqlite.connect("./databases/tinoy.db") as db:
 			async with db.cursor() as cs:
-				await cs.execute("SELECT channel FROM logging WHERE guild = ?",(now.guild.id,))
+				await cs.execute("SELECT channel FROM guilds WHERE guild = ?",(now.guild.id,))
 				data = await cs.fetchone()
 				if data:
 					channelid = data[0]

@@ -14,14 +14,14 @@ async def get_prefix(bot, message):
 		return commands.when_mentioned_or(pf)(bot, message)
 	async with aiosqlite.connect("./databases/tinoy.db") as db:
 		async with db.cursor() as cursor:
-			await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(message.guild.id,))
+			await cursor.execute("SELECT prefix FROM guilds WHERE guild = ?",(message.guild.id,))
 			data = await cursor.fetchone()
 			if data:
 				prefix = data[0]
 				return commands.when_mentioned_or(pf,prefix)(bot,message)
 			else:
-				await cursor.execute("INSERT INTO prefixes (prefix,guild) VALUES(?,?)",(pf,message.guild.id,))
-				await cursor.execute("SELECT prefix FROM prefixes WHERE guild = ?",(message.guild.id,))
+				await cursor.execute("INSERT INTO guilds (prefix,guild) VALUES(?,?)",(pf,message.guild.id,))
+				await cursor.execute("SELECT prefix FROM guilds WHERE guild = ?",(message.guild.id,))
 				await db.commit()
 				data = await cursor.fetchone()
 				if data:
@@ -42,8 +42,6 @@ class Tinoy(commands.Bot):
 		self.ipc = ipc.Server(self,host="0.0.0.0",port=ipcport,secret_key="tinoy")
 		self.on_time = datetime.datetime.now(datetime.timezone.utc)
 		self.voice_states = {}
-		self.guild_count = len((self.guilds))
-		self.user_count = len((self.users))
 		self.displaying = cycle([
 			f"❓ Quên prefix? Hãy dùng prefix gốc: {pf}",
 			# f"💼 Đang quản lí {self.guild_count} máy chủ",
