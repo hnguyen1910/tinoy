@@ -154,7 +154,7 @@ async def _500(e):
 import json
 import aiofiles
 @app.route("/freecoin")
-@requires_authorization()
+@requires_authorization
 async def egg():
 	user = await discord.fetch_user()
 	async with aiofiles.open("databases/coin.json","w+") as file:
