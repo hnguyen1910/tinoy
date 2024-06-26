@@ -98,3 +98,30 @@ async def update_prefix(newprefix,guild_id):
 			else:
 				await cs.execute("INSERT INTO guilds (prefix,guild) VALUES (?,?)",(newprefix,guild_id,))
 		await db.commit()
+
+async def set_logging(channel_id,guild_id,bot=None):
+	async with aiosqlite.connect("./databases/tinoy.db") as db:
+		async with db.cursor() as cursor:
+			await cursor.execute("SELECT channel FROM logging WHERE guild = ?",(guild_id,))
+			data = await cursor.fetchone()
+			if data:
+				await cursor.execute("UPDATE logging SET channel = ? WHERE guild = ?",(channel_id,guild_id,))
+				try:
+					await cursor.execute("SELECT channel FROM logging WHERE guild = ?",(guild_id,))
+					data = await cursor.fetchone()
+					if bot != None:
+						channel = bot.get_channel(data[0])
+						await channel.send("**TEST MESSAGE:** logging channel set successfully")
+				except Exception as e:
+					raise e
+			else:
+				await cursor.execute("INSERT INTO logging (channel,guild) VALUES (?,?)",(channel_id,guild_id,))
+				try:
+					await cursor.execute("SELECT channel FROM logging WHERE guild = ?",(guild_id,))
+					data = await cursor.fetchone()
+					if bot != None:
+						channel = bot.get_channel(data[0])
+						await channel.send("**TEST MESSAGE:** logging channel set successfully")
+				except Exception as e:
+					raise e
+		await db.commit()

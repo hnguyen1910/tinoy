@@ -20,6 +20,7 @@ class InfoBot(commands.Cog,description="Các lệnh về bot"):
 		send = await timed(ctx.send("Đang thử gửi tin nhắn..."))
 		msg = send[0]
 		edit = await timed(msg.edit(content="Đang thử sửa tin nhắn..."))
+		await msg.edit("Đang thử xoá tin nhắn...")
 		delete = await timed(msg.delete())
 
 		results = Embed(
@@ -29,7 +30,7 @@ class InfoBot(commands.Cog,description="Các lệnh về bot"):
 			)
 		await ctx.reply(embed=results)
 		
-	@commands.command(name='invite', aliases=['iv'],description="Mời bot và server")
+	@commands.command(name='invite', aliases=['iv'],description="Mời bot vào server")
 	async def invite(self,ctx):
 		iv = str(nextcord.utils.oauth_url(client_id=client_id,scopes=('bot','applications.commands',)))+"&permissions=8"
 		invembed = Embed(description=f'<:addbot:959043465663119360> Add bot: [Link]({iv})',color=Color.blue())
