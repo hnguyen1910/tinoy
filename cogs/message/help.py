@@ -2,6 +2,7 @@ import os
 import nextcord
 from datetime import datetime,timezone
 from nextcord.ext import commands
+from src import Tinoy
 
 INVIS_CHAR = '‎'
 INV_LINK = nextcord.utils.oauth_url(client_id=os.getenv('client_id'),scopes=('bot','applications.commands',)) + '&permissions=8'
@@ -234,3 +235,7 @@ class TinoyHelp(commands.HelpCommand):
 			await self.send(content=str(f'Lệnh **{command.qualified_name}** không có lệnh con'))
 		else:
 			await self.send(content=str(f'Không tìm thấy lệnh con nào của **{command.qualified_name}** tên là **{string}**'))
+
+def setup(bot:Tinoy):
+	bot.remove_command("help")
+	bot.help_command = TinoyHelp()

@@ -319,7 +319,7 @@ class Music(commands.Cog,description="Các lệnh về nhạc"):
 
     @commands.Cog.listener()
     async def on_voice_state_update(self, member, before,after):
-        if member.id == self.bot.author.id and before.channel is not None and after.channel is None:
+        if member.id == self.bot.user.id and before.channel is not None and after.channel is None:
             voice_state = self.get_voice_state(before.channel.guild.id)
             if voice_state and voice_state.is_playing:
                 successfully_reconnected = await self.reconnect_voice_client(before.channel)

@@ -3,7 +3,6 @@ import aiosqlite
 import nextcord
 import datetime
 from nextcord.ext import commands,ipc,tasks
-from help import TinoyHelp
 from itertools import cycle
 
 pf = os.getenv("prefix",".")
@@ -35,7 +34,6 @@ class Tinoy(commands.Bot):
 		super().__init__(
 			command_prefix=get_prefix,
 			intents=nextcord.Intents.all(),
-			help_command = TinoyHelp(),
 			*args,
 			**kwargs
 			)

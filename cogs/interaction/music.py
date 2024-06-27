@@ -505,14 +505,7 @@ class SMusic(commands.Cog):
 
     @slash_command(name='play',description='Thêm bài vào hàng chờ.',guild_ids=for_test)
     async def _play(self, ctx: nextcord.Interaction, *, search: str = SlashOption(name="search",description="URL hoặc từ khoá",required=True)):
-        """Plays a song.
-        If there are songs in the queue, this will be queued until the
-        other songs finished playing.
-        This command automatically searches from various sites if no URL is provided.
-        A list of these sites can be found here: https://rg3.github.io/youtube-dl/supportedsites.html
-        """
-
-        if not ctx.voice_state.voice or not ctx.voice_state.is_in_channel():
+        if not ctx.voice_state.voice or not await ctx.voice_state.is_in_channel():
             destination = ctx.user.voice.channel
             if ctx.voice_state.voice:
                 await ctx.voice_state.voice.move_to(destination)
