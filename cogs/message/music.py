@@ -254,7 +254,7 @@ class VoiceState:
             self.voice = None
 
 
-class Music(commands.Cog):
+class Music(commands.Cog,description="Lệnh về nhạc"):
     def __init__(self, bot: Tinoy):
         self.bot = bot
         self.bot.voice_states = {}
@@ -297,8 +297,7 @@ class Music(commands.Cog):
     @commands.command(name='summon')
     @commands.has_permissions(manage_guild=True)
     async def _summon(self, ctx: commands.Context, *, channel: nextcord.VoiceChannel = None):
-        """Triệu hồi bot vào kênh đã cho hoặc kênh của bạn.
-        """
+        """Triệu hồi bot vào kênh đã cho hoặc kênh của bạn."""
 
         if not channel and not ctx.author.voice:
             raise VoiceError('Bạn phải kết nối vào một kênh voice hoặc chỉ định một kênh.')
@@ -396,8 +395,7 @@ class Music(commands.Cog):
 
     @commands.command(name='queue')
     async def _queue(self, ctx: commands.Context, *, page: int = 1):
-        """Hiện hàng chờ,tối đa 10 bài/trang. Bạn có thể chỉ định trang để hiện.
-        """
+        """Hiện hàng chờ,tối đa 10 bài/trang. Bạn có thể chỉ định trang để hiện."""
 
         if len(ctx.voice_state.songs) == 0:
             return await ctx.send('Hàng chờ trống.')

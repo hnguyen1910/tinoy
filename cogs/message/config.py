@@ -5,7 +5,7 @@ from utils import update_prefix,set_logging
 
 pf = os.getenv("prefix",".")
 
-class Config(commands.Cog,description="Các lệnh dùng để chỉnh sửa (VD: prefix)"):
+class Config(commands.Cog,description="Các lệnh dùng để tuỳ chỉnh các chức năng"):
     def __init__(self,bot):
         self.bot = bot
 
