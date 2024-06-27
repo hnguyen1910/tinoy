@@ -2,10 +2,14 @@
 	Công cụ cần thiết.
 """
 import os
+import datetime
 import aiosqlite
+import googletrans
 from time import time
 from typing import Coroutine
 from humanfriendly import parse_timespan
+from nextcord import Interaction,Embed,Message,Color
+from nextcord.ui import Modal,TextInput
 
 pf = os.getenv("prefix",".")
 
@@ -68,6 +72,9 @@ class convert:
 		return ','.join(duration)
 	
 async def get_prefix(guild_id="DIRECT_MESSAGE"):
+	"""
+	Dùng để nhận custom prefix cho máy chủ bất kì
+	"""
 	if guild_id == "DIRECT_MESSAGE":
 		return pf
 	async with aiosqlite.connect("./databases/tinoy.db") as db:
@@ -89,6 +96,9 @@ async def get_prefix(guild_id="DIRECT_MESSAGE"):
 					return pf
 				
 async def update_prefix(newprefix,guild_id):
+	"""
+	Đặt/Cập nhật prefix cho máy chủ 
+	"""
 	async with aiosqlite.connect("./databases/tinoy.db") as db:
 		async with db.cursor() as cs:
 			await cs.execute("SELECT prefix FROM guilds WHERE guild = ?",(guild_id,))
@@ -100,6 +110,9 @@ async def update_prefix(newprefix,guild_id):
 		await db.commit()
 
 async def set_logging(channel_id,guild_id,bot=None):
+	"""
+	Đặt/Cập nhật kênh log cho máy chủ
+	"""
 	async with aiosqlite.connect("./databases/tinoy.db") as db:
 		async with db.cursor() as cursor:
 			await cursor.execute("SELECT log FROM guilds WHERE guild = ?",(guild_id,))
@@ -109,7 +122,7 @@ async def set_logging(channel_id,guild_id,bot=None):
 				try:
 					await cursor.execute("SELECT log FROM guilds WHERE guild = ?",(guild_id,))
 					data = await cursor.fetchone()
-					if bot != None:
+					if bot != None and data[0]:
 						channel = bot.get_channel(data[0])
 						await channel.send("**TEST MESSAGE:** logging channel set successfully")
 				except Exception as e:
@@ -119,9 +132,45 @@ async def set_logging(channel_id,guild_id,bot=None):
 				try:
 					await cursor.execute("SELECT log FROM guilds WHERE guild = ?",(guild_id,))
 					data = await cursor.fetchone()
-					if bot != None:
+					if bot != None and data[0]:
 						channel = bot.get_channel(data[0])
 						await channel.send("**TEST MESSAGE:** logging channel set successfully")
 				except Exception as e:
 					raise e
 		await db.commit()
+
+class TransModal(Modal):
+	def __init__(self,mes:Message):
+		self.mes = mes
+		super().__init__(title="Translator 101",timeout=60*5)
+		self.lang = TextInput(label="Ngôn ngữ",placeholder="nhập 'help' để xem ds ngôn ngữ")
+		self.add_item(self.lang)
+
+	async def callback(self,inter:Interaction):
+		lang = str(self.lang.value)
+		if lang == "help":
+			str_of_lang = ""
+			for i in range(len(googletrans.LANGUAGES)):
+				dict_lang = googletrans.LANGUAGES
+				code = list(dict_lang.keys())[i]
+				lang = list(dict_lang.values())[i]
+				str_of_lang += f"{code}: {lang}\n"
+			em = Embed(title="Các ngôn ngữ hiện đang hỗ trợ",description=str_of_lang)
+			await inter.send(embed=em,ephemeral=True)
+			return
+		else:
+			try:
+				trans = googletrans.Translator(raise_exception=True)
+				try:
+					k = trans.translate(text=str(self.mes.content),dest=lang)
+				except Exception as e:
+					await inter.send(content='Bạn đã nhập sai ngôn ngữ! Để xem ngôn ngữ hỗ trợ,hãy nhập "help" vào khung "Ngôn ngữ" vào bảng | {}'.format(e),ephemeral=True)
+					return
+				transem = Embed(description=k.text,color=Color.blue(),timestamp=datetime.datetime.now(datetime.timezone.utc))
+				transem.set_author(name=f'{inter.user.name} đã dùng lệnh dịch!',icon_url=inter.user.avatar.url)
+				oritext = self.mes.content if len(self.mes.content) < 20 else self.mes.content[0:17] + '...'
+				transem.set_footer(text=f'Được dịch từ *{oritext}*')
+				await inter.send(embed=transem,ephemeral=True)
+			except Exception as e:
+				print(e)
+				await inter.send(e,ephemeral=True)
