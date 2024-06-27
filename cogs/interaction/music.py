@@ -9,7 +9,7 @@ import nextcord
 import yt_dlp
 from nextcord.ext import commands,application_checks
 from async_timeout import timeout
-from nextcord import slash_command,SlashOption
+from nextcord import slash_command,SlashOption,HTTPException
 from typing import Union
 from src import Tinoy
 
@@ -478,8 +478,14 @@ class SMusic(commands.Cog):
         song_title = re.sub(r'\s+', '_', song_title)
         song_title = song_title[:255-len(format)-1]
 
-        with open(filename, 'rb') as fp:
-            await ctx.followup.send(file=nextcord.File(fp, f'{song_title}.{format}'))
+        try:
+            with open(filename, 'rb') as fp:
+                await ctx.followup.send(file=nextcord.File(fp, f'{song_title}.{format}'))
+        except HTTPException as e:
+            if e.code == 40005:
+                await ctx.followup.send("File quá lớn :(")
+            else:
+                raise e
         os.remove(filename)
 
 

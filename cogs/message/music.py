@@ -11,6 +11,7 @@ from nextcord.ext import commands
 from async_timeout import timeout
 from src import Tinoy
 from typing import Literal
+from nextcord import HTTPException
 
 yt_dlp.utils.bug_reports_message = lambda: ''
 OWNER_ID = os.getenv("OWNER_ID","834446726445269090")
@@ -476,8 +477,14 @@ class Music(commands.Cog,description="Các lệnh về nhạc"):
         song_title = re.sub(r'\s+', '_', song_title)
         song_title = song_title[:255-len(format)-1]
 
-        with open(filename, 'rb') as fp:
-            await ctx.send(file=nextcord.File(fp, f'{song_title}.{format}'))
+        try:
+            with open(filename, 'rb') as fp:
+                await ctx.send(file=nextcord.File(fp, f'{song_title}.{format}'))
+        except HTTPException as e:
+            if e.code == 40005:
+                await ctx.send("File quá lớn :(")
+            else:
+                raise e
         os.remove(filename)
 
 
@@ -510,7 +517,7 @@ class Music(commands.Cog,description="Các lệnh về nhạc"):
         A list of these sites can be found here: https://rg3.github.io/youtube-dl/supportedsites.html
         """
 
-        if not ctx.voice_state.voice or not ctx.voice_state.is_in_channel():
+        if not ctx.voice_state.voice or not await ctx.voice_state.is_in_channel():
             destination = ctx.author.voice.channel
             if ctx.voice_state.voice:
                 await ctx.voice_state.voice.move_to(destination)
