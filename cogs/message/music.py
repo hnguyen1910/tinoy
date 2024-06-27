@@ -1,21 +1,20 @@
+import re
+import os
 import asyncio
 import functools
 import itertools
 import math
 import random
-import re
-import os
 import nextcord
 import yt_dlp
-from nextcord.ext import commands
-from async_timeout import timeout
 from src import Tinoy
-from typing import Literal
+from async_timeout import timeout
+from nextcord.ext import commands
 from nextcord import HTTPException
+from typing import Literal
 
+# Silence useless bug reports messages
 yt_dlp.utils.bug_reports_message = lambda: ''
-OWNER_ID = os.getenv("OWNER_ID","834446726445269090")
-for_test = ([int(guild_id) for guild_id in os.getenv("test_ids").split(",")] if os.getenv("test_ids",None) else nextcord.utils.MISSING)
 
 
 class VoiceError(Exception):
@@ -49,10 +48,10 @@ class YTDLSource(nextcord.PCMVolumeTransformer):
     }
 
     ytdl = yt_dlp.YoutubeDL(YTDL_OPTIONS)
-    
+
     def __init__(self, ctx: commands.Context, source: nextcord.FFmpegPCMAudio, *, data: dict, volume: float = 0.5):
         super().__init__(source, volume)
-	
+
         self.requester = ctx.author
         self.channel = ctx.channel
         self.data = data
@@ -83,7 +82,7 @@ class YTDLSource(nextcord.PCMVolumeTransformer):
         data = await loop.run_in_executor(None, partial)
 
         if data is None:
-            raise YTDLError('Không thể tìm thấy `{}`'.format(search))
+            raise YTDLError('Không tìm thấy gì khớp với `{}`'.format(search))
 
         if 'entries' not in data:
             process_info = data
@@ -95,14 +94,14 @@ class YTDLSource(nextcord.PCMVolumeTransformer):
                     break
 
             if process_info is None:
-                raise YTDLError('Không thể tìm thấy `{}`'.format(search))
+                raise YTDLError('Không tìm thấy gì khớp với `{}`'.format(search))
 
         webpage_url = process_info['webpage_url']
         partial = functools.partial(cls.ytdl.extract_info, webpage_url, download=False)
         processed_info = await loop.run_in_executor(None, partial)
 
         if processed_info is None:
-            raise YTDLError('Không thể quét trang `{}`'.format(webpage_url))
+            raise YTDLError('Không thể tải `{}`'.format(webpage_url))
 
         if 'entries' not in processed_info:
             info = processed_info
@@ -112,13 +111,10 @@ class YTDLSource(nextcord.PCMVolumeTransformer):
                 try:
                     info = processed_info['entries'].pop(0)
                 except IndexError:
-                    raise YTDLError('Không tìm thấy  `{}`'.format(webpage_url))
+                    raise YTDLError('Không thấy gì khớp với `{}`'.format(webpage_url))
 
-        try:
-            cls = cls(ctx, nextcord.FFmpegPCMAudio(info['url'], **cls.FFMPEG_OPTIONS), data=info)
-        except nextcord.ClientException:
-            raise YTDLError("Có một chút lỗi về FFmpegPCMAudio.Vui lòng thử lại sau!")
-        return cls
+        return cls(ctx, nextcord.FFmpegPCMAudio(info['url'], **cls.FFMPEG_OPTIONS), data=info)
+
     @staticmethod
     def parse_duration(duration: int):
         minutes, seconds = divmod(duration, 60)
@@ -135,7 +131,7 @@ class YTDLSource(nextcord.PCMVolumeTransformer):
         if seconds > 0:
             duration.append('{}s'.format(seconds))
 
-        return ''.join(duration)
+        return ', '.join(duration)
 
 
 class Song:
@@ -146,10 +142,10 @@ class Song:
         self.requester = source.requester
 
     def create_embed(self):
-        embed = (nextcord.Embed(title='Đang nghe...',
+        embed = (nextcord.Embed(title='Đang bật...',
                                description='```css\n{0.source.title}\n```'.format(self),
                                color=nextcord.Color.blurple())
-                 .add_field(name='Thời gian', value=self.source.duration)
+                 .add_field(name='Thời lượng', value=self.source.duration)
                  .add_field(name='Yêu cầu bởi', value=self.requester.mention)
                  .add_field(name='Người đăng', value='[{0.source.uploader}]({0.source.uploader_url})'.format(self))
                  .add_field(name='URL', value='[Click]({0.source.url})'.format(self))
@@ -190,36 +186,24 @@ class VoiceState:
         self.voice = None
         self.next = asyncio.Event()
         self.songs = SongQueue()
-        
+
         self._loop = False
         self._volume = 0.5
         self.skip_votes = set()
-        self.NowPlayingMessage = None
+
         self.audio_player = bot.loop.create_task(self.audio_player_task())
 
     def __del__(self):
         self.audio_player.cancel()
-        
+
     @property
     def loop(self):
         return self._loop
-
-    async def resume_music(self):
-        if self.current and not self.voice.is_playing():
-            self.voice.play(self.current.source, after=self.play_next_song)
 
     @loop.setter
     def loop(self, value: bool):
         self._loop = value
 
-    @property
-    async def is_in_channel(self):
-        guild = self._ctx.guild
-        if guild.voice_client is None:
-            await self._ctx.send('Vui lòng kết nối vào một kênh voice.')
-            return False
-        else:
-            return True
     @property
     def volume(self):
         return self._volume
@@ -227,10 +211,6 @@ class VoiceState:
     @volume.setter
     def volume(self, value: float):
         self._volume = value
-        try: 
-            self.voice_client.source.volume = float(value) /100.0
-        except Exception as e:
-            pass
 
     @property
     def is_playing(self):
@@ -239,24 +219,18 @@ class VoiceState:
     async def audio_player_task(self):
         while True:
             self.next.clear()
-            if not self.loop or self.current is None:
+
+            if not self.loop:
                 try:
-                    async with timeout(5):
+                    async with timeout(180):
                         self.current = await self.songs.get()
                 except asyncio.TimeoutError:
-                    self.bot.loop.create_task(self.stop())    
-                    return False
+                    self.bot.loop.create_task(self.stop())
+                    return
 
             self.current.source.volume = self._volume
-            try:
-                self.voice.play(self.current.source, after=self.play_next_song)
-            except Exception as e:
-                print('Có lỗi khi bật nhạc:  `{}`'.format(e))
-                await self.stop()
-                return
-
-
-            self.NowPlayingMessage = await self.current.source.channel.send(embed=self.current.create_embed())
+            self.voice.play(self.current.source, after=self.play_next_song)
+            await self.current.source.channel.send(embed=self.current.create_embed())
 
             await self.next.wait()
 
@@ -274,19 +248,16 @@ class VoiceState:
 
     async def stop(self):
         self.songs.clear()
+
         if self.voice:
-            self.voice.stop()
             await self.voice.disconnect()
             self.voice = None
-        if self.audio_player:
-            self.audio_player.cancel()
-            self.audio_player = None
-        
-            
 
-class Music(commands.Cog,description="Các lệnh về nhạc"):
+
+class Music(commands.Cog):
     def __init__(self, bot: Tinoy):
         self.bot = bot
+        self.bot.voice_states = {}
 
     def get_voice_state(self, ctx: commands.Context):
         state = self.bot.voice_states.get(ctx.guild.id)
@@ -302,50 +273,35 @@ class Music(commands.Cog,description="Các lệnh về nhạc"):
 
     def cog_check(self, ctx: commands.Context):
         if not ctx.guild:
-            raise commands.NoPrivateMessage('Lệnh này không thể dùng trong DM.')
+            raise commands.NoPrivateMessage('Lệnh này không được dùng trong DM.')
+
         return True
 
     async def cog_before_invoke(self, ctx: commands.Context):
         ctx.voice_state = self.get_voice_state(ctx)
 
     async def cog_command_error(self, ctx: commands.Context, error: commands.CommandError):
-        await ctx.send('Đã có lỗi: `{}`'.format(str(error)))
+        await ctx.send('Có lỗi đã xảy ra: {}'.format(str(error)))
 
-    async def reconnect_voice_client(self,channel):
-        try:
-            await channel.connect()
-            return True
-        except:
-            return False
-
-    @commands.Cog.listener()
-    async def on_voice_state_update(self, member, before,after):
-        if member.id == self.bot.user.id and before.channel is not None and after.channel is None:
-            voice_state = self.get_voice_state(before.channel.guild.id)
-            if voice_state and voice_state.is_playing:
-                successfully_reconnected = await self.reconnect_voice_client(before.channel)
-            if successfully_reconnected:
-                await voice_state.resume_music()
-            if voice_state and not voice_state.is_playing:
-                await voice_state.stop()
-                del self.bot.voice_states[before.channel.guild.id]
-
-    @commands.command(name='join',description="Tham gia kênh voice")
+    @commands.command(name='join', invoke_without_subcommand=True)
     async def _join(self, ctx: commands.Context):
-        async with ctx.typing():
-            destination = ctx.author.voice.channel
-            if ctx.voice_state.voice:
-                await ctx.voice_state.voice.move_to(destination)
-                return await ctx.send("Đang join...")
+        """Tham gia vào kênh voice."""
 
-            ctx.voice_state.voice = await destination.connect()
-            await ctx.send("Đang join...")
+        destination = ctx.author.voice.channel
+        if ctx.voice_state.voice:
+            await ctx.voice_state.voice.move_to(destination)
+            return
 
-    @commands.command(name='summon',description="Triệu hồi bot vào kênh voice. Nếu không chỉ định kênh voice,nó sẽ vào kênh của bạn")
+        ctx.voice_state.voice = await destination.connect()
+
+    @commands.command(name='summon')
     @commands.has_permissions(manage_guild=True)
-    async def _summon(self, ctx: commands.Context, *, channel:nextcord.VoiceChannel = None):
+    async def _summon(self, ctx: commands.Context, *, channel: nextcord.VoiceChannel = None):
+        """Triệu hồi bot vào kênh đã cho hoặc kênh của bạn.
+        """
+
         if not channel and not ctx.author.voice:
-            raise VoiceError('Bạn phải kết nối vào một kênh voice hoặc nhập một kênh voice.')
+            raise VoiceError('Bạn phải kết nối vào một kênh voice hoặc chỉ định một kênh.')
 
         destination = channel or ctx.author.voice.channel
         if ctx.voice_state.voice:
@@ -354,68 +310,75 @@ class Music(commands.Cog,description="Các lệnh về nhạc"):
 
         ctx.voice_state.voice = await destination.connect()
 
-    @commands.command(name='leave',description="Dọn dẹp hàng chờ và rời kênh voice")
+    @commands.command(name='leave', aliases=['disconnect'])
     @commands.has_permissions(manage_guild=True)
     async def _leave(self, ctx: commands.Context):
+        """Dọn dẹp hàng chờ và rời kênh voice."""
+
         if not ctx.voice_state.voice:
             return await ctx.send('Đang không kết nối vào kênh voice nào.')
 
         await ctx.voice_state.stop()
         del self.bot.voice_states[ctx.guild.id]
 
-    @commands.command(name='volume',description="Đặt âm lượng")
+    @commands.command(name='volume')
     async def _volume(self, ctx: commands.Context, *, volume: int):
+        """Chỉnh âm lượng của bộ nghe nhạc."""
+
         if not ctx.voice_state.is_playing:
-            return await ctx.send('Không có gì đang bật.')
+            return await ctx.send('Hiện không có gì đang bật.')
 
         if 0 > volume > 100:
             return await ctx.send('Âm lượng phải từ 0 -> 100')
 
         ctx.voice_state.volume = volume / 100
-        await ctx.send('Volume of the player set to {}%'.format(volume))	
+        await ctx.send('Âm lượng của bộ nghe nhạc hiện là {}%'.format(volume))
 
-    @commands.command(name='now',description="Hiện bài nhạc đang bật")
+    @commands.command(name='now', aliases=['current', 'playing'])
     async def _now(self, ctx: commands.Context):
-        if not ctx.voice_state.current:
-            return await ctx.send("Không có gì đang bật...")
+        """Hiện bài hát hiện đang bật."""
+
         await ctx.send(embed=ctx.voice_state.current.create_embed())
 
-    @commands.command(name='pause',description="Tạm dừng nhạc đang bật")
+    @commands.command(name='pause')
     @commands.has_permissions(manage_guild=True)
     async def _pause(self, ctx: commands.Context):
-        if ctx.voice_state.is_playing and ctx.voice_state.voice.is_playing():
-            ctx.voice_state.voice.pause()
-            return await ctx.send("Đang dừng nhạc...")
-        await ctx.send("Không có gì đang bật...")
+        """Tạm dừng bài hát đang bật."""
 
-    @commands.command(name='resume',description="Tiếp tục nhạc đang bật")
+        if not ctx.voice_state.is_playing and ctx.voice_state.voice.is_playing():
+            ctx.voice_state.voice.pause()
+            await ctx.message.add_reaction('⏯')
+
+    @commands.command(name='resume')
     @commands.has_permissions(manage_guild=True)
     async def _resume(self, ctx: commands.Context):
+        """Tiếp tục bài hát đang tạm dừng."""
+
         if not ctx.voice_state.is_playing and ctx.voice_state.voice.is_paused():
             ctx.voice_state.voice.resume()
-            await ctx.send("Đang tiếp tục nhạc...")
+            await ctx.message.add_reaction('⏯')
 
-    @commands.command(name='stop',description="Dừng nhạc đang bật và dọn hàng chờ")
+    @commands.command(name='stop')
     @commands.has_permissions(manage_guild=True)
     async def _stop(self, ctx: commands.Context):
+        """Dừng bật nhạc và dọn dẹp hàng chờ."""
+
         ctx.voice_state.songs.clear()
-        
-        if not ctx.voice_state.voice:
-            return await ctx.send('Đang không kết nối vào kênh nào.')
 
-        await ctx.voice_state.stop()
-        del self.bot.voice_states[ctx.guild.id]
-        await ctx.send('Đang dừng...')
-
-    @commands.command(name='skip',description="Thêm phiếu bầu bỏ qua nhạc,cần 3 phiếu để bỏ qua. Chủ phiên có thể bỏ qua ngay.")
-    async def _skip(self, ctx: commands.Context):
         if not ctx.voice_state.is_playing:
-            return await ctx.send('Đang không bật nhạc nào...')
+            ctx.voice_state.voice.stop()
+            await ctx.message.add_reaction('⏹')
 
-        voter = ctx.author
+    @commands.command(name='skip')
+    async def _skip(self, ctx: commands.Context):
+        """Bầu để bỏ qua bài hát,cần 3 phiếu để thực hiện. Người yêu cầu có thể trực tiếp bỏ qua."""
 
+        if not ctx.voice_state.is_playing:
+            return await ctx.send('Đang không bật gì cả...')
+
+        voter = ctx.message.author
         if voter == ctx.voice_state.current.requester:
-            await ctx.send('Chủ phiên nghe đã yêu cầu bỏ qua nhạc')
+            await ctx.message.add_reaction('⏭')
             ctx.voice_state.skip()
 
         elif voter.id not in ctx.voice_state.skip_votes:
@@ -423,16 +386,19 @@ class Music(commands.Cog,description="Các lệnh về nhạc"):
             total_votes = len(ctx.voice_state.skip_votes)
 
             if total_votes >= 3:
-                await ctx.send('Đang bỏ qua nhạc, số phiếu bầu là **{}/3**'.format(total_votes))
+                await ctx.message.add_reaction('⏭')
                 ctx.voice_state.skip()
             else:
-                await ctx.send('Đã thêm phiếu bầu, số phiếu bầu là **{}/3**'.format(total_votes))
+                await ctx.send('Đã thêm phiếu bầu,hiện là **{}/3**'.format(total_votes))
 
         else:
-            await ctx.send('Bạn đã bầu để bỏ qua nhạc rồi.')
+            await ctx.send('Bạn đã bỏ phiếu bầu rồi.')
 
-    @commands.command(name='queue',description="Hiện hàng chờ. Bạn có thể chọn trang để hiện,tối đa 10 bài/trang.")
+    @commands.command(name='queue')
     async def _queue(self, ctx: commands.Context, *, page: int = 1):
+        """Hiện hàng chờ,tối đa 10 bài/trang. Bạn có thể chỉ định trang để hiện.
+        """
+
         if len(ctx.voice_state.songs) == 0:
             return await ctx.send('Hàng chờ trống.')
 
@@ -446,18 +412,59 @@ class Music(commands.Cog,description="Các lệnh về nhạc"):
         for i, song in enumerate(ctx.voice_state.songs[start:end], start=start):
             queue += '`{0}.` [**{1.source.title}**]({1.source.url})\n'.format(i + 1, song)
 
-        embed = (nextcord.Embed(description='**{} bài:**\n\n{}'.format(len(ctx.voice_state.songs), queue))
+        embed = (nextcord.Embed(description='**{} bài hát:**\n\n{}'.format(len(ctx.voice_state.songs), queue))
                  .set_footer(text='Trang {}/{}'.format(page, pages)))
         await ctx.send(embed=embed)
 
-    @commands.command(name='shuffle',description="Xáo trộn hàng chờ")
+    @commands.command(name='shuffle')
     async def _shuffle(self, ctx: commands.Context):
+        """Xáo trộn hàng chờ."""
+
         if len(ctx.voice_state.songs) == 0:
             return await ctx.send('Hàng chờ trống.')
 
         ctx.voice_state.songs.shuffle()
-        await ctx.send('Đã trộn danh sách nhạc.')
-    
+        await ctx.message.add_reaction('✅')
+
+    @commands.command(name='remove')
+    async def _remove(self, ctx: commands.Context, index: int):
+        """Bỏ bài hát khỏi hàng chờ ở số thứ tự đã chỉ định."""
+
+        if len(ctx.voice_state.songs) == 0:
+            return await ctx.send('Hàng chờ trống.')
+
+        ctx.voice_state.songs.remove(index - 1)
+        await ctx.message.add_reaction('✅')
+
+    @commands.command(name='loop')
+    async def _loop(self, ctx: commands.Context):
+        """Lặp lại/Ngưng lặp lại bài đang bật."""
+
+        if not ctx.voice_state.is_playing:
+            return await ctx.send('Không có gì đang bật.')
+
+        # Inverse boolean value to loop and unloop.
+        ctx.voice_state.loop = not ctx.voice_state.loop
+        await ctx.message.add_reaction('✅')
+
+    @commands.command(name='play')
+    async def _play(self, ctx: commands.Context, *, search: str):
+        """Thêm bài hát vào hàng chờ."""
+
+        if not ctx.voice_state.voice:
+            await ctx.invoke(self._join)
+
+        async with ctx.typing():
+            try:
+                source = await YTDLSource.create_source(ctx, search, loop=self.bot.loop)
+            except YTDLError as e:
+                await ctx.send('Đã có lỗi khi xử lí yêu cầu: {}'.format(str(e)))
+            else:
+                song = Song(source)
+
+                await ctx.voice_state.songs.put(song)
+                await ctx.send('Đã thêm vào hàng chờ {}'.format(str(source)))
+
     @commands.command(name='convert',description= 'Gửi file nhạc dưới dạng wav hoặc mp3')
     async def _convert(self, ctx:commands.Context, url:str, format:Literal["wav","mp3"] = "mp3"):
         ydl_opts = {
@@ -485,63 +492,13 @@ class Music(commands.Cog,description="Các lệnh về nhạc"):
             with open(filename, 'rb') as fp:
                 await ctx.send(file=nextcord.File(fp, f'{song_title}.{format}'))
         except HTTPException as e:
+            os.remove(filename)
             if e.code == 40005:
                 await ctx.send("File quá lớn :(")
             else:
                 raise e
-        os.remove(filename)
+ 
 
-
-    @commands.command(name='remove',description="Bỏ một bài hát ở số thứ tự đã cho từ hàng chờ")
-    async def _remove(self, ctx: commands.Context, index: int ):
-        if len(ctx.voice_state.songs) == 0:
-            return await ctx.send('Hàng chờ trống.')
-
-        ctx.voice_state.songs.remove(index - 1)
-        await ctx.send("Đang xoá bài số %d" %(index))
-
-    @commands.command(name='loop',description="Bật lặp lại. Dùng lệnh thêm lần nữa để tắt.")
-    async def _loop(self, ctx: commands.Context):
-        if not ctx.voice_state.is_playing:
-            return await ctx.send('Không có gì đang bật.')
-        
-        ctx.voice_state.loop = not ctx.voice_state.loop
-        if(ctx.voice_state.loop == True):
-            await ctx.send("Đã bật *lặp lại*")
-        if(ctx.voice_state.loop == False):
-            await ctx.send("Đã tắt *lặp lại*")
-
-
-    @commands.command(name='play',description='Thêm bài vào hàng chờ.')
-    async def _play(self, ctx: commands.Context, *, search: str):
-        if not ctx.voice_state.voice or not (await ctx.voice_state.is_in_channel()):
-            destination = ctx.author.voice.channel
-            if ctx.voice_state.voice:
-                await ctx.voice_state.voice.move_to(destination)
-                return await ctx.send("Đang join...")
-
-            ctx.voice_state.voice = await destination.connect()
-            await ctx.send("Đang join...")
-        
-
-        if ctx.voice_state.audio_player.done():
-            ctx.voice_state.audio_player = self.bot.loop.create_task(ctx.voice_state.audio_player_task())
-            await ctx.send("Đã khởi động lại bộ chơi nhạc.")
-
-            
-        async with ctx.channel.typing():
-            try:
-                source = await YTDLSource.create_source(ctx, search, loop=self.bot.loop)
-                
-            except YTDLError as e:
-                await ctx.send('Đã có vấn đề khi thực hiện yêu cầu: `{}`'.format(str(e)))
-            else:
-                song = Song(source)
-
-                await ctx.voice_state.songs.put(song)
-                await ctx.send('Đã thêm bài {}'.format(str(source)))
-                
-                
 
     @_join.before_invoke
     @_play.before_invoke
@@ -551,7 +508,8 @@ class Music(commands.Cog,description="Các lệnh về nhạc"):
 
         if ctx.voice_client:
             if ctx.voice_client.channel != ctx.author.voice.channel:
-                raise commands.CommandError('Bot đang ở kênh voice.')
+                raise commands.CommandError('Bot đang ở trong kênh voice.')
+
             
 
 def setup(bot):
