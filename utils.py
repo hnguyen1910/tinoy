@@ -81,7 +81,7 @@ async def get_prefix(guild_id="DIRECT_MESSAGE"):
 		async with db.cursor() as cursor:
 			await cursor.execute("SELECT prefix FROM guilds WHERE guild = ?",(guild_id,))
 			data = await cursor.fetchone()
-			if data:
+			if data and data[0] != None:
 				prefix = str(data[0])
 				return prefix
 			else:
@@ -89,7 +89,7 @@ async def get_prefix(guild_id="DIRECT_MESSAGE"):
 				await cursor.execute("SELECT prefix FROM guilds WHERE guild = ?",(guild_id,))
 				await db.commit()
 				data = await cursor.fetchone()
-				if data:
+				if data and data[0] != None:
 					prefix = str(data[0])
 					return prefix
 				else:
@@ -103,7 +103,7 @@ async def update_prefix(newprefix,guild_id):
 		async with db.cursor() as cs:
 			await cs.execute("SELECT prefix FROM guilds WHERE guild = ?",(guild_id,))
 			data = await cs.fetchone()
-			if data:
+			if data and data[0] != None:
 				await cs.execute("UPDATE guilds SET prefix = ? WHERE guild = ?",(newprefix,guild_id,))
 			else:
 				await cs.execute("INSERT INTO guilds (prefix,guild) VALUES (?,?)",(newprefix,guild_id,))
@@ -117,7 +117,7 @@ async def set_logging(channel_id,guild_id,bot=None):
 		async with db.cursor() as cursor:
 			await cursor.execute("SELECT log FROM guilds WHERE guild = ?",(guild_id,))
 			data = await cursor.fetchone()
-			if data:
+			if data and data[0] != None:
 				await cursor.execute("UPDATE guilds SET log = ? WHERE guild = ?",(channel_id,guild_id,))
 				try:
 					await cursor.execute("SELECT log FROM guilds WHERE guild = ?",(guild_id,))

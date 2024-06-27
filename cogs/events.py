@@ -34,7 +34,7 @@ class Events(commands.Cog):
 			async with db.cursor() as cursor:
 				await cursor.execute("SELECT log FROM guilds WHERE guild = ?",(ctx.guild.id,))
 				data = await cursor.fetchone()
-				if data:
+				if data and data[0] != None:
 					channel_id = data[0]
 					channel = self.bot.get_channel(int(channel_id))
 					logem = Embed(title="Command log:",timestamp=datetime.datetime.utcnow())
@@ -60,7 +60,7 @@ class Events(commands.Cog):
 			async with db.cursor() as cs:
 				await cs.execute("SELECT log FROM guilds WHERE guild = ?",(channel.guild.id,))
 				data = await cs.fetchone()
-				if data:
+				if data and data[0] != None:
 					logchannelid = data[0]
 					logem = Embed(description=f"Tên kênh: {channel.name}\nID: {channel.id}",color=Color.red())
 					logem.set_author(name="Một kênh đã bị xoá!",icon_url="https://ik.imagekit.io/tcdn/cdn/trashcan_o0M5Vc7BS.png?ik-sdk-version=javascript-1.4.3&updatedAt=1648974850965")
@@ -70,15 +70,15 @@ class Events(commands.Cog):
 	@event()
 	async def on_command_error(self,ctx, error):
 		if isinstance(error, commands.errors.CommandNotFound):
-			await ctx.send(f'{ctx.author.mention} Không tìm thấy lệnh :/ Bạn có chắc đã nhập đúng lệnh chưa?')
+			await ctx.send(f'Không tìm thấy lệnh :/ Bạn có chắc đã nhập đúng lệnh chưa?',mention_author=False)
 		elif isinstance(error, commands.errors.CommandOnCooldown):
 			await ctx.message.add_reaction("⏰")
 			await ctx.send('{} Vui lòng chờ {:.2f} giây để dùng lệnh này'.format(ctx.author.mention,error.retry_after),delete_after=int(error.retry_after))
 			await sleep(int(error.retry_after))
 			await ctx.message.clear_reaction("⏰")
-		elif isinstance(error,commands.MissingRequiredArgument):
-			miss = str(error.param)
-			await ctx.send(f"Bạn đã nhập thiếu **{miss}** rồi kìa")
+		# elif isinstance(error,commands.MissingRequiredArgument):
+		# 	miss = str(error.param.)
+		# 	await ctx.send(f"Bạn đã nhập thiếu **{miss}** rồi kìa")
 		elif isinstance(error,commands.DisabledCommand):
 			await ctx.send('Lệnh này đã bị tắt')
 		elif isinstance(error,commands.MissingPermissions):
@@ -129,7 +129,7 @@ class Events(commands.Cog):
 			async with db.cursor() as cs:
 				await cs.execute("SELECT log FROM guilds WHERE guild = ?",(ctx.guild.id,))
 				data = await cs.fetchone()
-				if data:
+				if data and data[0] != None:
 					channelid = data[0]
 					logem = Embed(description=ctx.content,timestamp=ctx.created_at,color=Color.red())
 					if ctx.attachments:
@@ -150,7 +150,7 @@ class Events(commands.Cog):
 			async with db.cursor() as cs:
 				await cs.execute("SELECT log FROM guilds WHERE guild = ?",(now.guild.id,))
 				data = await cs.fetchone()
-				if data:
+				if data and data[0] != None:
 					channelid = data[0]
 					logchannel = self.bot.get_channel(channelid)
 					logem = Embed(color=Color.blue())

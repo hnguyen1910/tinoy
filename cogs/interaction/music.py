@@ -332,13 +332,14 @@ class SMusic(commands.Cog):
 
     @slash_command(name='join',description="Tham gia kênh voice",guild_ids=for_test)
     async def _join(self, ctx: nextcord.Interaction):
+        await ctx.response.defer()
         destination = ctx.user.voice.channel
         if ctx.voice_state.voice:
             await ctx.voice_state.voice.move_to(destination)
-            return await ctx.send("Đang join...")
+            return await ctx.followup.send("Đang join...")
 
         ctx.voice_state.voice = await destination.connect()
-        await ctx.send("Đang join...")
+        await ctx.followup.send("Đang join...")
 
     @slash_command(name='summon',description="Triệu hồi bot vào kênh voice. Nếu không chỉ định kênh voice,nó sẽ vào kênh của bạn",guild_ids=for_test)
     @application_checks.has_permissions(manage_guild=True)
@@ -375,14 +376,17 @@ class SMusic(commands.Cog):
 
     @slash_command(name='now',description="Hiện bài nhạc đang bật",guild_ids=for_test)
     async def _now(self, ctx: nextcord.Interaction):
+        if not ctx.voice_state.current:
+            return await ctx.send("Không có gì đang bật...")
         await ctx.send(embed=ctx.voice_state.current.create_embed())
 
     @slash_command(name='pause',description="Tạm dừng nhạc đang bật",guild_ids=for_test)
     @application_checks.has_permissions(manage_guild=True)
     async def _pause(self, ctx: nextcord.Interaction):
-        if not ctx.voice_state.is_playing and ctx.voice_state.voice.is_playing():
+        if ctx.voice_state.is_playing and ctx.voice_state.voice.is_playing():
             ctx.voice_state.voice.pause()
-            await ctx.send("Đang dừng nhạc...")
+            return await ctx.send("Đang dừng nhạc...")
+        await ctx.send("Không có gì đang bật...")
 
     @slash_command(name='resume',description="Tiếp tục nhạc đang bật",guild_ids=for_test)
     @application_checks.has_permissions(manage_guild=True)
@@ -511,7 +515,7 @@ class SMusic(commands.Cog):
 
     @slash_command(name='play',description='Thêm bài vào hàng chờ.',guild_ids=for_test)
     async def _play(self, ctx: nextcord.Interaction, *, search: str = SlashOption(name="search",description="URL hoặc từ khoá",required=True)):
-        if not ctx.voice_state.voice or not await ctx.voice_state.is_in_channel():
+        if not ctx.voice_state.voice or not (await ctx.voice_state.is_in_channel()):
             destination = ctx.user.voice.channel
             if ctx.voice_state.voice:
                 await ctx.voice_state.voice.move_to(destination)

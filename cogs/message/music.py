@@ -332,13 +332,14 @@ class Music(commands.Cog,description="Các lệnh về nhạc"):
 
     @commands.command(name='join',description="Tham gia kênh voice")
     async def _join(self, ctx: commands.Context):
-        destination = ctx.author.voice.channel
-        if ctx.voice_state.voice:
-            await ctx.voice_state.voice.move_to(destination)
-            return await ctx.send("Đang join...")
+        async with ctx.typing():
+            destination = ctx.author.voice.channel
+            if ctx.voice_state.voice:
+                await ctx.voice_state.voice.move_to(destination)
+                return await ctx.send("Đang join...")
 
-        ctx.voice_state.voice = await destination.connect()
-        await ctx.send("Đang join...")
+            ctx.voice_state.voice = await destination.connect()
+            await ctx.send("Đang join...")
 
     @commands.command(name='summon',description="Triệu hồi bot vào kênh voice. Nếu không chỉ định kênh voice,nó sẽ vào kênh của bạn")
     @commands.has_permissions(manage_guild=True)
@@ -375,14 +376,17 @@ class Music(commands.Cog,description="Các lệnh về nhạc"):
 
     @commands.command(name='now',description="Hiện bài nhạc đang bật")
     async def _now(self, ctx: commands.Context):
+        if not ctx.voice_state.current:
+            return await ctx.send("Không có gì đang bật...")
         await ctx.send(embed=ctx.voice_state.current.create_embed())
 
     @commands.command(name='pause',description="Tạm dừng nhạc đang bật")
     @commands.has_permissions(manage_guild=True)
     async def _pause(self, ctx: commands.Context):
-        if not ctx.voice_state.is_playing and ctx.voice_state.voice.is_playing():
+        if ctx.voice_state.is_playing and ctx.voice_state.voice.is_playing():
             ctx.voice_state.voice.pause()
-            await ctx.send("Đang dừng nhạc...")
+            return await ctx.send("Đang dừng nhạc...")
+        await ctx.send("Không có gì đang bật...")
 
     @commands.command(name='resume',description="Tiếp tục nhạc đang bật")
     @commands.has_permissions(manage_guild=True)
@@ -510,14 +514,7 @@ class Music(commands.Cog,description="Các lệnh về nhạc"):
 
     @commands.command(name='play',description='Thêm bài vào hàng chờ.')
     async def _play(self, ctx: commands.Context, *, search: str):
-        """Plays a song.
-        If there are songs in the queue, this will be queued until the
-        other songs finished playing.
-        This command automatically searches from various sites if no URL is provided.
-        A list of these sites can be found here: https://rg3.github.io/youtube-dl/supportedsites.html
-        """
-
-        if not ctx.voice_state.voice or not await ctx.voice_state.is_in_channel():
+        if not ctx.voice_state.voice or not (await ctx.voice_state.is_in_channel()):
             destination = ctx.author.voice.channel
             if ctx.voice_state.voice:
                 await ctx.voice_state.voice.move_to(destination)
