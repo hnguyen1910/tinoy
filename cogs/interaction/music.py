@@ -513,7 +513,7 @@ class SMusic(commands.Cog,description="Lệnh về nhạc"):
         if not interaction.user.voice or not interaction.user.voice.channel:
             raise ApplicationError('Bạn chưa kết nối vào kênh voice nào.')
 
-        if interaction.voice_client:
+        if interaction.guild.voice_client:
             if interaction.voice_client.channel != interaction.user.voice.channel:
                 raise ApplicationError('Bot đang ở trong kênh voice.')
 
