@@ -8,9 +8,6 @@ audioread
 gTTS 
 google
 humanfriendly
-nextcord
-nextcord[voice]
-nextcord[speed]
 nextcord-ext-activities
 nextcord-ext-ipc
 pafy
@@ -24,7 +21,11 @@ quart
 h11
 httpcore
 unidecode
-git+https://github.com/hnguyen1910/quart-nextcord@master
 httpx
 hypercorn
+git+https://github.com/hnguyen1910/quart-nextcord@master
 git+https://github.com/hnguyen1910/py-googletrans@main
+
+nextcord @ git+https://github.com/nextcord/nextcord@master
+nextcord[voice] @ git+https://github.com/nextcord/nextcord@master
+nextcord[speed] @ git+https://github.com/nextcord/nextcord@master
