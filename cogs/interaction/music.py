@@ -10,7 +10,7 @@ import yt_dlp
 from src import Tinoy
 from async_timeout import timeout
 from nextcord.ext import commands,application_checks
-from nextcord import HTTPException,Interaction,slash_command,SlashOption
+from nextcord import HTTPException,Interaction,slash_command,SlashOption,ApplicationError
 from typing import Literal,Union
 
 # Silence useless bug reports messages
@@ -511,11 +511,11 @@ class SMusic(commands.Cog,description="Lệnh về nhạc"):
     @_play.before_invoke
     async def ensure_voice_state(interaction: Interaction):
         if not interaction.user.voice or not interaction.user.voice.channel:
-            raise commands.CommandError('Bạn chưa kết nối vào kênh voice nào.')
+            raise ApplicationError('Bạn chưa kết nối vào kênh voice nào.')
 
         if interaction.voice_client:
             if interaction.voice_client.channel != interaction.user.voice.channel:
-                raise commands.CommandError('Bot đang ở trong kênh voice.')
+                raise ApplicationError('Bot đang ở trong kênh voice.')
 
             
 
