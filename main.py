@@ -32,6 +32,7 @@ class GatewayEventFilter(logging.Filter):
         return True
 
 logging.getLogger('nextcord.gateway').addFilter(GatewayEventFilter())
+logging.getLogger("nextcord.ext.ipc.client").setLevel(logging.ERROR)
 
 folders = ["message","interaction"]
 

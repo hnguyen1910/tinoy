@@ -103,8 +103,6 @@ class Events(commands.Cog):
 
 	@event()
 	async def on_guild_join(self,guild):
-		self.bot.guild_count += 1
-		self.bot.user_count += 1
 		async with aiosqlite.connect("./databases/tinoy.db") as db:
 			async with db.cursor() as cursor:
 				await cursor.execute("INSERT INTO guilds (prefix,guild) VALUES(?,?)",(pf,guild.id))
@@ -112,8 +110,6 @@ class Events(commands.Cog):
 
 	@event()
 	async def on_guild_remove(self,guild):
-		self.bot.guild_count -= 1
-		self.bot.user_count -= 1
 		async with aiosqlite.connect("./databases/tinoy.db") as db:
 			async with db.cursor() as cursor:
 				await cursor.execute("DELETE FROM guilds WHERE guild = ?",(guild.id,))

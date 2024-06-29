@@ -509,12 +509,12 @@ class SMusic(commands.Cog,description="Lệnh về nhạc"):
 
     @_join.before_invoke
     @_play.before_invoke
-    async def ensure_voice_state(self, ctx: Interaction):
-        if not ctx.user.voice or not ctx.user.voice.channel:
+    async def ensure_voice_state(self, interaction: Interaction):
+        if not interaction.user.voice or not interaction.user.voice.channel:
             raise commands.CommandError('Bạn chưa kết nối vào kênh voice nào.')
 
-        if ctx.voice_client:
-            if ctx.voice_client.channel != ctx.user.voice.channel:
+        if interaction.voice_client:
+            if interaction.voice_client.channel != interaction.user.voice.channel:
                 raise commands.CommandError('Bot đang ở trong kênh voice.')
 
             
