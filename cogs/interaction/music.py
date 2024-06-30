@@ -280,7 +280,7 @@ class SMusic(commands.Cog,description="Lệnh về nhạc"):
     async def cog_application_command_before_invoke(self, ctx: Interaction):
         ctx.voice_state = self.get_voice_state(ctx)
 
-    async def cog_application_command_error(self, ctx: Interaction, error: commands.CommandError):
+    async def cog_application_command_error(self, ctx: Interaction, error: ApplicationError):
         await ctx.send('Có lỗi đã xảy ra: {}'.format(str(error)))
 
     @slash_command(name='join')
