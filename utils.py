@@ -174,3 +174,18 @@ class TransModal(Modal):
 			except Exception as e:
 				print(e)
 				await inter.send(e,ephemeral=True)
+
+def get_file_size(file_path):
+	"""
+	Dùng để tính toán kích cỡ tệp
+	"""
+
+	if not os.path.isfile(file_path):
+		return
+	file_info = os.stat(file_path)
+	num = file_info.st_size
+
+	for x in ['bytes', 'KB', 'MB', 'GB', 'TB']:
+		if num < 1024.0:
+			return "%3.1f %s" % (num, x)
+		num /= 1024.0

@@ -8,6 +8,7 @@ import random
 import nextcord
 import yt_dlp
 from src import Tinoy
+from utils import get_file_size
 from async_timeout import timeout
 from nextcord.ext import commands,application_checks
 from nextcord import HTTPException,Interaction,slash_command,SlashOption,ApplicationError
@@ -23,6 +24,15 @@ class VoiceError(Exception):
 
 class YTDLError(Exception):
     pass
+    
+
+class SlashError(ApplicationError):
+    def __init__(self,interaction:Interaction,message,*args,**kwargs):
+        super().__init__(self,message,*args,**kwargs)
+        if not interaction.response.is_done():
+            interaction.send(message)
+        else:
+            interaction.followup.send(message)
 
 
 class YTDLSource(nextcord.PCMVolumeTransformer):
@@ -276,24 +286,23 @@ class SMusic(commands.Cog,description="Lệnh về nhạc"):
             raise application_checks.ApplicationNoPrivateMessage('Lệnh này không được dùng trong DM.')
 
         return True
-
-    async def cog_application_command_before_invoke(self, ctx: Interaction):
-        ctx.voice_state = self.get_voice_state(ctx)
-
-    async def cog_application_command_error(self, ctx: Interaction, error: ApplicationError):
-        await ctx.send('Có lỗi đã xảy ra: {}'.format(str(error)))
+    
+    async def cog_application_command_after_invoke(self,ctx: Interaction):
+        if not ctx.response.is_done():
+            await ctx.send("Đã hoàn thành yêu cầu.")
 
     @slash_command(name='join')
     async def _join(self, ctx: Interaction):
         """Tham gia vào kênh voice."""
 
+        voice_state = self.get_voice_state(ctx.guild)
         destination = ctx.user.voice.channel
-        if ctx.voice_state.voice:
-            await ctx.voice_state.voice.move_to(destination)
+        if voice_state.voice:
+            await voice_state.voice.move_to(destination)
             await ctx.send("Đã join!")
             return
 
-        ctx.voice_state.voice = await destination.connect()
+        voice_state.voice = await destination.connect()
         await ctx.send("Đã join!")
 
     @slash_command(name='summon')
@@ -305,13 +314,14 @@ class SMusic(commands.Cog,description="Lệnh về nhạc"):
         if not channel and not ctx.user.voice:
             raise VoiceError('Bạn phải kết nối vào một kênh voice hoặc chỉ định một kênh.')
 
+        voice_state = self.get_voice_state(ctx.guild)
         destination = channel or ctx.user.voice.channel
-        if ctx.voice_state.voice:
-            await ctx.voice_state.voice.move_to(destination)
+        if voice_state.voice:
+            await voice_state.voice.move_to(destination)
             await ctx.send(f"Đã vào kênh {destination.name}")
             return
         
-        ctx.voice_state.voice = await destination.connect()
+        voice_state.voice = await destination.connect()
         await ctx.send(f"Đã vào kênh {destination.name}")
 
     @slash_command(name='leave')
@@ -319,10 +329,11 @@ class SMusic(commands.Cog,description="Lệnh về nhạc"):
     async def _leave(self, ctx: Interaction):
         """Dọn dẹp hàng chờ và rời kênh voice."""
 
-        if not ctx.voice_state.voice:
+        voice_state = self.get_voice_state(ctx.guild)
+        if not voice_state.voice:
             return await ctx.send('Đang không kết nối vào kênh voice nào.')
 
-        await ctx.voice_state.stop()
+        await voice_state.stop()
         del self.bot.voice_states[ctx.guild.id]
         await ctx.send("Đã rời kênh")
 
@@ -330,28 +341,30 @@ class SMusic(commands.Cog,description="Lệnh về nhạc"):
     async def _volume(self, ctx: Interaction, volume: int = SlashOption(name="volume",description="Âm lượng",default=5)):
         """Chỉnh âm lượng của bộ nghe nhạc."""
 
-        if not ctx.voice_state.is_playing:
+        voice_state = self.get_voice_state(ctx.guild)
+        if not voice_state.is_playing:
             return await ctx.send('Hiện không có gì đang bật.')
 
         if 0 > volume > 100:
             return await ctx.send('Âm lượng phải từ 0 -> 100')
 
-        ctx.voice_state.volume = volume / 100
+        voice_state.volume = volume / 100
         await ctx.send('Âm lượng của bộ nghe nhạc hiện là {}%'.format(volume))
 
     @slash_command(name='now')
     async def _now(self, ctx: Interaction):
         """Hiện bài hát hiện đang bật."""
 
-        await ctx.send(embed=ctx.voice_state.current.create_embed())
+        await ctx.send(embed=voice_state.current.create_embed())
 
     @slash_command(name='pause')
     @application_checks.has_permissions(manage_guild=True)
     async def _pause(self, ctx: Interaction):
         """Tạm dừng bài hát đang bật."""
 
-        if not ctx.voice_state.is_playing and ctx.voice_state.voice.is_playing():
-            ctx.voice_state.voice.pause()
+        voice_state = self.get_voice_state(ctx.guild)
+        if not voice_state.is_playing and voice_state.voice.is_playing():
+            voice_state.voice.pause()
             await ctx.send("Đã tạm dừng bài hát")
 
     @slash_command(name='resume')
@@ -359,8 +372,9 @@ class SMusic(commands.Cog,description="Lệnh về nhạc"):
     async def _resume(self, ctx: Interaction):
         """Tiếp tục bài hát đang tạm dừng."""
 
-        if not ctx.voice_state.is_playing and ctx.voice_state.voice.is_paused():
-            ctx.voice_state.voice.resume()
+        voice_state = self.get_voice_state(ctx.guild)
+        if not voice_state.is_playing and voice_state.voice.is_paused():
+            voice_state.voice.resume()
             await ctx.send("Đã tiếp tục bài hát")
 
     @slash_command(name='stop')
@@ -368,31 +382,33 @@ class SMusic(commands.Cog,description="Lệnh về nhạc"):
     async def _stop(self, ctx: Interaction):
         """Dừng bật nhạc và dọn dẹp hàng chờ."""
 
-        ctx.voice_state.songs.clear()
+        voice_state = self.get_voice_state(ctx.guild)
+        voice_state.songs.clear()
 
-        if not ctx.voice_state.is_playing:
-            ctx.voice_state.voice.stop()
+        if not voice_state.is_playing:
+            voice_state.voice.stop()
             await ctx.send("Đã dừng nhạc")
 
     @slash_command(name='skip')
     async def _skip(self, ctx: Interaction):
         """Bầu để bỏ qua bài hát,cần 3 phiếu để thực hiện. Người yêu cầu có thể trực tiếp bỏ qua."""
 
-        if not ctx.voice_state.is_playing:
+        voice_state = self.get_voice_state(ctx.guild)
+        if not voice_state.is_playing:
             return await ctx.send('Đang không bật gì cả...')
 
         voter = ctx.message.author
-        if voter == ctx.voice_state.current.requester:
+        if voter == voice_state.current.requester:
             await ctx.send("Đã bỏ qua bài hát")
-            ctx.voice_state.skip()
+            voice_state.skip()
 
-        elif voter.id not in ctx.voice_state.skip_votes:
-            ctx.voice_state.skip_votes.add(voter.id)
-            total_votes = len(ctx.voice_state.skip_votes)
+        elif voter.id not in voice_state.skip_votes:
+            voice_state.skip_votes.add(voter.id)
+            total_votes = len(voice_state.skip_votes)
 
             if total_votes >= 3:
                 await ctx.send("Đã bỏ qua bài hát")
-                ctx.voice_state.skip()
+                voice_state.skip()
             else:
                 await ctx.send('Đã thêm phiếu bầu,hiện là **{}/3**'.format(total_votes))
 
@@ -403,20 +419,21 @@ class SMusic(commands.Cog,description="Lệnh về nhạc"):
     async def _queue(self, ctx: Interaction,page: int = SlashOption(name='page',description='Số trang',required=False,default=1)):
         """Hiện hàng chờ,tối đa 10 bài/trang. Bạn có thể chỉ định trang để hiện."""
 
-        if len(ctx.voice_state.songs) == 0:
+        voice_state = self.get_voice_state(ctx.guild)
+        if len(voice_state.songs) == 0:
             return await ctx.send('Hàng chờ trống.')
 
         items_per_page = 10
-        pages = math.ceil(len(ctx.voice_state.songs) / items_per_page)
+        pages = math.ceil(len(voice_state.songs) / items_per_page)
 
         start = (page - 1) * items_per_page
         end = start + items_per_page
 
         queue = ''
-        for i, song in enumerate(ctx.voice_state.songs[start:end], start=start):
+        for i, song in enumerate(voice_state.songs[start:end], start=start):
             queue += '`{0}.` [**{1.source.title}**]({1.source.url})\n'.format(i + 1, song)
 
-        embed = (nextcord.Embed(description='**{} bài hát:**\n\n{}'.format(len(ctx.voice_state.songs), queue))
+        embed = (nextcord.Embed(description='**{} bài hát:**\n\n{}'.format(len(voice_state.songs), queue))
                  .set_footer(text='Trang {}/{}'.format(page, pages)))
         await ctx.send(embed=embed)
 
@@ -424,41 +441,45 @@ class SMusic(commands.Cog,description="Lệnh về nhạc"):
     async def _shuffle(self, ctx: Interaction):
         """Xáo trộn hàng chờ."""
 
-        if len(ctx.voice_state.songs) == 0:
+        voice_state = self.get_voice_state(ctx.guild)
+        if len(voice_state.songs) == 0:
             return await ctx.send('Hàng chờ trống.')
 
-        ctx.voice_state.songs.shuffle()
+        voice_state.songs.shuffle()
         await ctx.send("Đã xáo trộn hàng chờ")
 
     @slash_command(name='remove')
     async def _remove(self, ctx: Interaction, index: int):
         """Bỏ bài hát khỏi hàng chờ ở số thứ tự đã chỉ định."""
 
-        if len(ctx.voice_state.songs) == 0:
+        voice_state = self.get_voice_state(ctx.guild)
+        if len(voice_state.songs) == 0:
             return await ctx.send('Hàng chờ trống.')
 
-        ctx.voice_state.songs.remove(index - 1)
+        voice_state.songs.remove(index - 1)
         await ctx.send("Đã bỏ bài hát khỏi hàng chờ")
 
     @slash_command(name='loop')
     async def _loop(self, ctx: Interaction):
         """Lặp lại/Ngưng lặp lại bài đang bật."""
 
-        if not ctx.voice_state.is_playing:
+        voice_state = self.get_voice_state(ctx.guild)
+        if not voice_state.is_playing:
             return await ctx.send('Không có gì đang bật.')
 
         # Inverse boolean value to loop and unloop.
-        ctx.voice_state.loop = not ctx.voice_state.loop
-        state = "bật" if ctx.voice_state.loop == True else "tắt"
+        voice_state.loop = not voice_state.loop
+        state = "bật" if voice_state.loop == True else "tắt"
         await ctx.send(f"Đã {state} lặp lại")
 
     @slash_command(name='play')
     async def _play(self, ctx: Interaction,search: str = SlashOption(name='url_or_keyword',description="URL hoặc từ khoá")):
         """Thêm bài hát vào hàng chờ."""
 
-        if not ctx.voice_state.voice:
+        voice_state = self.get_voice_state(ctx.guild)
+        if not voice_state.voice:
             destination = ctx.user.voice.channel
-            ctx.voice_state.voice = await destination.connect()
+            voice_state.voice = await destination.connect()
 
         await ctx.response.defer()
         try:
@@ -468,7 +489,7 @@ class SMusic(commands.Cog,description="Lệnh về nhạc"):
         else:
             song = Song(source)
 
-            await ctx.voice_state.songs.put(song)
+            await voice_state.songs.put(song)
             await ctx.followup.send('Đã thêm vào hàng chờ {}'.format(str(source)))
 
     @slash_command(name='convert',description= 'Gửi file nhạc dưới dạng wav hoặc mp3')
@@ -502,7 +523,8 @@ class SMusic(commands.Cog,description="Lệnh về nhạc"):
         except HTTPException as e:
             os.remove(filename)
             if e.code == 40005:
-                await ctx.send("File quá lớn :(")
+                size = get_file_size(filename)
+                await ctx.send("File quá lớn :( | {}".format(size))
             else:
                 raise e
 
@@ -511,11 +533,11 @@ class SMusic(commands.Cog,description="Lệnh về nhạc"):
     @_play.before_invoke
     async def ensure_voice_state(interaction: Interaction):
         if not interaction.user.voice or not interaction.user.voice.channel:
-            raise ApplicationError('Bạn chưa kết nối vào kênh voice nào.')
+            raise SlashError(interaction=interaction,message='Bạn chưa kết nối vào kênh voice nào.')
 
         if interaction.guild.voice_client:
             if interaction.voice_client.channel != interaction.user.voice.channel:
-                raise ApplicationError('Bot đang ở trong kênh voice.')
+                raise SlashError(interaction=interaction,message='Bot đang ở trong kênh voice.')
 
             
 
