@@ -355,6 +355,7 @@ class SMusic(commands.Cog,description="Lệnh về nhạc"):
     async def _now(self, ctx: Interaction):
         """Hiện bài hát hiện đang bật."""
 
+        voice_state = self.get_voice_state(ctx)
         await ctx.send(embed=voice_state.current.create_embed())
 
     @slash_command(name='pause')
