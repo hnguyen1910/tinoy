@@ -289,7 +289,7 @@ class SMusic(commands.Cog,description="Lệnh về nhạc"):
     
     async def cog_application_command_after_invoke(self,ctx: Interaction):
         if not ctx.response.is_done():
-            await ctx.send("Đã hoàn thành yêu cầu.")
+            await ctx.send("Đã có lỗi hoặc đã hoàn thành yêu cầu.")
 
     @slash_command(name='join')
     async def _join(self, ctx: Interaction):
@@ -536,7 +536,7 @@ class SMusic(commands.Cog,description="Lệnh về nhạc"):
             raise SlashError(interaction=interaction,message='Bạn chưa kết nối vào kênh voice nào.')
 
         if interaction.guild.voice_client:
-            if interaction.voice_client.channel != interaction.user.voice.channel:
+            if interaction.guild.voice_client.channel != interaction.user.voice.channel:
                 raise SlashError(interaction=interaction,message='Bot đang ở trong kênh voice.')
 
             
