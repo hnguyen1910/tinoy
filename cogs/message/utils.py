@@ -1,0 +1,398 @@
+import datetime
+import random
+import os
+import nextcord
+import aiohttp
+from qrcode import QRCode
+from nextcord.ext import commands
+from nextcord import Color,Embed,Member,HTTPException,Emoji,TextChannel
+from asyncio import sleep
+from io import BytesIO
+from aiohttp import ClientSession
+from unidecode import unidecode
+from typing import Optional
+from utils import convert
+
+class URLType(str):
+    def __new__(cls, *value):
+        if value:
+            v0 = value[0]
+            if not type(v0) is str:
+                raise TypeError('Unexpected type for URL: "%s"' % type(v0))
+            if not (v0.startswith('http://') or v0.startswith('https://')):
+                raise ValueError('Passed string value "%s" is not an'
+                                 ' "http*://" URL' % (v0,))
+
+        return str.__new__(cls, *value)
+
+
+pf = os.getenv("prefix")	
+
+class Utils(commands.Cog,description="Những lệnh công cụ"):
+	def __init__(self,bot):
+		self.bot = bot
+
+	def cog_unload(self):
+		self.bot.giveaways_ended = {}
+
+
+	@commands.command(description="Tính toán các phép tính cơ bản",aliases=['do_math'])
+	async def calculate(self,ctx,exp):
+		o = exp.replace('x', '*')
+		o = o.replace(':', '/')
+		result = ''
+		try:
+			result = str(eval(o))
+		except:
+			result = None
+		if result is None:
+			return await ctx.send("Bạn đã nhập phép tính không hợp lệ")
+		await ctx.send(f"Kết quả là: {result}")
+
+
+	@commands.group(description="Các lệnh về emoji")
+	async def emoji(self,ctx):
+		if ctx.invoked_subcommand is None:
+			await ctx.send_help(ctx.command)
+
+	@emoji.group(name="add",description="Thêm emoji")
+	async def emoji_add(self,ctx):
+		if ctx.invoked_subcommand is None:
+			await ctx.send_help(ctx.command)
+
+	@emoji_add.command(name="image",help="Thêm emoji từ hình ảnh")
+	@commands.has_permissions(manage_guild=True)
+	async def emoji_add_image(self,ctx,url: Optional[URLType],*,name):
+		name = name.replace(" ","_")
+		if url:
+			async with ClientSession() as cs:
+				async with cs.get(url) as r:
+					try:
+						convert = BytesIO(await r.read())
+						evalue = convert.getvalue()
+						if r.status in range(200,299):
+							try:
+								emoji = await ctx.guild.create_custom_emoji(name=name,image=evalue,reason=f"Emoji added by {ctx.author.name}")
+								return await ctx.send(f"👍 | Đã thêm emoji thành công!Nó đây: {emoji}")
+							except Exception as e:
+								return await ctx.send(f"Đã có lỗi xảy ra | {e}")
+						else:
+							return await ctx.send("Không thể xử lý link :/")				
+					except HTTPException as e:
+						return await ctx.send(f"Đã có lỗi xảy ra | {e}")
+		elif ctx.message.attachments:
+			value = BytesIO(await ctx.message.attachments[0].read()).getvalue()		
+			try:
+				emoji = await ctx.guild.create_custom_emoji(name=name,image=value,reason=f"Emoji added by {ctx.author.name}")
+			except Exception as e:
+				await ctx.send(f"Đã có lỗi xảy ra | {e}")
+				raise e
+			await ctx.send(f"👍 | Emoji đã được tạo! Nó đây : {emoji}")
+			return
+		else:
+			await ctx.send("Bạn cần đính kèm một tệp hình ảnh hoặc link hình ảnh.")
+
+
+
+
+	@emoji_add.command(name="nitro",help="Thêm emoji bằng emoji từ server khác (dùng Nitro)")
+	@commands.has_permissions(manage_guild=True)
+	async def emoji_add_nitro(self,ctx,emoji:Emoji,name=None):
+		name = name.replace(" ","_") if name is not None else emoji.name
+		value = BytesIO(await emoji.read()).getvalue()
+		try:
+			emoji = await ctx.guild.create_custom_emoji(name=name,image=value,reason=f"Emoji added by {ctx.author.name}")
+		except Exception as e:
+			await ctx.send(f"Đã xảy ra lỗi: {e}")
+			raise e
+		await ctx.send(f"Đã tạo emoji thành công | Nó đây: {emoji}")
+
+	@emoji.command(name='delete')
+	@commands.has_permissions(manage_guild=True)
+	async def emoji_delete(self,ctx,emoji:Emoji):
+		if not emoji:
+			raise commands.EmojiNotFound(emoji)
+		try:
+			ctx.guild.delete_emoji(emoji,reason=f"Emoji deleted by {ctx.author.name}")
+		except Exception as e:
+			await ctx.send(f"Đã có lỗi xảy ra: {e}")
+
+
+	@emoji_add_image.error
+	@emoji_add_nitro.error
+	@emoji_delete.error
+	async def emo_error(self,ctx,error):
+		if isinstance(error,commands.MissingPermissions):
+			await ctx.send("Bạn phải có quyền **Quản lý server(Manage Server)** để dùng lệnh này")
+		elif isinstance(error,commands.EmojiNotFound):
+			await ctx.send(f"Tôi không tìm thấy emoji **{error.argument}** :/")
+		else:
+			await ctx.send("Đã xảy ra một lỗi gì đó .-.")
+			raise error
+
+	@commands.group(aliases=["ga"])
+	async def giveaway(self,ctx):
+		if ctx.invoked_subcommand is None:
+			await ctx.send_help(ctx.command)
+		
+	@giveaway.command(name='start', aliases=["s"],description="Bắt đầu một giveaway")
+	async def giveaway_start(self,ctx, time, sowin, *, prize):
+		sowin = int(sowin.replace("w", " "))
+		counter = convert.timetocall(time)
+		try:
+			seconds = convert.timetosecs(time)
+		except:
+			return await ctx.send('Bạn đã nhập thời gian không hợp lệ!')
+		await ctx.message.delete()
+		giveawayembed = Embed(title="{}".format(prize),colour=Color.green())
+		giveawayembed.add_field(name="Tổ chức bởi:",value=f"{ctx.author.mention}",inline=False)
+		giveawayembed.set_footer(text="Kết thúc trong {} nữa".format(counter))
+		giveawayembed.set_author(name='Một giveaway mới đã được tạo!')
+		if seconds < 5:
+			await ctx.send("Thời gian giveaway tối thiểu là trên 5s,nếu dưới 5s sao tui pick ga đc >:(")
+		elif seconds > 2592000:
+			return await ctx.send("Thời gian giveaway tối đa là 30d")
+		if ctx.message.attachments:
+			giveawayembed.set_image(url=ctx.message.attachments[0].proxy_url)
+		msg = await ctx.send(embed=giveawayembed)
+		await msg.add_reaction("🎉")
+		self.bot.giveaways_ended[msg.id] = False
+		await sleep(seconds)
+		if self.bot.giveaways_ended[msg.id] is True:
+			return
+		try:
+			msg = await msg.channel.fetch_message(msg.id)
+		except:
+			await ctx.send("Tin nhắn của bot đã bị xoá!")
+			return
+		url = msg.jump_url
+		for reaction in msg.reactions:
+			if reaction.emoji == "🎉":
+				users = await reaction.users().flatten()
+				users.remove(self.bot.user)
+				mention = []
+				try:
+					for _ in range(sowin):
+						winner = random.choice(users)
+						users.remove(winner)
+						mention.append(winner.mention)
+						if mention is not None:
+							winner_string = " ,".join(mention)
+							endembed = Embed(title="{}".format(prize),color=Color.gold(),timestamp=datetime.datetime.utcnow())
+							endembed.add_field(name=f"Người thắng cuộc: {winner_string}\n\nTổ chức bởi: {ctx.author.mention} ",value="- - - - - - - - - -",inline=False)
+							endembed.set_author(name='Giveaway đã kết thúc')
+							endembed.set_footer(text="Đã kết thúc vào {} trước".format(counter))
+							await msg.edit(embed=endembed)
+							jumpembed = Embed(description=f"[Link giveaway]({url})")
+							await ctx.send("Chúc mừng {} đã thắng **{}** tổ chức bởi {}".format(winner_string, prize,ctx.author.mention),embed=jumpembed)
+							self.bot.giveaways_ended[msg.id] = True
+				except Exception as e:
+					nowinembed = Embed(title='Giveaway đã kết thúc',description='Không có ai thắng cả',timestamp=datetime.datetime.utcnow())
+					nowinembed.add_field(name="Tổ chức bởi {}".format(ctx.author.mention), value="- - - - - - - - - -", inline=False)
+					nowinembed.set_footer(text=f"Giveaway đã kết thúc vào {counter} trước")
+					await msg.edit(embed=nowinembed)
+					jumpemnowin = Embed(description=f"[Link đến tin nhắn]({msg.jump_url})")
+					await ctx.send(f"Giveaway tổ chức bởi {ctx.author.mention} đã kết thúc,không có người thắng",embed=jumpemnowin)
+					self.bot.giveaways_ended[msg.id] = True
+					raise e
+					
+	@giveaway_start.error
+	async def ga_error(self,ctx, error):
+		if isinstance(error, commands.MissingRequiredArgument):
+			await ctx.send('Hình như bạn đã ghi thiếu gì đó :/')
+		elif isinstance(error, commands.errors.BadArgument):
+			await ctx.send('Có vẻ như bạn đã ghi sai gì đó,hãy nhớ là: \n **Cú pháp:** '+ctx.prefix+'ga <thoigian> <songuoithang><phanthuong> \n **Lưu ý:** <thoigian> phải là một số + [s,m,h,d],chữ khác và những kí tự khác sẽ dẫn đến lỗi này \n Mong bạn sài bot vui vẻ')
+		else:
+			raise error
+
+	@giveaway.command(aliases=["rr"],description="Chọn lại người thắng từ một giveaway đã kết thúc")
+	async def giveaway_reroll(self,ctx,id,channel:TextChannel=None):
+		if not channel:
+			channel = ctx.channel
+		try:
+			message = await channel.fetch_message(id)
+		except:
+			await ctx.send("Đã xảy ra lỗi,có thể bạn đã nhập sai ID tin nhắn hoặc tin nhắn ấy không ở trong kênh này.")
+			return
+		if message.author != self.bot.user:
+			await ctx.send("Đây không phải là tin nhắn của bot!")
+			return
+		try:
+			ended = self.bot.giveaways_ended.get(message.id)
+		except Exception as e:
+			await ctx.send(f"Tôi không tìm thấy tin nhắn giveaway có id là {id}")
+			raise e
+		if ended is False:
+			await ctx.send(f"Giveaway này chưa kết thúc .-. Nếu muốn kết thúc nó,hãy dùng lệnh **{ctx.prefix}ga end <id tin nhắn>**")
+			return
+		for reaction in message.reactions:
+			if str(reaction.emoji) == "🎉":
+				users = await reaction.users().flatten()
+				users.remove(self.bot.user)
+				if users is None:
+					await ctx.send("Không có người nào tham gia giveaway cả")
+					return
+				uhwinner = random.choice(users)
+				winner = uhwinner.mention
+				link = message.jump_url
+				msgembed = message.embeds[0]
+				msgembed.set_footer(text=f"Đã reroll vào")
+				msgembed.set_field_at(0,name="Người chiến thắng:",value=winner,inline=False)
+				msgembed.set_author(name="Giveaway đã được reroll")
+				msgembed.add_field(name="Reroll bởi",value=ctx.author.mention,inline=False)
+				msgembed.title = nextcord.utils.MISSING
+				msgembed.description = nextcord.utils.MISSING
+				await message.edit(embed=msgembed)
+				em = Embed(description=f"[Link tới tin nhắn]({link})")
+				await ctx.send(f"Người thắng mới là: {winner}",embed=em)
+
+	@giveaway.command(name="end",aliases=["e"],description="Kết thúc ngay một giveaway")
+	async def giveaway_end(self,ctx,id:int,channel:TextChannel=None):
+		if not channel:
+			channel = ctx.channel
+		try:
+			message = await channel.fetch_message(id)
+		except:
+			await ctx.send("Đã xảy ra lỗi,có thể bạn đã nhập sai ID tin nhắn hoặc tin nhắn ấy không ở trong kênh này.")
+			return
+		if message.author != self.bot.user:
+			await ctx.send("Đây không phải là tin nhắn của bot!")
+			return
+		try:
+			ended = self.bot.giveaways_ended.get(message.id)
+		except Exception as e:
+			await ctx.send(f"Tôi không tìm thấy tin nhắn giveaway có id là {id}")
+			raise e
+		if ended is True:
+			await ctx.send(f"Giveaway này đã kết thúc sẵn rồi :/ Nếu muốn chọn người chiến thắng mới,dùng lệnh **{ctx.prefix}ga rr <id tin nhắn>**")
+			return
+
+		for reaction in message.reactions:
+			if str(reaction.emoji) == "🎉":
+				users = await reaction.users().flatten()
+				users = users.remove(self.bot.user)
+				if users is None:
+					await ctx.send("Không có người nào tham gia giveaway cả")
+					return
+				uhwinner = random.choice(users)
+				winner = uhwinner.mention
+				link = message.jump_url
+				msgembed = message.embeds[0]
+				msgembed.set_footer(text=f"Đã kết thúc vào")
+				msgembed.set_field_at(0,name="Người chiến thắng:",value=winner,inline=False)
+				msgembed.set_author(name="Giveaway đã kết thúc")
+				msgembed.add_field(name="Kết thúc bởi",value=ctx.author.mention,inline=False)
+				msgembed.title = nextcord.utils.MISSING
+				msgembed.description = nextcord.utils.MISSING
+				await message.edit(embed=msgembed)
+				em = Embed(description=f"[Link tới tin nhắn]({link})")
+				await ctx.send(f"Người thắng là: {winner}",embed=em)
+
+
+	@commands.command(aliases=["invinfo","ivif"],help="Xem thông tin về một link mời discord.gg")
+	async def inviteinfo(self,ctx,code_or_link):
+		try:
+			invite = await self.bot.fetch_invite(code_or_link)
+		except nextcord.NotFound:
+			await ctx.send("Link hoặc code không hợp lệ!")
+			return
+		guild = invite.guild
+		channel = invite.channel
+		inviter = invite.inviter if invite.inviter is not None else "Không xác định"
+		canuse = invite.expires_at
+		if canuse is None:
+			canuse = "Không bao giờ"
+		else:
+			canuse = nextcord.utils.format_dt(canuse,style="R")
+		id = invite.id
+		memcount = invite.approximate_member_count
+		memcount2 = invite.approximate_presence_count
+		em = Embed()
+		em.set_author(name=guild.name,icon_url=guild.icon.url)
+		em.set_footer(text=f"ID: {id}")
+		em.add_field(name="Người tạo lời mời:",value=inviter,inline=False)
+		em.add_field(name="Kênh được mời tới:",value=f"#{channel.name}",inline=False)
+		em.add_field(name="Thành viên trong server:",value=f"{memcount2}/{memcount}",inline=False)
+		em.add_field(name="Hết hạn vào: ",value=f"{canuse}",inline=False)
+		await ctx.send(embed=em)
+	
+
+	@commands.command(description="Tạo một qrcode từ văn bản")
+	async def qrcode(self,ctx,*,data:str):
+		qr = QRCode()
+		qr.add_data(data)
+		image = qr.make_image()
+		buff = BytesIO()
+		image.save(buff)
+		buff.seek(0)
+		file = nextcord.File(buff,filename=f"qrcode_by_{ctx.me.name.lower()}-{ctx.author.id}.png")
+		await ctx.send(file=file)
+
+						
+	@commands.command(aliases=["t2e"],description="Chuyển văn bản thành emoji")
+	async def text2emo(self,ctx, *, text):
+		emoji = []
+		text = unidecode(text)
+		for i in text.lower():
+			if i.isdecimal():
+				num = {"0": "zero","1": "one","2": "two","3": "three","4": "four","5": "five","6": "six","7": "seven","8": "eight","9": "nine"}
+				emoji.append(f":{num.get(i)}:")
+			elif i.isalpha():
+				emoji.append(f":regional_indicator_{i}: ")
+			else:
+				emoji.append(i)
+		await ctx.send("".join(emoji))
+			
+	@commands.command(description="Tạo cuộc bầu chọn đơn giản")
+	async def poll(self,ctx, *, question):
+		await ctx.message.delete()
+		msg = await ctx.send(question)
+		await msg.add_reaction("👍")
+		await msg.add_reaction("👎")
+		
+	@commands.command(description="Xem số người bạn/người dùng này đã mời vào server")
+	async def invites(self,ctx, usr: Member = None):
+		if usr == None:
+			user = ctx.author
+		else:
+			user = usr
+		total_invites = 0
+		for i in await ctx.guild.invites():
+			if i.inviter == user:
+				total_invites += i.uses
+		await ctx.send(f"{user} đã mời {total_invites} người vào server!")
+
+	@commands.command(aliases=["remind", "remindme", "remind_me"],description="Nhắc nhở bạn về gì đó qua DM")
+	@commands.bot_has_permissions(attach_files=True, embed_links=True)
+	async def reminder(self,ctx, time, *, reminder):
+		user = ctx.author
+		embed = Embed(color=0x55a7f7, timestamp=datetime.datetime.utcnow())
+		embed.set_footer(text="Cảm ơn bạn đã sử dụng bot!".format(pf),icon_url=user.avatar.url)
+		seconds = 0
+		if reminder is None:
+			embed.add_field(name='Lỗi lỗi!',value='Hãy nói thứ bạn đang cần nhắc nhở')
+		if time.lower().endswith("d"):
+			seconds += int(time[:-1]) * 60 * 60 * 24
+			counter = f"{seconds // 60 // 60 // 24} ngày"
+		if time.lower().endswith("h"):
+			seconds += int(time[:-1]) * 60 * 60
+			counter = f"{seconds // 60 // 60} giờ"
+		if time.lower().endswith("m"):
+			seconds += int(time[:-1]) * 60
+			counter = f"{seconds // 60} phút"
+		if time.lower().endswith("s"):
+			seconds += int(time[:-1])
+			counter = f"{seconds} giây"
+		if seconds == 0:
+			embed.add_field(name='Lỗi,lỗi!',value='Hãy nhập thời gian tôi sẽ nhắc bạn\nLưu ý: Tối thiểu 1m(1 phút),tối đa 90d(90 ngày)')
+		elif seconds < 60:embed.add_field(name='Lỗi Lỗi!',value='Thời gian bạn đã nhập quá ngắn\n Thời gian tối thiểu: 1m(1 phút)')
+		elif seconds > 7776000:
+			embed.add_field(name='Lỗi lỗi',value='Thời gian bạn đã nhập quá dài\n Thời gian tối đa: 90d (90 ngày)')
+		else:
+			await ctx.send(f"Hợp lệ! Ok tôi sẽ nhắc bạn **{reminder}** trong **{counter}** nữa")
+			await sleep(seconds)
+			await ctx.author.send(f"UwU! Chào bạn,nếu ko nhớ thì bạn đã nói mình nhắc bạn **{reminder}** trong {counter} trước đó :D")
+			return
+		await ctx.send(embed=embed)
+def setup(bot):
+	bot.add_cog(Utils(bot))
