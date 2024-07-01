@@ -3,9 +3,7 @@ import nextcord
 from datetime import datetime,timezone
 from nextcord.ext import commands
 from src import Tinoy
-from typing import Any,TYPE_CHECKING
-if TYPE_CHECKING:
-	from typing_extensions import Self
+from typing import Any
 
 INVIS_CHAR = '‎'
 INV_LINK = nextcord.utils.oauth_url(client_id=os.getenv('client_id'),scopes=('bot','applications.commands',)) + '&permissions=8'
@@ -23,22 +21,7 @@ class HelpEmbed(nextcord.Embed): #Can be use for both Context and Interaction
 		self.add_field(name=INVIS_CHAR, value=f"[Mời tôi!]({INV_LINK})", inline=False)
 		self.set_footer(text=f'Yêu cầu bởi {author_name}',icon_url=author_icon)
 
-	def add_field(self, *, name: Any, value: Any, inline: bool = True) -> Self:
-		"""Adds a field to the embed object.
-
-		This function returns the class instance to allow for fluent-style
-		chaining.
-
-		Parameters
-		----------
-		name: :class:`str`
-			The name of the field.
-		value: :class:`str`
-			The value of the field.
-		inline: :class:`bool`
-			Whether the field should be displayed inline. Defaults to ``True``.
-		"""
-
+	def add_field(self, *, name: Any, value: Any, inline: bool = True): 
 		self._fields.pop()
 
 		field = {
