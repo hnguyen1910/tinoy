@@ -3,7 +3,7 @@ import googletrans
 from nextcord import Embed,Color
 from nextcord.ext import commands
 
-class Translate(commands.Cog,description="Các lệnh về dịch thuật")
+class Translate(commands.Cog,description="Các lệnh về dịch thuật"):
 	def __init__(self,bot):
 		self.bot = bot
 		
