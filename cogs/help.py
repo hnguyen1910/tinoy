@@ -21,33 +21,6 @@ class HelpEmbed(nextcord.Embed): #Can be use for both Context and Interaction
 		self.add_field(name=INVIS_CHAR, value=f"[Mời tôi!]({INV_LINK})", inline=False)
 		self.set_footer(text=f'Yêu cầu bởi {author_name}',icon_url=author_icon)
 
-	def add_field(self, *, name: Any, value: Any, inline: bool = True): 
-		self._fields.pop()
-
-		field = {
-			"inline": inline,
-			"name": str(name),
-			"value": str(value),
-		}
-
-		try:
-			self._fields.append(field)
-		except AttributeError:
-			self._fields = [field]
-
-		help_field = {
-			"inline": False,
-			"name": str(INVIS_CHAR),
-			"value": str(f"[Mời tôi!]({INV_LINK})"),
-		}
-		try:
-			self._fields.append(help_field)
-		except AttributeError:
-			self._fields = [help_field]	
-
-		return self
-		
-
 
 class HelpSelect(nextcord.ui.Select):
 	def __init__(self, ctx, options):
@@ -148,6 +121,11 @@ class TinoyHelp(commands.HelpCommand):
 		super().__init__(command_attrs=dict(help="Lệnh trợ giúp của Tinoy",aliases=["commands","Command","Help"],extras=dict(cooldown=commands.cooldown(1,10,commands.BucketType.user))))
 
 	async def send(self, **kwargs):
+		if "embed" in kwargs:
+			embed = kwargs.get('embed')
+			invembed = embed.fields[0]
+			embed.remove_field(0)
+			embed.add_field(name=invembed.name,value=invembed.value,inline=invembed.inline)
 		await self.get_destination().send(**kwargs)
 		
 	async def send_bot_help(self, mapping):
