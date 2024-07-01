@@ -3,6 +3,9 @@ import nextcord
 from datetime import datetime,timezone
 from nextcord.ext import commands
 from src import Tinoy
+from typing import Any,TYPE_CHECKING
+if TYPE_CHECKING:
+	from typing_extensions import Self
 
 INVIS_CHAR = '‎'
 INV_LINK = nextcord.utils.oauth_url(client_id=os.getenv('client_id'),scopes=('bot','applications.commands',)) + '&permissions=8'
@@ -19,6 +22,47 @@ class HelpEmbed(nextcord.Embed): #Can be use for both Context and Interaction
 		self.set_author(name=bot_name,icon_url=bot_icon)
 		self.add_field(name=INVIS_CHAR, value=f"[Mời tôi!]({INV_LINK})", inline=False)
 		self.set_footer(text=f'Yêu cầu bởi {author_name}',icon_url=author_icon)
+
+	def add_field(self, *, name: Any, value: Any, inline: bool = True) -> Self:
+		"""Adds a field to the embed object.
+
+		This function returns the class instance to allow for fluent-style
+		chaining.
+
+		Parameters
+		----------
+		name: :class:`str`
+			The name of the field.
+		value: :class:`str`
+			The value of the field.
+		inline: :class:`bool`
+			Whether the field should be displayed inline. Defaults to ``True``.
+		"""
+
+		self._fields.pop()
+
+		field = {
+			"inline": inline,
+			"name": str(name),
+			"value": str(value),
+		}
+
+		try:
+			self._fields.append(field)
+		except AttributeError:
+			self._fields = [field]
+
+		help_field = {
+			"inline": False,
+			"name": str(INVIS_CHAR),
+			"value": str(f"[Mời tôi!]({INV_LINK})"),
+		}
+		try:
+			self._fields.append(help_field)
+		except AttributeError:
+			self._fields = [help_field]	
+
+		return self
 		
 
 
@@ -88,8 +132,6 @@ class HelpMenu(nextcord.ui.View):
 			button.disabled = True
 
 			embed = HelpEmbed(ctx=self.ctx,title="Tất cả lệnh")
-			invfield = embed.fields[0]
-			embed.remove_field(0)
 			for cog,cmds in self.mapping.items():
 				cog_name = cog.qualified_name if cog else "Help"
 				if cog_name == "OwnerOnly":
@@ -102,7 +144,6 @@ class HelpMenu(nextcord.ui.View):
 				if cmds is not None and cmds != []:
 					embed.add_field(name=cog_name,value=commands_str,inline=False)
 
-			embed.add_field(name=invfield.name,value=invfield.value,inline=invfield.inline)
 			await interaction.edit(embed=embed, view=self)
 		except Exception as e:
 			await interaction.send(e)
@@ -212,7 +253,7 @@ class TinoyHelp(commands.HelpCommand):
 	async def send_group_help(self, group):
 		prefix = self.context.clean_prefix
 		embed = HelpEmbed(ctx=self.context,title=group.qualified_name.title(),description=group.description)
-		embed.add_field(name="Subcommands:",value="\n".join([f"`{prefix}{cmd.qualified_name}{' ' + cmd.signature if cmd.signature else ''}` - {cmd.help}" for cmd in group.commands]),inline=False)
+		embed.add_field(name="Subcommands:",value="\n".join([f"`{prefix}{cmd.qualified_name}{' ' + cmd.signature if cmd.signature else ''}` - {cmd.help or cmd.description}" for cmd in group.commands]),inline=False)
 		await self.send(embed=embed)
 		
 	async def send_cog_help(self, cog):

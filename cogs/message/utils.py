@@ -107,7 +107,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 			raise e
 		await ctx.send(f"Đã tạo emoji thành công | Nó đây: {emoji}")
 
-	@emoji.command(name='delete')
+	@emoji.command(name='delete',description="Xoá emoji")
 	@commands.has_permissions(manage_guild=True)
 	async def emoji_delete(self,ctx,emoji:Emoji):
 		if not emoji:
@@ -130,7 +130,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 			await ctx.send("Đã xảy ra một lỗi gì đó .-.")
 			raise error
 
-	@commands.group(aliases=["ga"])
+	@commands.group(aliases=["ga"],description="Các lệnh về giveaway")
 	async def giveaway(self,ctx):
 		if ctx.invoked_subcommand is None:
 			await ctx.send_help(ctx.command)
