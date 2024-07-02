@@ -61,8 +61,11 @@ class Giveaway(object):
 
 	@property
 	def is_ended(self) -> bool:
-		if self.ended:
-			return True
+		try:
+			if self.ended:
+				return True
+		except AttributeError:
+			pass
 		now = datetime.datetime.now(datetime.timezone.utc)
 		if self.end_time > now:
 			return False
