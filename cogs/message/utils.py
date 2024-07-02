@@ -193,7 +193,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 			return await ctx.send("Thời gian giveaway tối đa là 30d")
 		giveaway = Giveaway(
 			author = ctx.author,
-			winners = wincount,
+			wincount = wincount,
 			time = seconds,
 			prize=prize
 		)
@@ -295,14 +295,15 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 			await ctx.send("Đây không phải là tin nhắn của bot!")
 			return
 		try:
-			ended = self.bot.giveaways.get(message.id)
+			giveaway = self.bot.giveaways.get(message.id)
 		except Exception as e:
 			await ctx.send(f"Tôi không tìm thấy tin nhắn giveaway có id là {id}")
 			raise e
-		if ended is True:
+		if giveaway.is_ended():
 			await ctx.send(f"Giveaway này đã kết thúc sẵn rồi :/ Nếu muốn chọn người chiến thắng mới,dùng lệnh **{ctx.prefix}ga rr <id tin nhắn>**")
 			return
-
+		
+		giveaway.end_giveaway()
 		for reaction in message.reactions:
 			if str(reaction.emoji) == "🎉":
 				users = await reaction.users().flatten()
