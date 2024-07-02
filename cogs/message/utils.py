@@ -59,8 +59,7 @@ class Giveaway(object):
 	def end_giveaway(self):
 		self.ended = True
 
-	@property
-	def is_ended(self) -> bool:
+	def is_ended(self):
 		try:
 			if self.ended:
 				return True
@@ -184,7 +183,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		
 	@giveaway.command(name='start', aliases=["s"],description="Bắt đầu một giveaway")
 	async def giveaway_start(self,ctx, time, wincount, *, prize):
-		sowin = int(wincount.replace("w", " "))
+		wincount = int(wincount.replace("w", " "))
 		try:
 			seconds = convert.timetosecs(time)
 		except:
@@ -220,7 +219,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 				users.remove(self.bot.user)
 				mention = []
 				try:
-					for _ in range(sowin):
+					for _ in range(wincount):
 						winner = random.choice(users)
 						users.remove(winner)
 						mention.append(winner.mention)
