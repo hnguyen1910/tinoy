@@ -2,16 +2,15 @@ import datetime
 import random
 import os
 import nextcord
-import aiohttp
 from qrcode import QRCode
 from nextcord.ext import commands
-from nextcord import Color,Embed,Member,HTTPException,Emoji,TextChannel
-from asyncio import sleep
+from nextcord import Color,Embed,Member,HTTPException,Emoji,TextChannel,Member
 from io import BytesIO
 from aiohttp import ClientSession
 from unidecode import unidecode
 from typing import Optional
 from utils import convert
+from nextcord.utils import format_dt,sleep_until
 
 class URLType(str):
     def __new__(cls, *value):
@@ -24,7 +23,52 @@ class URLType(str):
                                  ' "http*://" URL' % (v0,))
 
         return str.__new__(cls, *value)
+	
+class Giveaway(object):
+	def __init__(self, author:Member, wincount:int, time:int, prize:str,image:str = "https://ik.imagekit.io/tcdn/cdn/GIVEAWAY_-5I1vNW6G.png"):
+		self.wincount = wincount
+		self.time = time
+		self.prize = prize
+		self.author = author
+		self.image = image
+		self.start_time = datetime.datetime.now(datetime.timezone.utc)
+		self.end_time = self.start_time + datetime.timedelta(seconds=time)
+	
+	def create_start_embed(self) -> Embed:
+		start = Embed(title="{}".format(self.prize),colour=Color.green())
+		start.set_footer(name=f"Tổ chức bởi: {self.author.name}",)
+		start.set_author(name='Một giveaway mới đã được tạo!')
+		start.set_image(url=self.image)
+		start.set_thumbnail(url="https://ik.imagekit.io/tcdn/cdn/icon__DzqfxcKI.png")
 
+		start.add_field(name="Số người thắng:",value=self.wincount,inline=True)
+		start.add_field(name="Kết thúc lúc:",value=format_dt(self.end_time,"R"),inline=True)
+		return start
+	
+	def create_end_embed(self,winners:str="Không có ai thắng cả :("):
+		end = Embed(title="{}".format(self.prize),color=Color.red(),timestamp=self.end_time)
+		end.set_footer(name=f"Tổ chức bởi: {self.author.name}",)
+		end.set_author(name='Giveaway đã kết thúc!')
+		end.set_image(url=self.image)
+		end.set_thumbnail(url="https://ik.imagekit.io/tcdn/cdn/icon__DzqfxcKI.png")
+
+		end.add_field(name="(Những) người thắng:",value=winners,inline=False)
+		end.add_field(name="Đã kết thúc vào:",value=format_dt(self.end_time,"R"),inline=False)
+		return end
+	
+	def end_giveaway(self):
+		self.ended = True
+
+	@property
+	def is_ended(self) -> bool:
+		if self.ended:
+			return True
+		now = datetime.datetime.now(datetime.timezone.utc)
+		if self.end_time > now:
+			return False
+		return True
+	
+	
 
 pf = os.getenv("prefix")	
 
@@ -33,7 +77,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		self.bot = bot
 
 	def cog_unload(self):
-		self.bot.giveaways_ended = {}
+		self.bot.giveaways = {}
 
 
 	@commands.command(description="Tính toán các phép tính cơ bản",aliases=['do_math'])
@@ -136,35 +180,36 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 			await ctx.send_help(ctx.command)
 		
 	@giveaway.command(name='start', aliases=["s"],description="Bắt đầu một giveaway")
-	async def giveaway_start(self,ctx, time, sowin, *, prize):
-		sowin = int(sowin.replace("w", " "))
-		counter = convert.timetocall(time)
+	async def giveaway_start(self,ctx, time, wincount, *, prize):
+		sowin = int(wincount.replace("w", " "))
 		try:
 			seconds = convert.timetosecs(time)
 		except:
 			return await ctx.send('Bạn đã nhập thời gian không hợp lệ!')
 		await ctx.message.delete()
-		giveawayembed = Embed(title="{}".format(prize),colour=Color.green())
-		giveawayembed.add_field(name="Tổ chức bởi:",value=f"{ctx.author.mention}",inline=False)
-		giveawayembed.set_footer(text="Kết thúc trong {} nữa".format(counter))
-		giveawayembed.set_author(name='Một giveaway mới đã được tạo!')
 		if seconds < 5:
 			await ctx.send("Thời gian giveaway tối thiểu là trên 5s,nếu dưới 5s sao tui pick ga đc >:(")
 		elif seconds > 2592000:
 			return await ctx.send("Thời gian giveaway tối đa là 30d")
+		giveaway = Giveaway(
+			author = ctx.author,
+			winners = wincount,
+			time = seconds,
+			prize=prize
+		)
 		if ctx.message.attachments:
-			giveawayembed.set_image(url=ctx.message.attachments[0].proxy_url)
-		msg = await ctx.send(embed=giveawayembed)
+			giveaway.image = ctx.message.attachments[0].proxy_url
+		msg = await ctx.send(embed=giveaway.create_start_embed())
 		await msg.add_reaction("🎉")
-		self.bot.giveaways_ended[msg.id] = False
-		await sleep(seconds)
-		if self.bot.giveaways_ended[msg.id] is True:
+		self.bot.giveaways[msg.id] = giveaway
+		await sleep_until(giveaway.end_time)
+		if giveaway.is_ended():
 			return
 		try:
 			msg = await msg.channel.fetch_message(msg.id)
 		except:
-			await ctx.send("Tin nhắn của bot đã bị xoá!")
 			return
+		giveaway.end_giveaway()
 		url = msg.jump_url
 		for reaction in msg.reactions:
 			if reaction.emoji == "🎉":
@@ -178,22 +223,13 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 						mention.append(winner.mention)
 						if mention is not None:
 							winner_string = " ,".join(mention)
-							endembed = Embed(title="{}".format(prize),color=Color.gold(),timestamp=datetime.datetime.utcnow())
-							endembed.add_field(name=f"Người thắng cuộc: {winner_string}\n\nTổ chức bởi: {ctx.author.mention} ",value="- - - - - - - - - -",inline=False)
-							endembed.set_author(name='Giveaway đã kết thúc')
-							endembed.set_footer(text="Đã kết thúc vào {} trước".format(counter))
-							await msg.edit(embed=endembed)
+							await msg.edit(embed=giveaway.create_end_embed(winner_string))
 							jumpembed = Embed(description=f"[Link giveaway]({url})")
-							await ctx.send("Chúc mừng {} đã thắng **{}** tổ chức bởi {}".format(winner_string, prize,ctx.author.mention),embed=jumpembed)
-							self.bot.giveaways_ended[msg.id] = True
+							await ctx.send("Chúc mừng {} đã thắng **{}**!\n Tổ chức bởi {}".format(winner_string, prize,ctx.author.mention),embed=jumpembed)
 				except Exception as e:
-					nowinembed = Embed(title='Giveaway đã kết thúc',description='Không có ai thắng cả',timestamp=datetime.datetime.utcnow())
-					nowinembed.add_field(name="Tổ chức bởi {}".format(ctx.author.mention), value="- - - - - - - - - -", inline=False)
-					nowinembed.set_footer(text=f"Giveaway đã kết thúc vào {counter} trước")
-					await msg.edit(embed=nowinembed)
+					await msg.edit(embed=giveaway.create_end_embed())
 					jumpemnowin = Embed(description=f"[Link đến tin nhắn]({msg.jump_url})")
 					await ctx.send(f"Giveaway tổ chức bởi {ctx.author.mention} đã kết thúc,không có người thắng",embed=jumpemnowin)
-					self.bot.giveaways_ended[msg.id] = True
 					raise e
 					
 	@giveaway_start.error
@@ -205,7 +241,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		else:
 			raise error
 
-	@giveaway.command(aliases=["rr"],description="Chọn lại người thắng từ một giveaway đã kết thúc")
+	@giveaway.command(name='reroll',aliases=["rr"],description="Chọn lại người thắng từ một giveaway đã kết thúc")
 	async def giveaway_reroll(self,ctx,id,channel:TextChannel=None):
 		if not channel:
 			channel = ctx.channel
@@ -218,11 +254,11 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 			await ctx.send("Đây không phải là tin nhắn của bot!")
 			return
 		try:
-			ended = self.bot.giveaways_ended.get(message.id)
+			giveaway = self.bot.giveaways.get(message.id)
 		except Exception as e:
 			await ctx.send(f"Tôi không tìm thấy tin nhắn giveaway có id là {id}")
 			raise e
-		if ended is False:
+		if not giveaway.is_ended():
 			await ctx.send(f"Giveaway này chưa kết thúc .-. Nếu muốn kết thúc nó,hãy dùng lệnh **{ctx.prefix}ga end <id tin nhắn>**")
 			return
 		for reaction in message.reactions:
@@ -259,7 +295,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 			await ctx.send("Đây không phải là tin nhắn của bot!")
 			return
 		try:
-			ended = self.bot.giveaways_ended.get(message.id)
+			ended = self.bot.giveaways.get(message.id)
 		except Exception as e:
 			await ctx.send(f"Tôi không tìm thấy tin nhắn giveaway có id là {id}")
 			raise e

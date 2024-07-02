@@ -214,7 +214,7 @@ class TinoyHelp(commands.HelpCommand):
 	async def send_group_help(self, group):
 		prefix = self.context.clean_prefix
 		embed = HelpEmbed(ctx=self.context,title=group.qualified_name.title(),description=group.description)
-		embed.add_field(name="Subcommands:",value="\n".join([f"`{prefix}{cmd.qualified_name}{' ' + cmd.signature if cmd.signature else ''}` - {cmd.help or cmd.description}" for cmd in group.commands]),inline=False)
+		embed.add_field(name="Lệnh con:",value="\n".join([f"`{prefix}{cmd.qualified_name}{' ' + cmd.signature if cmd.signature else ''}` - {cmd.help or cmd.description}" for cmd in group.commands]),inline=False)
 		await self.send(embed=embed)
 		
 	async def send_cog_help(self, cog):
