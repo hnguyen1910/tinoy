@@ -36,7 +36,7 @@ class Giveaway(object):
 	
 	def create_start_embed(self) -> Embed:
 		start = Embed(title="{}".format(self.prize),colour=Color.green())
-		start.set_footer(name=f"Tổ chức bởi: {self.author.name}",)
+		start.set_footer(text=f"Tổ chức bởi: {self.author.name}",icon_url=self.author.avatar.url)
 		start.set_author(name='Một giveaway mới đã được tạo!')
 		start.set_image(url=self.image)
 		start.set_thumbnail(url="https://ik.imagekit.io/tcdn/cdn/icon__DzqfxcKI.png")
@@ -47,7 +47,7 @@ class Giveaway(object):
 	
 	def create_end_embed(self,winners:str="Không có ai thắng cả :("):
 		end = Embed(title="{}".format(self.prize),color=Color.red(),timestamp=self.end_time)
-		end.set_footer(name=f"Tổ chức bởi: {self.author.name}",)
+		end.set_footer(text=f"Tổ chức bởi: {self.author.name}",icon_url=self.author.avatar.url)
 		end.set_author(name='Giveaway đã kết thúc!')
 		end.set_image(url=self.image)
 		end.set_thumbnail(url="https://ik.imagekit.io/tcdn/cdn/icon__DzqfxcKI.png")
