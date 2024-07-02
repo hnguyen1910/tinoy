@@ -142,7 +142,7 @@ async def set_logging(channel_id,guild_id,bot=None):
 class TransModal(Modal):
 	def __init__(self,mes:Message):
 		self.mes = mes
-		super().__init__(title="Translator 101",timeout=60*5)
+		super().__init__(title="Translator 101",timeout=60*5,auto_defer=False)
 		self.lang = TextInput(label="Ngôn ngữ",placeholder="nhập 'help' để xem ds ngôn ngữ")
 		self.add_item(self.lang)
 
@@ -156,7 +156,7 @@ class TransModal(Modal):
 				lang = list(dict_lang.values())[i]
 				str_of_lang += f"{code}: {lang}\n"
 			em = Embed(title="Các ngôn ngữ hiện đang hỗ trợ",description=str_of_lang)
-			await inter.send(embed=em,ephemeral=True)
+			await inter.followup.send(embed=em,ephemeral=True)
 			return
 		else:
 			try:
@@ -164,16 +164,16 @@ class TransModal(Modal):
 				try:
 					k = trans.translate(text=str(self.mes.content),dest=lang)
 				except Exception as e:
-					await inter.send(content='Bạn đã nhập sai ngôn ngữ! Để xem ngôn ngữ hỗ trợ,hãy nhập "help" vào khung "Ngôn ngữ" vào bảng | {}'.format(e),ephemeral=True)
+					await inter.followup.send(content='Bạn đã nhập sai ngôn ngữ! Để xem ngôn ngữ hỗ trợ,hãy nhập "help" vào khung "Ngôn ngữ" vào bảng | {}'.format(e),ephemeral=True)
 					return
 				transem = Embed(description=k.text,color=Color.blue(),timestamp=datetime.datetime.now(datetime.timezone.utc))
 				transem.set_author(name=f'{inter.user.name} đã dùng lệnh dịch!',icon_url=inter.user.avatar.url)
 				oritext = self.mes.content if len(self.mes.content) < 20 else self.mes.content[0:17] + '...'
 				transem.set_footer(text=f'Được dịch từ *{oritext}*')
-				await inter.send(embed=transem,ephemeral=True)
+				await inter.followup.send(embed=transem,ephemeral=True)
 			except Exception as e:
 				print(e)
-				await inter.send(e,ephemeral=True)
+				await inter.followup.send(e,ephemeral=True)
 
 def get_file_size(file_path):
 	"""

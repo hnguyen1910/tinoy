@@ -12,10 +12,11 @@ class ContextMenu(commands.Cog):
 
     @message_command(name='Dịch tin nhắn này')
     async def translate(self,inter:Interaction,message:Message):
+        await inter.response.defer()
         try:
             await inter.response.send_modal(TransModal(message))
         except HTTPException as e: 
-            await inter.send(e)
+            await inter.followup.send(e)
 
 
 def setup(bot):
