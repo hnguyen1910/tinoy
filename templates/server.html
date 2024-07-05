@@ -4,11 +4,9 @@
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Trang quản lí của {{guild["shortname"]}}</title>
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.8.0/css/bulma.min.css">
-	<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct" crossorigin="anonymous"></script>
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
-	<script defer src="https://use.fontawesome.com/releases/v6.0.0/js/all.js"></script>
+	<title>{{guild["shortname"]}} - Trang quản lí</title>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bulma/1.0.1/css/bulma.min.css" integrity="sha512-dF4b2QV/0kq+qlwefqCyb+edbWZ63ihXhE4A2Pju3u4QyaeFzMChqincJsKYwghbclpLE92jPb9yaz/LQ8aNlg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+	<script src="https://kit.fontawesome.com/0820a2b253.js" crossorigin="anonymous"></script>
 	<link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
 	<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png">
 	<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png">
@@ -16,60 +14,7 @@
 	<link rel="mask-icon" href="/static/safari-pinned-tab.svg" color="#5bbad5">
 	<meta name="msapplication-TileColor" content="#da532c">
 	<meta name="theme-color" content="#ffffff">
-	<script>
-		document.addEventListener('DOMContentLoaded', () => {
-			(document.querySelectorAll('.notification .delete') || []).forEach(($delete) => {
-			const $notification = $delete.parentNode;
-			const $section = $notification.parentNode
-			$delete.addEventListener('click', () => {
-				$notification.parentNode.removeChild($notification);
-				$section.parentNode.removeChild($section);
-			});
-			});
-		});
-		document.addEventListener('DOMContentLoaded', () => {
-			// Functions to open and close a modal
-			function openModal($el) {
-			  $el.classList.add('is-active');
-			}
-		  
-			function closeModal($el) {
-			  $el.classList.remove('is-active');
-			}
-		  
-			function closeAllModals() {
-			  (document.querySelectorAll('.modal') || []).forEach(($modal) => {
-				closeModal($modal);
-			  });
-			}
-		  
-			// Add a click event on buttons to open a specific modal
-			(document.querySelectorAll('.js-modal-trigger') || []).forEach(($trigger) => {
-			  const modal = $trigger.dataset.target;
-			  const $target = document.getElementById(modal);
-		  
-			  $trigger.addEventListener('click', () => {
-				openModal($target);
-			  });
-			});
-		  
-			// Add a click event on various child elements to close the parent modal
-			(document.querySelectorAll('.modal-close-btn') || []).forEach(($close) => {
-			  const $target = $close.closest('.modal');
-		  
-			  $close.addEventListener('click', () => {
-				closeModal($target);
-			  });
-			});
-		  
-			// Add a keyboard event to close all modals
-			document.addEventListener('keydown', (event) => {
-			  if(event.key === "Escape") {
-				closeAllModals();
-			  }
-			});
-		  });
-	</script>
+	<script src="/static/js/server.js"></script>
 </head>
 <!-------------------------EASTER EGG :)-------------------------------->
 <!--  __  __ _   _ _   _____ ___ ____  _____ ____  ____   ___  ____  _____   ____ ___ ____   ____ ___  ____  ____    ____   ___ _____ -->
@@ -80,13 +25,36 @@
 <!-------------------------EASTER EGG :)-------------------------------->           
 <body>
 	<!-- Nav Start -->
-	<nav class="breadcrumb is-fixed-top has-background-white" aria-label="breadcrumbs">
-		<ul>
-		  <li><a href="/">Tinoy</a></li>
-		  <li><a href="/manage">Trang quản lí</a></li>
-		  <li class="is-active"><a href="#" aria-current="page">{{guild["shortname"]}}</a></li>
-		</ul>
-	  </nav>
+	<div class="container">
+		<nav class="breadcrumb is-fixed-top has-background-white" aria-label="breadcrumbs">
+			<ul>
+				<li>
+					<a href="/">
+						<span class="icon is-small">
+							<i class="fas fa-home" aria-hidden="true"></i>
+						</span>
+						<span>Tinoy</span>
+					</a>
+				</li>
+				<li>
+					<a href="/manage">
+						<span class="icon is-small">
+							<i class="fa-solid fa-gear" aria-hidden="true"></i>
+						</span>
+						<span>Quản lí</span>
+					</a>
+				</li>
+				<li class="is-active">
+					<a href="/manage/{{guild['id']}}">
+						<span class="icon is-small">
+							<i class="fa-solid fa-info" aria-hidden="true"></i>
+						</span>
+						<span>{{guild["shortname"]}}</span>
+					</a>
+				</li>
+			</ul>
+		</nav>
+	</div>
 	<!-- Nav End -->
 {% for message in get_flashed_messages() %}
 	<section class="section">
@@ -118,9 +86,11 @@
 	<section class="section js-modal-trigger" data-target="prefixmodal">
 		<div class="container">
 			<div class="box" >
-				<h4 class="content">
-					Prefix
-				</h4>
+				<p class="content is-size-4">
+					<strong>
+						Prefix
+					</strong>
+				</p>
 				<span class="icon is-large is-pulled-right">
 					<i class="fa-solid fa-2x fa-chevron-right fa-fade"></i>
 				</span>
@@ -168,5 +138,24 @@
 	</div>
 </form>
 <!-- Prefix Form End-->
+<footer class="footer" style="background-color: #1a2634 !important;">
+	<div class="content has-text-centered has-text-white">
+	<p>
+		<span class="has-text-weight-bold">Tinoy</span>
+		<br />
+		&copy; <span id="cp-year"></span> Copyright Tin (hntinvn). All Rights
+		Reserved.
+	</p>
+	<a href="//www.dmca.com/Protection/Status.aspx?ID=fb2ce2df-5144-4ac6-b7a3-c952a0478848" title="DMCA.com Protection Status" class="dmca-badge" style="vertical-align: -40px;"> 
+		<figure class="image is-128x128 is-inline-block">
+		<img src ="https://images.dmca.com/Badges/dmca-badge-w250-5x1-01.png?ID=fb2ce2df-5144-4ac6-b7a3-c952a0478848"  alt="DMCA.com Protection Status" />
+		</figure>
+	</a>  
+	<script src="https://images.dmca.com/Badges/DMCABadgeHelper.min.js"> </script>
+	</div>
+</footer>
+<script>
+	document.getElementById("cp-year").innerHTML = new Date().getFullYear()
+</script>
 </body>
 </html>
