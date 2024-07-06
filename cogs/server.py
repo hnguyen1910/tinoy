@@ -26,6 +26,7 @@ app.config["DISCORD_BOT_TOKEN"] = os.getenv("TOKEN")
 
 ipc_client = ipc.Client(secret_key="tinoy")
 discord = DiscordOAuth2Session(app)
+HIDDEN_ROUTES = ("/callback","/check","/404")
 
 #? Landing page
 
@@ -148,20 +149,13 @@ async def _500(e):
 @app.route("/sitemap/")
 @app.route("/sitemap.xml")
 async def sitemap():
-    """
-        Route to dynamically generate a sitemap of your website/application.
-        lastmod and priority tags omitted on static pages.
-        lastmod included on dynamic content such as blog posts.
-    """
-
 
     host_components = urlparse(request.host_url)
     host_base = host_components.scheme + "://" + host_components.netloc
 
-    # Static routes with static content
     static_urls = list()
     for rule in app.url_map.iter_rules():
-        if not str(rule).startswith("/admin") and not str(rule).startswith("/user"):
+        if not str(rule).startswith(HIDDEN_ROUTES):
             if "GET" in rule.methods and len(rule.arguments) == 0:
                 url = {
                     "loc": f"{host_base}{str(rule)}"
