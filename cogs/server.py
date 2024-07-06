@@ -1,11 +1,11 @@
 import os
 import dotenv
 import nextcord
-import aiosqlite
 from nextcord.ext import ipc
-from quart import redirect,url_for,render_template,request,Quart,flash,session
+from quart import redirect,url_for,render_template,request,Quart,flash,session,make_response
 from quart_nextcord import DiscordOAuth2Session,Unauthorized,requires_authorization
 from hypercorn.config import Config
+from urllib.parse import urlparse
 from utils import update_prefix
 
 class ProductionConfig(Config):
@@ -142,6 +142,38 @@ async def error_404():
 @app.errorhandler(500)
 async def _500(e):
 	return f"<h1>500 Internal Server Error </h1><br><p>Oh no! There's something wrong with my server :( Try again later then.<p><br><h3>For tech people</h3><br>{e}",500
+
+#? SITEMAP
+@app.route("/sitemap")
+@app.route("/sitemap/")
+@app.route("/sitemap.xml")
+async def sitemap():
+    """
+        Route to dynamically generate a sitemap of your website/application.
+        lastmod and priority tags omitted on static pages.
+        lastmod included on dynamic content such as blog posts.
+    """
+
+
+    host_components = urlparse(request.host_url)
+    host_base = host_components.scheme + "://" + host_components.netloc
+
+    # Static routes with static content
+    static_urls = list()
+    for rule in app.url_map.iter_rules():
+        if not str(rule).startswith("/admin") and not str(rule).startswith("/user"):
+            if "GET" in rule.methods and len(rule.arguments) == 0:
+                url = {
+                    "loc": f"{host_base}{str(rule)}"
+                }
+                static_urls.append(url)
+
+
+    xml_sitemap = await render_template("sitemap.xml", static_urls=static_urls, host_base=host_base)
+    response = await make_response(xml_sitemap)
+    response.headers["Content-Type"] = "application/xml"
+
+    return response
 
 #? Setup function
 
