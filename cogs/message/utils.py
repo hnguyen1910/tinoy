@@ -11,6 +11,10 @@ from unidecode import unidecode
 from typing import Optional
 from utils import convert
 from nextcord.utils import format_dt,sleep_until
+from asyncio import sleep
+from utils import convert
+
+WEATHER_APIKEY = os.getenv('WEATHER_APIKEY')
 
 class URLType(str):
     def __new__(cls, *value):
@@ -401,37 +405,75 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 				total_invites += i.uses
 		await ctx.send(f"{user} đã mời {total_invites} người vào server!")
 
-	@commands.command(aliases=["remind", "remindme", "remind_me"],description="Nhắc nhở bạn về gì đó qua DM")
+	@commands.command(aliases=[ "remindme", "remind_me"],description="Nhắc nhở bạn về gì đó qua DM")
 	@commands.bot_has_permissions(attach_files=True, embed_links=True)
-	async def reminder(self,ctx, time, *, reminder):
+	async def remind(self,ctx, time, *, reminder):
 		user = ctx.author
-		embed = Embed(color=0x55a7f7, timestamp=datetime.datetime.utcnow())
+		embed = Embed(color=0x55a7f7, timestamp=datetime.datetime.now(datetime.timezone.utc))
 		embed.set_footer(text="Cảm ơn bạn đã sử dụng bot!".format(pf),icon_url=user.avatar.url)
 		seconds = 0
 		if reminder is None:
 			embed.add_field(name='Lỗi lỗi!',value='Hãy nói thứ bạn đang cần nhắc nhở')
-		if time.lower().endswith("d"):
-			seconds += int(time[:-1]) * 60 * 60 * 24
-			counter = f"{seconds // 60 // 60 // 24} ngày"
-		if time.lower().endswith("h"):
-			seconds += int(time[:-1]) * 60 * 60
-			counter = f"{seconds // 60 // 60} giờ"
-		if time.lower().endswith("m"):
-			seconds += int(time[:-1]) * 60
-			counter = f"{seconds // 60} phút"
-		if time.lower().endswith("s"):
-			seconds += int(time[:-1])
-			counter = f"{seconds} giây"
+		seconds = convert.timetosecs(time)
+		counter = convert.timetocall(time)
 		if seconds == 0:
-			embed.add_field(name='Lỗi,lỗi!',value='Hãy nhập thời gian tôi sẽ nhắc bạn\nLưu ý: Tối thiểu 1m(1 phút),tối đa 90d(90 ngày)')
-		elif seconds < 60:embed.add_field(name='Lỗi Lỗi!',value='Thời gian bạn đã nhập quá ngắn\n Thời gian tối thiểu: 1m(1 phút)')
+			embed.add_field(name='Lỗi,lỗi!',value='Hãy nhập thời gian tôi sẽ nhắc bạn\nLưu ý: Tối thiểu 30s(30 giây),tối đa 30d(30 ngày)')
+		elif seconds < 30:
+			embed.add_field(name='Lỗi Lỗi!',value='Thời gian bạn đã nhập quá ngắn\n Thời gian tối thiểu: 30s(30 giây)')
 		elif seconds > 7776000:
-			embed.add_field(name='Lỗi lỗi',value='Thời gian bạn đã nhập quá dài\n Thời gian tối đa: 90d (90 ngày)')
+			embed.add_field(name='Lỗi lỗi',value='Thời gian bạn đã nhập quá dài\n Thời gian tối đa: 30d (30 ngày)')
 		else:
 			await ctx.send(f"Hợp lệ! Ok tôi sẽ nhắc bạn **{reminder}** trong **{counter}** nữa")
 			await sleep(seconds)
 			await ctx.author.send(f"UwU! Chào bạn,nếu ko nhớ thì bạn đã nói mình nhắc bạn **{reminder}** trong {counter} trước đó :D")
 			return
 		await ctx.send(embed=embed)
+
+	@commands.command(description="Hiện thông tin về thời tiết")
+	async def weather(self,ctx,*,search):
+		if search is None:
+			return await ctx.send("Từ khoá có thể là mã bưu điện/tên thành phố/địa chỉ IP/mã sân bay/kinh độ và vĩ độ")
+		api = "http://http://api.weatherapi.com/v1/current.json"
+		params = {
+			"key": WEATHER_APIKEY,
+			"q": search,
+			"aqi":"no",
+			"lang":'vi'
+		}
+
+		async with ClientSession() as session:
+			async with session.get(api,params=params) as res:
+				if res.status != 200:
+					return await ctx.send("Từ khoá có thể là mã bưu điện/tên thành phố/địa chỉ IP/mã sân bay/kinh độ và vĩ độ")
+				data = await res.json()
+
+				location = data['location']['name'] # vị trí
+				country = data['location']['country'] # quốc gia
+				temp_c = data['current']['temp_c'] # nhiệt độ C
+				temp_f = data['current']['temp_f'] # nhiệt độ F
+				humidity = data['current']['humidity'] # độ ẩm (%)
+				wind_kph = data['current']['wind_kph'] # tốc độ gió (km/h)
+				wind_mph = data['current']['wind_mph'] # tốc độ gió (dặm/h)
+				feelslike_c = data['current']['feelslike_c'] # cảm giác như (độ C)
+				feelslike_f = data['current']['feelslike_f'] # cảm giác như (độ C)
+				cloud = data['current']['cloud'] # độ che phủ mây (%)
+				last_updated = data['current']['last_updated'] # cập nhật lần cuối
+				condition = data['current']['condition']['text'] # giải thích
+				condition_icon = 'https:' + data['current']['condition']['icon'] # icon đại diện
+
+				last_updated = datetime.datetime.strptime(last_updated,'%Y-%m-%d %H:%M').strftime("%H:%M %d/%m/%Y")
+				wembed = Embed(color=Color.blue(),title=f'Thời tiết tại {location}({country})')
+				wembed.add_field(name="Đánh giá:",value=condition)
+				wembed.add_field(name='Nhiệt độ:',value=f"{temp_c}°C ({temp_f}°F)",inline=True)
+				wembed.add_field(name='Cảm giác như:',value=f'{feelslike_c}°C ({feelslike_f}°F)',inline=True)
+				wembed.add_field(name="Gió:",value=f"{wind_kph}km/h ({wind_mph} dặm/h)",inline=True)
+				wembed.add_field(name="Độ ẩm:",value=f"{humidity}%",inline=True)
+				wembed.add_field(name="Che phủ mây:",value=f"{cloud}%",inline=True)
+				wembed.add_field(name="Lần cuối cập nhật:(giờ địa phương)",value=last_updated)
+				wembed.set_thumbnail(url=condition_icon)
+				wembed.set_footer(text="Thông tin cung cấp bởi weatherapi.com")
+				wembed.set_author(name=self.bot.user.name,icon_url=self.bot.user.avatar.url)
+
+				await ctx.send(embed=wembed)
 def setup(bot):
 	bot.add_cog(Utils(bot))

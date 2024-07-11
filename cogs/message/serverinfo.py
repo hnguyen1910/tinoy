@@ -7,7 +7,7 @@ from nextcord import Color,Embed,VerificationLevel,Status,TextChannel,VoiceChann
 pf = os.getenv("prefix")
 weather_api_key = os.getenv("WT_APIKEY")
 
-# Các loại ...
+#? ENUMS
 VERIFICATION_LEVELS = {
 	VerificationLevel.none: "Không có",
 	VerificationLevel.low: "Thấp - Phải có email đã được xác nhận",
@@ -76,7 +76,7 @@ class ServerInfo(commands.Cog,description="Các lệnh về thông tin máy ch�
 		sve.set_footer(text=f"Yêu cầu bởi {ctx.author}",icon_url=ctx.author.display_avatar)
 		await ctx.send(embed=sve)
 
-	@commands.group()
+	@commands.group(help="Các lệnh về vai trò")
 	async def roles(self,ctx):
 		if ctx.invoked_subcommand is None:
 			await ctx.send_help(ctx.command)

@@ -35,8 +35,24 @@ logging.getLogger('nextcord.gateway').addFilter(GatewayEventFilter())
 logging.getLogger("nextcord.ext.ipc.client").setLevel(logging.ERROR)
 
 folders = ["message","interaction"]
+disabled = ['music.py','smusic.py']
 
+for filename in os.listdir('./cogs'):
+	if filename in disabled:
+		continue
+	print("Đang cài thư mục: cogs\n------------------------")
+	if filename.endswith('.py'):
+		try:
+			bot.load_extension(f'cogs.{filename[:-3]}')
+			print(f"Đã cài {filename[:-3]}")
+		except Exception as e:
+			print(f"Không thể cài {filename[:-3]}")
+			raise e
+		
 for f in folders:
+	if filename in disabled:
+		continue
+	print(f"Đang cài thư mục: {f}\n------------------------")
 	for filename in os.listdir(f'./cogs/{f}'):
 		if filename.endswith('.py'):
 			try:
@@ -46,15 +62,6 @@ for f in folders:
 				print(f"Không thể cài {filename[:-3]}")
 				raise e
 			
-for filename in os.listdir('./cogs'):
-	if filename.endswith('.py'):
-		if filename != 'server.py':
-			try:
-				bot.load_extension(f'cogs.{filename[:-3]}')
-				print(f"Đã cài {filename[:-3]}")
-			except Exception as e:
-				print(f"Không thể cài {filename[:-3]}")
-				raise e
 
 def sigint_handler(sig,fra):
 	for filename in os.listdir('./cogs'):
@@ -66,6 +73,9 @@ def sigint_handler(sig,fra):
 					bot.unload_extension(f'cogs.{f}.{filename[:-3]}')
 				
 def main():
+	bot.load_extension('cogs.server.server')
+	bot.load_extension('cogs.server.ipcroute')
+
 	signal.signal(signal.SIGINT,sigint_handler)
 	bot.ipc.start()
 	bot.version = "0.4.5"

@@ -2,7 +2,7 @@ import os
 import dotenv
 import nextcord
 from nextcord.ext import ipc
-from quart import redirect,url_for,render_template,request,Quart,flash,session,make_response
+from quart import redirect,url_for,render_template,request,Quart,flash,session,send_from_directory
 from quart_nextcord import DiscordOAuth2Session,Unauthorized,requires_authorization
 from hypercorn.config import Config
 from urllib.parse import urlparse
@@ -27,6 +27,7 @@ app.config["DISCORD_BOT_TOKEN"] = os.getenv("TOKEN")
 ipc_client = ipc.Client(secret_key="tinoy")
 discord = DiscordOAuth2Session(app)
 HIDDEN_ROUTES = ("/callback","/check","/404")
+BASE_URL = "https://tinoy.tinvn.eu.org/"
 
 #? Landing page
 
@@ -91,8 +92,8 @@ async def logout():
 
 @app.route("/invite/")
 async def invite():
-	iv = str(nextcord.utils.oauth_url(client_id=os.getenv("CLIENT_ID"),scopes=('bot','applications.commands',)))+"&permissions=8"
-	return redirect(iv)
+	invite_url = str(nextcord.utils.oauth_url(client_id=os.getenv("CLIENT_ID")))
+	return redirect(invite_url)
 
 @app.route("/manage/<int:guild_id>",methods=["GET","POST"])
 @requires_authorization
@@ -119,7 +120,7 @@ async def manage_guild(guild_id):
 		# url = str(nextcord.utils.oauth_url(client_id=os.getenv("client_id"),scopes=('bot','applications.commands',),redirect_uri=os.getenv("redirect_url"),))+"&permissions=8"
 		# return redirect(url)
 
-		return await discord.create_session(scope=['identify','guilds','bot','applications.commands'],permissions=8,guild_id=guild_id,disable_guild_select='true')
+		return await discord.create_session(scope=['identify','guilds','bot','applications.commands'],guild_id=guild_id,disable_guild_select='true')
 	return await render_template("server.html",guild=guild,user=user)
 
 #? Errors
@@ -144,30 +145,49 @@ async def error_404():
 async def _500(e):
 	return f"<h1>500 Internal Server Error </h1><br><p>Oh no! There's something wrong with my server :( Try again later then.<p><br><h3>For tech people</h3><br>{e}",500
 
-#? SITEMAP
-@app.route("/sitemap")
-@app.route("/sitemap/")
-@app.route("/sitemap.xml")
-async def sitemap():
+#? SEARCH ENGINES
+@app.route('/robots.txt')
+@app.route('/sitemap.txt')
+@app.route('/sitemap.xml')
+async def static_from_root():
+    return await send_from_directory(app.static_folder, request.path[1:])
 
-    host_components = urlparse(request.host_url)
-    host_base = host_components.scheme + "://" + host_components.netloc
+@app.before_serving
+async def generate_static_files():
+	host_components = urlparse(BASE_URL)
+	host_base = host_components.scheme + "://" + host_components.netloc
 
-    static_urls = list()
-    for rule in app.url_map.iter_rules():
-        if not str(rule).startswith(HIDDEN_ROUTES):
-            if "GET" in rule.methods and len(rule.arguments) == 0:
-                url = {
-                    "loc": f"{host_base}{str(rule)}"
-                }
-                static_urls.append(url)
+	# static_urls = list()
+	disallows = list()
+	txt_urls = list()
 
+	for rule in app.url_map.iter_rules():
+		if not str(rule).startswith(HIDDEN_ROUTES):
+			if "GET" in rule.methods and len(rule.arguments) == 0:
+				# url = {
+				# 	"loc": f"{host_base}{str(rule)}",
+				# }
+				# static_urls.append(url)
+				txt_urls.append(f"{host_base}{str(rule)}")
 
-    xml_sitemap = await render_template("sitemap.xml", static_urls=static_urls, host_base=host_base)
-    response = await make_response(xml_sitemap)
-    response.headers["Content-Type"] = "application/xml"
+	for path in HIDDEN_ROUTES:
+		url = {
+			"disallow": str(path)
+		}
+		disallows.append(url)
 
-    return response
+	# xml_sitemap = await render_template("search/sitemap.xml", static_urls=static_urls, host_base=host_base)
+	txt_robots = await render_template("search/robots.txt",disallows=disallows,domain=host_components.netloc)
+	txt_sitemap = "\n".join(txt_urls)
+
+	# with open('./static/sitemap.xml','x') as fp:
+	# 	fp.write(xml_sitemap)
+
+	with open('./static/robots.txt','x') as fp:
+		fp.write(txt_robots)	
+
+	with open("./static/sitemap.txt","x") as fp:
+		fp.write(txt_sitemap)
 
 #? Setup function
 
