@@ -433,7 +433,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 	async def weather(self,ctx,*,search):
 		if search is None:
 			return await ctx.send("Từ khoá có thể là mã bưu điện/tên thành phố/địa chỉ IP/mã sân bay/kinh độ và vĩ độ")
-		api = "http://http://api.weatherapi.com/v1/current.json"
+		api = "https://api.weatherapi.com/v1/current.json"
 		params = {
 			"key": WEATHER_APIKEY,
 			"q": search,
