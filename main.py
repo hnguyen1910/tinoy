@@ -78,9 +78,9 @@ def main():
 
 	signal.signal(signal.SIGINT,sigint_handler)
 	bot.ipc.start()
-	bot.version = "0.4.5"
-	bot.vername = "DATABASES UPDATE"
-	bot.load_extension('cogs.server')
+	bot.version = "0.5"
+	bot.vername = "REWRITE!"
+
 	bot.run(token,reconnect=True)
 
 if __name__ == "__main__":
