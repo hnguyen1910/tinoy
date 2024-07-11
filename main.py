@@ -78,7 +78,7 @@ def main():
 
 	signal.signal(signal.SIGINT,sigint_handler)
 	bot.ipc.start()
-	bot.version = "0.5"
+	bot.version = "0.5a"
 	bot.vername = "REWRITE!"
 
 	bot.run(token,reconnect=True)
