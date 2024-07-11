@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: 
+{% for url in disallows %}
+Disallow: {{ url["disallow"] }}
+{% endfor %}
+Sitemap: https://{{domain}}/sitemap.xml
