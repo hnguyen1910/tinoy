@@ -37,10 +37,10 @@ logging.getLogger("nextcord.ext.ipc.client").setLevel(logging.ERROR)
 folders = ["message","interaction"]
 disabled = ['music.py','smusic.py']
 
+print("Đang cài thư mục: cogs\n------------------------")
 for filename in os.listdir('./cogs'):
 	if filename in disabled:
 		continue
-	print("Đang cài thư mục: cogs\n------------------------")
 	if filename.endswith('.py'):
 		try:
 			bot.load_extension(f'cogs.{filename[:-3]}')
@@ -50,10 +50,10 @@ for filename in os.listdir('./cogs'):
 			raise e
 		
 for f in folders:
-	if filename in disabled:
-		continue
 	print(f"Đang cài thư mục: {f}\n------------------------")
 	for filename in os.listdir(f'./cogs/{f}'):
+		if filename in disabled:
+			continue
 		if filename.endswith('.py'):
 			try:
 				bot.load_extension(f'cogs.{f}.{filename[:-3]}')
