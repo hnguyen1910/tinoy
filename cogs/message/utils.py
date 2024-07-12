@@ -37,6 +37,7 @@ class Giveaway(object):
 		self.image = image
 		self.start_time = datetime.datetime.now(datetime.timezone.utc)
 		self.end_time = self.start_time + datetime.timedelta(seconds=time)
+		self.ended = False
 	
 	def create_start_embed(self) -> Embed:
 		start = Embed(title="{}".format(self.prize),colour=Color.green())
@@ -64,14 +65,12 @@ class Giveaway(object):
 		self.ended = True
 
 	def is_ended(self):
-		try:
-			if self.ended:
-				return True
-		except AttributeError:
-			pass
+		if self.ended:
+			return True
 		now = datetime.datetime.now(datetime.timezone.utc)
 		if self.end_time > now:
 			return False
+		self.ended = True
 		return True
 	
 	
@@ -214,6 +213,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		try:
 			msg = await msg.channel.fetch_message(msg.id)
 		except:
+			giveaway.end_giveaway()
 			return
 		giveaway.end_giveaway()
 		url = msg.jump_url
