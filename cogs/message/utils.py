@@ -13,6 +13,7 @@ from utils import convert
 from nextcord.utils import format_dt,sleep_until
 from asyncio import sleep
 from utils import convert
+from zoneinfo import ZoneInfo
 
 WEATHER_APIKEY = os.getenv('WEATHER_APIKEY')
 
@@ -433,6 +434,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 	async def weather(self,ctx,*,search):
 		if search is None:
 			return await ctx.send("Từ khoá có thể là mã bưu điện/tên thành phố/địa chỉ IP/mã sân bay/kinh độ và vĩ độ")
+		search = unidecode(search)
 		api = "https://api.weatherapi.com/v1/current.json"
 		params = {
 			"key": WEATHER_APIKEY,
@@ -444,6 +446,9 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		async with ClientSession() as session:
 			async with session.get(api,params=params) as res:
 				if res.status != 200:
+					error = int((await res.json())['error']['code'])
+					if error == 1006:
+						return await ctx.send("Không tìm thấy...")
 					return await ctx.send("Từ khoá có thể là mã bưu điện/tên thành phố/địa chỉ IP/mã sân bay/kinh độ và vĩ độ")
 				data = await res.json()
 
@@ -458,10 +463,13 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 				feelslike_f = data['current']['feelslike_f'] # cảm giác như (độ C)
 				cloud = data['current']['cloud'] # độ che phủ mây (%)
 				last_updated = data['current']['last_updated'] # cập nhật lần cuối
+				tzid = data['location']['tz_id'] # timezone
 				condition = data['current']['condition']['text'] # giải thích
 				condition_icon = 'https:' + data['current']['condition']['icon'] # icon đại diện
 
-				last_updated = datetime.datetime.strptime(last_updated,'%Y-%m-%d %H:%M').strftime("%H:%M %d/%m/%Y")
+				tz = ZoneInfo(tzid)
+				last_updated = datetime.datetime.strptime(last_updated,'%Y-%m-%d %H:%M').replace(tzinfo=tz).strftime("%H:%M %d/%m/%Y (%Z)")
+
 				wembed = Embed(color=Color.blue(),title=f'Thời tiết tại {location} ({country})')
 				wembed.add_field(name="Đánh giá:",value=condition)
 				wembed.add_field(name='Nhiệt độ:',value=f"{temp_c}°C ({temp_f}°F)",inline=True)
