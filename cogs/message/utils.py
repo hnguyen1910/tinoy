@@ -462,14 +462,14 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 				condition_icon = 'https:' + data['current']['condition']['icon'] # icon đại diện
 
 				last_updated = datetime.datetime.strptime(last_updated,'%Y-%m-%d %H:%M').strftime("%H:%M %d/%m/%Y")
-				wembed = Embed(color=Color.blue(),title=f'Thời tiết tại {location}({country})')
+				wembed = Embed(color=Color.blue(),title=f'Thời tiết tại {location} ({country})')
 				wembed.add_field(name="Đánh giá:",value=condition)
 				wembed.add_field(name='Nhiệt độ:',value=f"{temp_c}°C ({temp_f}°F)",inline=True)
 				wembed.add_field(name='Cảm giác như:',value=f'{feelslike_c}°C ({feelslike_f}°F)',inline=True)
 				wembed.add_field(name="Gió:",value=f"{wind_kph}km/h ({wind_mph} dặm/h)",inline=True)
 				wembed.add_field(name="Độ ẩm:",value=f"{humidity}%",inline=True)
 				wembed.add_field(name="Che phủ mây:",value=f"{cloud}%",inline=True)
-				wembed.add_field(name="Lần cuối cập nhật:(giờ địa phương)",value=last_updated)
+				wembed.add_field(name="Lần cuối cập nhật: (giờ địa phương)",value=last_updated)
 				wembed.set_thumbnail(url=condition_icon)
 				wembed.set_footer(text="Thông tin cung cấp bởi weatherapi.com")
 				wembed.set_author(name=self.bot.user.name,icon_url=self.bot.user.avatar.url)

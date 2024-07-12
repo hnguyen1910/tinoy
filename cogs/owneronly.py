@@ -177,6 +177,12 @@ class OwnerOnly(commands.Cog,command_attrs=dict(hidden=True)):
 			await ctx.send("Lệnh này đã bị tắt")
 		else:
 			raise error
+			
+	@commands.command(name="eval")
+	@commands.is_owner()
+	async def _eval(self,ctx,*,x):
+		result = eval(x)
+		return result
 
 def setup(bot):
 	bot.add_cog(OwnerOnly(bot))
