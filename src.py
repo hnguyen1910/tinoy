@@ -39,8 +39,6 @@ class Tinoy(commands.Bot):
 			)
 		self.ipc = ipc.Server(self,host="0.0.0.0",port=ipcport,secret_key="tinoy")
 		self.on_time = datetime.datetime.now(datetime.timezone.utc)
-		self.voice_states = {}
-		self.giveaways = {}
 		self.displaying = cycle([
 			f"❓ Quên prefix? Hãy dùng prefix gốc: {pf}",
 			# f"💼 Đang quản lí {self.guild_count} máy chủ",
@@ -50,6 +48,9 @@ class Tinoy(commands.Bot):
 			"📖 Đọc manga Thanh gươm diệt quỷ",
 			"🍗 Đang mukbang mì tương đen,gà rán,..."
 			])
+		self.voice_states = {}
+		self.giveaways = {}
+		self.snipes = {}
 
 			
 	@tasks.loop(minutes=10)

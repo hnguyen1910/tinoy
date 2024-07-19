@@ -23,6 +23,7 @@ app.config["DISCORD_CLIENT_ID"] = os.getenv("CLIENT_ID")
 app.config["DISCORD_CLIENT_SECRET"] = os.getenv("CLIENT_SECRET")
 app.config["DISCORD_REDIRECT_URI"] =os.getenv("REDIRECT_URL")
 app.config["DISCORD_BOT_TOKEN"] = os.getenv("TOKEN")
+app.config["BOT_VERSION"] = None
 
 ipc_client = ipc.Client(secret_key="tinoy")
 discord = DiscordOAuth2Session(app)
@@ -40,7 +41,7 @@ async def home():
 	if (await discord.authorized):
 		logged = True
 		mem = await discord.fetch_user()
-		return await render_template("home.html",logged=logged,user=mem.name,total_users=tu,total_guilds=tg,total_commands=tc)
+		return await render_template("home.html",logged=logged,user=mem.name,total_users=tu,total_guilds=tg,total_commands=tc,botversion=app.config['BOT_VERSION'])
 	return await render_template("home.html",logged=logged,total_users=tu,total_guilds=tg,total_commands=tc)
 
 #? Discord manage dashboard
@@ -193,6 +194,7 @@ async def generate_static_files():
 
 def setup(bot):
 	from hypercorn.asyncio import serve
+	app.config["BOT_VERSION"] = bot.version
 	bot.server = app
 	bot.loop.create_task(serve(app,ProductionConfig()))
 

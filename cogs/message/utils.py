@@ -167,19 +167,6 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 		except Exception as e:
 			await ctx.send(f"Đã có lỗi xảy ra: {e}")
 
-
-	@emoji_add_image.error
-	@emoji_add_nitro.error
-	@emoji_delete.error
-	async def emo_error(self,ctx,error):
-		if isinstance(error,commands.MissingPermissions):
-			await ctx.send("Bạn phải có quyền **Quản lý server(Manage Server)** để dùng lệnh này")
-		elif isinstance(error,commands.EmojiNotFound):
-			await ctx.send(f"Tôi không tìm thấy emoji **{error.argument}** :/")
-		else:
-			await ctx.send("Đã xảy ra một lỗi gì đó .-.")
-			raise error
-
 	@commands.group(aliases=["ga"],description="Các lệnh về giveaway")
 	async def giveaway(self,ctx):
 		if ctx.invoked_subcommand is None:
@@ -406,29 +393,30 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 				total_invites += i.uses
 		await ctx.send(f"{user} đã mời {total_invites} người vào server!")
 
-	@commands.command(aliases=[ "remindme", "remind_me"],description="Nhắc nhở bạn về gì đó qua DM")
-	@commands.bot_has_permissions(attach_files=True, embed_links=True)
-	async def remind(self,ctx, time, *, reminder):
-		user = ctx.author
-		embed = Embed(color=0x55a7f7, timestamp=datetime.datetime.now(datetime.timezone.utc))
-		embed.set_footer(text="Cảm ơn bạn đã sử dụng bot!".format(pf),icon_url=user.avatar.url)
+	@commands.command(aliases=[ "remindme", "nhactoi"],description="Nhắc nhở bạn về gì đó qua DM/ping sau 1 khoảng thời gian")
+	async def remind(self,ctx, time, *, content:str="NO CONTENT"):
 		seconds = 0
-		if reminder is None:
-			embed.add_field(name='Lỗi lỗi!',value='Hãy nói thứ bạn đang cần nhắc nhở')
-		seconds = convert.timetosecs(time)
+		if content == "NO CONTENT":
+			await ctx.reply(content='**Lỗi lỗi!** Hãy nói thứ bạn đang cần nhắc nhở')
+		try:
+			seconds = convert.timetosecs(time)
+		except:
+			pass
 		counter = convert.timetocall(time)
 		if seconds == 0:
-			embed.add_field(name='Lỗi,lỗi!',value='Hãy nhập thời gian tôi sẽ nhắc bạn\nLưu ý: Tối thiểu 30s(30 giây),tối đa 30d(30 ngày)')
+			await ctx.reply(content='**Lỗi,lỗi!** Hãy nhập thời gian tôi sẽ nhắc bạn\nLưu ý: Tối thiểu 30s(30 giây),tối đa 30d(30 ngày)')
 		elif seconds < 30:
-			embed.add_field(name='Lỗi Lỗi!',value='Thời gian bạn đã nhập quá ngắn\n Thời gian tối thiểu: 30s(30 giây)')
+			await ctx.reply(content='**Lỗi lỗi!** Thời gian bạn đã nhập quá ngắn\n Thời gian tối thiểu: 30s(30 giây)')
 		elif seconds > 7776000:
-			embed.add_field(name='Lỗi lỗi',value='Thời gian bạn đã nhập quá dài\n Thời gian tối đa: 30d (30 ngày)')
+			await ctx.reply(content='**Lỗi lỗi** Thời gian bạn đã nhập quá dài\n Thời gian tối đa: 30d (30 ngày)')
 		else:
-			await ctx.send(f"Hợp lệ! Ok tôi sẽ nhắc bạn **{reminder}** trong **{counter}** nữa")
+			await ctx.send(f"Hợp lệ! Tôi sẽ nhắc bạn **{content}** trong **{counter}** nữa")
 			await sleep(seconds)
-			await ctx.author.send(f"UwU! Chào bạn,nếu ko nhớ thì bạn đã nói mình nhắc bạn **{reminder}** trong {counter} trước đó :D")
+			try:
+				await ctx.author.send(f"**Nhắc nhở:** '{content}'\n-#Được yêu cầu {counter} trước")
+			except:
+				await ctx.reply(f"**Nhắc nhở:** '{content}'\n-#Được yêu cầu {counter} trước")
 			return
-		await ctx.send(embed=embed)
 
 	@commands.command(description="Hiện thông tin về thời tiết")
 	async def weather(self,ctx,*,search):
@@ -462,13 +450,16 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 				feelslike_c = data['current']['feelslike_c'] # cảm giác như (độ C)
 				feelslike_f = data['current']['feelslike_f'] # cảm giác như (độ C)
 				cloud = data['current']['cloud'] # độ che phủ mây (%)
-				last_updated = data['current']['last_updated'] # cập nhật lần cuối
+				last_updated_data = data['current']['last_updated'] # cập nhật lần cuối
 				tzid = data['location']['tz_id'] # timezone
 				condition = data['current']['condition']['text'] # giải thích
 				condition_icon = 'https:' + data['current']['condition']['icon'] # icon đại diện
 
 				tz = ZoneInfo(tzid)
-				last_updated = datetime.datetime.strptime(last_updated,'%Y-%m-%d %H:%M').replace(tzinfo=tz).strftime("%H:%M %d/%m/%Y (%Z)")
+				last_updated_datetime = datetime.datetime.strptime(last_updated_data,'%Y-%m-%d %H:%M').replace(tzinfo=tz)
+				last_updated = last_updated_datetime.strftime("%H:%M %d/%m/%Y (%Z)")
+				if "+" in  last_updated:
+					last_updated = last_updated_datetime.strftime("%H:%M %d/%m/%Y (UTC%Z)")
 
 				wembed = Embed(color=Color.blue(),title=f'Thời tiết tại {location} ({country})')
 				wembed.add_field(name="Đánh giá:",value=condition)
@@ -483,5 +474,22 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 				wembed.set_author(name=self.bot.user.name,icon_url=self.bot.user.avatar.url)
 
 				await ctx.send(embed=wembed)
+
+	@commands.command()
+	async def snipe(self,ctx):
+		message:nextcord.Message = self.bot.snipes.get(ctx.channel.id,None)
+		if message != None:
+			embed = Embed(title=f"Tin nhắn cuối trong kênh {ctx.channel.name}",description=message.content,color=Color.from_rgb(127,149,209))
+			embed.set_author(name=f"Được gửi bởi {message.author.name}",icon_url=message.author.avatar.url)
+			if message.attachments:
+				embed.set_image(url=message.attachments[0].proxy_url)
+			elif message.embeds:
+				embeds = message.embeds
+				embeds.insert(0,embed)
+				await ctx.send(embeds=embeds)
+			else:
+				await ctx.send(embed=embed)
+		else:
+			await ctx.send("Chưa có tin nhắn bị xoá nào trong kênh này cả")
 def setup(bot):
 	bot.add_cog(Utils(bot))

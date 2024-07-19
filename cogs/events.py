@@ -16,14 +16,17 @@ class Events(commands.Cog):
 		
 	@event()
 	async def on_message(self,message:Message):
-		custom_prefix = await get_prefix(message.guild.id)
+		try:
+			custom_prefix = await get_prefix(message.guild.id)
+		except:
+			custom_prefix = pf
 		if self.bot.user.mentioned_in(message):
 			if message.author != self.bot.user:
 				if not message.guild:
 					if message.content.startswith(pf) != True:
-						return await message.channel.send(f"Hello! I'm Tinoy. What do u want?\n(prefix gốc là {pf})")
+						return await message.channel.send(f"Xin chào! Tôi là Tinoy,tôi có thể giúp bạn không?\n(prefix gốc là {pf})")
 				elif message.content.startswith((pf,custom_prefix,)) != True:
-					await message.channel.send(f"Hello! I'm Tinoy. What do u want?\n(prefix gốc là {pf})")
+					await message.channel.send(f"Xin chào! Tôi là Tinoy,tôi có thể giúp bạn không?\nHãy dùng {pf}help để nhận trợ giúp.\n-#(prefix gốc là {pf})")
 
 
 	@event(name="on_command")
@@ -76,16 +79,25 @@ class Events(commands.Cog):
 			await ctx.send('{} Vui lòng chờ {:.2f} giây để dùng lệnh này'.format(ctx.author.mention,error.retry_after),delete_after=int(error.retry_after))
 			await sleep(int(error.retry_after))
 			await ctx.message.clear_reaction("⏰")
-		# elif isinstance(error,commands.MissingRequiredArgument):
-		# 	miss = str(error.param.)
-		# 	await ctx.send(f"Bạn đã nhập thiếu **{miss}** rồi kìa")
+		elif isinstance(error,commands.MissingRequiredArgument):
+			miss = str(error.param.name)
+			await ctx.send(f"Bạn đã nhập thiếu **{miss}** rồi kìa")
 		elif isinstance(error,commands.DisabledCommand):
 			await ctx.send('Lệnh này đã bị tắt')
 		elif isinstance(error,commands.MissingPermissions):
 			roles = ','.join([e for e in error.missing_permissions])
 			await ctx.send(f'Bạn đang thiếu quyền {roles}')
+		elif isinstance(error,commands.PrivateMessageOnly):
+			await ctx.send("Lệnh này chỉ được dùng trong DM")
+		elif isinstance(error,commands.NoPrivateMessage):
+			await ctx.send("Lệnh này không được dùng trong DM")
+		elif isinstance(error,commands.NotOwner):
+			return
+		elif isinstance(error,commands.EmojiNotFound):
+			await ctx.send(f"Tôi không tìm thấy emoji **{error.argument}** :/")
 		else:
 			print(error)
+			await ctx.send("Đã xảy ra lỗi: {}".format(error))
 			raise error
 
 			
@@ -135,6 +147,9 @@ class Events(commands.Cog):
 					channel = self.bot.get_channel(int(channelid))
 					await channel.send(embed=logem)
 			await db.commit()
+		self.bot.snipes[ctx.channel.id] = ctx.message
+		await sleep(60)
+		del self.bot.snipes[ctx.channel.id]
 		
 	@event()
 	async def on_message_edit(self,ctx, now):
