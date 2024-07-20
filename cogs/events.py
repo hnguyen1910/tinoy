@@ -147,7 +147,7 @@ class Events(commands.Cog):
 					channel = self.bot.get_channel(int(channelid))
 					await channel.send(embed=logem)
 			await db.commit()
-		self.bot.snipes[ctx.channel.id] = ctx.message
+		self.bot.snipes[ctx.channel.id] = ctx
 		await sleep(60)
 		del self.bot.snipes[ctx.channel.id]
 		

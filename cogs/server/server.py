@@ -126,8 +126,8 @@ async def manage_guild(guild_id):
 #? Errors
 @app.errorhandler(Unauthorized)
 async def redirect_unauthorized(e):
-  session["url"] = request.url
-  return redirect(url_for("login"))
+	session["url"] = request.url
+	return redirect(url_for("login"))
 
 @app.errorhandler(400)
 async def _400(e):

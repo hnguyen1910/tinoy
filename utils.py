@@ -120,24 +120,14 @@ async def set_logging(channel_id,guild_id,bot=None):
 			data = await cursor.fetchone()
 			if data and data[0] != None:
 				await cursor.execute("UPDATE guilds SET log = ? WHERE guild = ?",(channel_id,guild_id,))
-				try:
-					await cursor.execute("SELECT log FROM guilds WHERE guild = ?",(guild_id,))
-					data = await cursor.fetchone()
-					if bot != None and data[0]:
-						channel = bot.get_channel(data[0])
-						await channel.send("**TEST MESSAGE:** logging channel set successfully")
-				except Exception as e:
-					raise e
+
 			else:
-				await cursor.execute("INSERT INTO guilds (log,guild) VALUES (?,?)",(channel_id,guild_id,))
-				try:
-					await cursor.execute("SELECT log FROM guilds WHERE guild = ?",(guild_id,))
-					data = await cursor.fetchone()
-					if bot != None and data[0]:
-						channel = bot.get_channel(data[0])
-						await channel.send("**TEST MESSAGE:** logging channel set successfully")
-				except Exception as e:
-					raise e
+				await cursor.execute("INSERT INTO guilds (log,guild,prefix) VALUES (?,?,?)",(channel_id,guild_id,pf,))
+			await cursor.execute("SELECT log FROM guilds WHERE guild = ?",(guild_id,))
+			data = await cursor.fetchone()
+			if bot != None and data[0]:
+				channel = bot.get_channel(data[0])
+				await channel.send("**TEST MESSAGE:** logging channel set successfully")
 		await db.commit()
 
 class TransModal(Modal):
