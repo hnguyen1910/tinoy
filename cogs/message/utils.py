@@ -479,7 +479,7 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 	async def snipe(self,ctx):
 		snipeContent = self.bot.snipes.get(ctx.channel.id,None)
 		message = snipeContent[0]
-		if message != None:
+		if snipeContent != None:
 			embed = Embed(title=f"Tin nhắn cuối trong kênh {ctx.channel.name}",description=message.content,color=Color.from_rgb(127,149,209))
 			embed.set_author(name=f"Được gửi bởi {message.author.name}",icon_url=message.author.avatar.url)
 			if message.attachments:
