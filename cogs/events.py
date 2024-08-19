@@ -151,7 +151,8 @@ class Events(commands.Cog):
 		now = datetime.datetime.now(datetime.timezone.utc)
 		lastest = self.bot.snipes.get(ctx.channel.id,None)
 		if lastest != None:
-			past:datetime.datetime = lastest[1]
+			print(lastest)
+			past = lastest[1]
 			diff = now - past
 			if diff.total_seconds() > 60:
 				del self.bot.snipes[ctx.channel.id]
