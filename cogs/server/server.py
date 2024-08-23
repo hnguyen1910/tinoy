@@ -183,10 +183,10 @@ async def generate_static_files():
 	# with open('./static/sitemap.xml','x') as fp:
 	# 	fp.write(xml_sitemap)
 
-	with open('./static/robots.txt','x') as fp:
+	with open('./static/robots.txt','w+') as fp:
 		fp.write(txt_robots)	
 
-	with open("./static/sitemap.txt","x") as fp:
+	with open("./static/sitemap.txt","w+") as fp:
 		fp.write(txt_sitemap)
 
 #? Setup function
