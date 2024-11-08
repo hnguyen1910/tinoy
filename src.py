@@ -41,8 +41,6 @@ class Tinoy(commands.Bot):
 		self.on_time = datetime.datetime.now(datetime.timezone.utc)
 		self.displaying = cycle([
 			f"❓ Quên prefix? Hãy dùng prefix gốc: {pf}",
-			# f"💼 Đang quản lí {self.guild_count} máy chủ",
-			# f"🟢 Đang phục vụ {self.user_count} người dùng",
 			"🥱 Chán quáaaaaaaaaaaaa",
 			"💻 Xem anime chuyển sinh :>"
 			"📖 Đọc manga Thanh gươm diệt quỷ",
@@ -50,7 +48,6 @@ class Tinoy(commands.Bot):
 			])
 		self.voice_states = {}
 		self.giveaways = {}
-		self.snipes = {}
 
 			
 	@tasks.loop(minutes=10)

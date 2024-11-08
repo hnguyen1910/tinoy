@@ -148,16 +148,6 @@ class Events(commands.Cog):
 					await channel.send(embed=logem)
 			await db.commit()
 		
-		now = datetime.datetime.now(datetime.timezone.utc)
-		lastest = self.bot.snipes.get(ctx.channel.id,None)
-		if lastest != None:
-			print(lastest)
-			past = lastest[1]
-			diff = now - past
-			if diff.total_seconds() > 60:
-				del self.bot.snipes[ctx.channel.id]
-		self.bot.snipes[ctx.channel.id] = [ctx,lastest]
-		
 		
 	@event()
 	async def on_message_edit(self,ctx, now):

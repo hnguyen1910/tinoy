@@ -543,4 +543,5 @@ class SMusic(commands.Cog,description="Lệnh về nhạc"):
             
 
 def setup(bot):
-    bot.add_cog(SMusic(bot))
+    # bot.add_cog(SMusic(bot))
+    pass

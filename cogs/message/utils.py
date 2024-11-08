@@ -475,22 +475,22 @@ class Utils(commands.Cog,description="Những lệnh công cụ"):
 
 				await ctx.send(embed=wembed)
 
-	@commands.command()
-	async def snipe(self,ctx):
-		snipeContent = self.bot.snipes.get(ctx.channel.id,None)
-		message = snipeContent[0]
-		if snipeContent != None:
-			embed = Embed(title=f"Tin nhắn cuối trong kênh {ctx.channel.name}",description=message.content,color=Color.from_rgb(127,149,209))
-			embed.set_author(name=f"Được gửi bởi {message.author.name}",icon_url=message.author.avatar.url)
-			if message.attachments:
-				embed.set_image(url=message.attachments[0].proxy_url)
-			elif message.embeds:
-				embeds = message.embeds
-				embeds.insert(0,embed)
-				await ctx.send(embeds=embeds)
-			else:
-				await ctx.send(embed=embed)
-		else:
-			await ctx.send("Chưa có tin nhắn bị xoá nào trong kênh này cả")
+	# @commands.command()
+	# async def snipe(self,ctx):
+	# 	snipeContent = self.bot.snipes.get(ctx.channel.id,None)
+	# 	message = snipeContent[0]
+	# 	if snipeContent != None:
+	# 		embed = Embed(title=f"Tin nhắn cuối trong kênh {ctx.channel.name}",description=message.content,color=Color.from_rgb(127,149,209))
+	# 		embed.set_author(name=f"Được gửi bởi {message.author.name}",icon_url=message.author.avatar.url)
+	# 		if message.attachments:
+	# 			embed.set_image(url=message.attachments[0].proxy_url)
+	# 		elif message.embeds:
+	# 			embeds = message.embeds
+	# 			embeds.insert(0,embed)
+	# 			await ctx.send(embeds=embeds)
+	# 		else:
+	# 			await ctx.send(embed=embed)
+	# 	else:
+	# 		await ctx.send("Chưa có tin nhắn bị xoá nào trong kênh này cả")
 def setup(bot):
 	bot.add_cog(Utils(bot))

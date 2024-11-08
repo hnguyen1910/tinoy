@@ -11,7 +11,7 @@ from utils import update_prefix
 class ProductionConfig(Config):
     def __init__(self):
         self.bind = ["0.0.0.0:8080"]
-        self.server_names = ["tinoy.tinvn.eu.org","tinoy.fly.dev"]
+        self.server_names = ["tinoy.tindev.16-b.it","tinoy.tinvn.eu.org","tinoy.fly.dev"]
 
 dotenv.load_dotenv()
 
@@ -21,13 +21,12 @@ os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "true"
 
 app.config["DISCORD_CLIENT_ID"] = os.getenv("CLIENT_ID")
 app.config["DISCORD_CLIENT_SECRET"] = os.getenv("CLIENT_SECRET")
-app.config["DISCORD_REDIRECT_URI"] =os.getenv("REDIRECT_URL")
 app.config["DISCORD_BOT_TOKEN"] = os.getenv("TOKEN")
 
 ipc_client = ipc.Client(secret_key="tinoy")
 discord = DiscordOAuth2Session(app)
 HIDDEN_ROUTES = ("/callback","/check","/404")
-BASE_URL = "https://tinoy.tinvn.eu.org/"
+BASE_URL = "https://tinoy.tindev.16-b.it/"
 
 #? Landing page
 
@@ -141,9 +140,6 @@ async def _404_handler(e):
 async def error_404():
 	return await render_template("404.html"),404
 
-@app.errorhandler(500)
-async def _500(e):
-	return f"<h1>500 Internal Server Error </h1><br><p>Oh no! There's something wrong with my server :( Try again later then.<p><br><h3>For tech people</h3><br>{e}",500
 
 #? SEARCH ENGINES
 @app.route('/robots.txt')

@@ -511,4 +511,5 @@ class Music(commands.Cog,description="Lệnh về nhạc"):
             
 
 def setup(bot):
-    bot.add_cog(Music(bot))
+    # bot.add_cog(Music(bot))
+    pass
