@@ -6,7 +6,6 @@ import nextcord
 from src import Tinoy
 from dotenv import load_dotenv
 
-
 #? ENVIRONMENT VARIABLES
 load_dotenv()
 pf = os.getenv('prefix',".")
