@@ -128,10 +128,6 @@ async def redirect_unauthorized(e):
 	session["url"] = request.url
 	return redirect(url_for("login"))
 
-@app.errorhandler(400)
-async def _400(e):
-	return f"<h1>400 Bad Request</h1><br><p>You made a bad request :(</p><br><h3>For tech people</p><br>{e}",400
-
 @app.errorhandler(404)
 async def _404_handler(e):
 	return redirect(url_for("error_404"))
