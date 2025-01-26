@@ -7,7 +7,7 @@ What a wonderful 3 years journey.
 
 I deleted Tinoy.
 Birthday: 27th August 2022 9:12 PM
-Death: 26th Jan 2025
+Death: 26th Jan 2025 12:52 PM
 
 <!-- # REWRITING
 
