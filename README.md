@@ -1,7 +1,15 @@
 
 
+Hi,I'm Tin in 26th Jan 2025.
+I decided to stop Tinoy development. 
+Hope our future projects can be alive longer. 
+What a wonderful 3 years journey.
 
-# REWRITING
+I deleted Tinoy.
+Birthday: 27th August 2022 9:12 PM
+Death: 26th Jan 2025
+
+<!-- # REWRITING
 
 
 
@@ -48,4 +56,4 @@ Use **.help** for commands
 |---------------|--------------------------|
 | RSA_APIKEY    | RSA API key              |
 | RAPID_APIKEY  | Rapid API key(for RSA)   |
-| WT_APIKEY     | Weather API key          |
+| WT_APIKEY     | Weather API key          | -->
