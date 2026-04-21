@@ -21,7 +21,7 @@ humanfriendly = "^10.0"
 nextcord = {extras = ["speed","voice"], version = "^2.6.0"}
 nextcord-ext-ipc = "^2.2.1"
 pafy = "^0.5.5"
-psutil = "^6.0.0"
+psutil = ">=6,<8"
 python-dotenv = "^1.0.1"
 pytz = "^2024.1"
 qrcode = "^7.4.2"
