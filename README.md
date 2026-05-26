@@ -1,4 +1,6 @@
 
+# Decided to publish these trash code lol. Please don't use these, i'm serious. Voice won't work cuz of new DAVE thing. 
+
 
 Hi,I'm Tin in 26th Jan 2025.
 I decided to stop Tinoy development. 
