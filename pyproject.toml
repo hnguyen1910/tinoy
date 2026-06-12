@@ -23,7 +23,7 @@ nextcord-ext-ipc = "^2.2.1"
 pafy = "^0.5.5"
 psutil = "^6.0.0"
 python-dotenv = "^1.0.1"
-pytz = "^2024.1"
+pytz = ">=2024.1,<2027.0"
 qrcode = "^7.4.2"
 wikipedia = "^1.4.0"
 yt-dlp = {extras = ["default"], version = "^2024.5.27"}
